@@ -186,7 +186,7 @@ func _kachel_bauen(k: Vector2i, voll: bool) -> Node3D:
 			var h := lerpf(lerpf(h00, h10, tx), lerpf(h01, h11, tx), tz)
 			if h < 0.4 or maxf(absf(h10 - h00), absf(h01 - h00)) > 1.4:
 				continue
-			if pruefen and (natur._im_feld(x, z) or _im_freien_kreis(x, z)):
+			if pruefen and (natur._im_feld(x, z) or natur._auf_weg(x, z) or _im_freien_kreis(x, z)):
 				continue
 			var c: Color
 			var farbe := _farbe(anteil.get("farbe", [0.4, 0.58, 0.2]))

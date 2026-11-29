@@ -227,6 +227,7 @@ func _build_island() -> void:
 	# Terrain3D lädt seine Regionen erst in den nächsten Frames
 	for i in 3:
 		await get_tree().process_frame
+	welt._wege_importieren() # Wegverläufe und Brücken (das Gelände unter den Wegen ist schon eingeebnet)
 	temp_camera.queue_free()
 
 

@@ -16,7 +16,10 @@ GitHub: https://github.com/naglerphilipp3101-collab/RPG- (öffentlich). Lokal: `
   Regionen, Seen und Varianten-Galerie in `src/regionen.js`; `WELT_API.variantenErzeugen(anzahl, startSaat)` baut komplette Karten.
   „Landschaft überarbeiten“ (`landschaftUeberarbeiten` in `kern.js`, Knopf in `regionen.js`): Hochebenen, Bergrücken mit Pässen auf den Regionsgrenzen,
   neue Seen, wenige Flüsse in Tälern (ab 0,6 km²). Flussläufe im Format `{v:2, punkte:[[x,y,spiegel,breite]]}` (Zellen, Breite in m), Flussflächen in `zustand.FM`
-  (Projekt: `flussmaske.u8`). Der Export rechnet an Wasser bilinear und ohne Feindetail hoch. Godot: Seen als Flächen aus den Seezellen (+1 Zelle), Kies als Seeboden, Felder ohne Platzhalter-Platte. `FLUSS_SCHWELLE` (Biome/Feuchte) bleibt bewusst klein.
+  (Projekt: `flussmaske.u8`). Der Export rechnet an Wasser bilinear und ohne Feindetail hoch.
+  **Wege** (29.11., `wegeGenerieren` in `kern.js`, Editor in `marker.js`): Landstraßen 5 m zwischen Städten, Wege 3 m von jedem Dorf zum nächsten Netzpunkt, Pfade 1,6 m zu Minen/Dungeons/POIs;
+  Brücken nur über die Flussmaske (Bäche werden durchquert). Werkzeuge „Bearbeiten“ (Punkte weich ziehen, Art ändern, löschen) und „Weg ziehen“ (Punkt für Punkt, folgt dem Gelände);
+  `hand: true` = von Hand, bleibt beim Neu-Generieren. Im Test erst nach dem Start-„Fertig“ ein Projekt laden (sonst überschreibt die Startwelt die Höhen). Godot: Seen als Flächen aus den Seezellen (+1 Zelle), Kies als Seeboden, Felder ohne Platzhalter-Platte. `FLUSS_SCHWELLE` (Biome/Feuchte) bleibt bewusst klein.
 
 ### Assets (`godot/assets/`)
 
@@ -25,7 +28,10 @@ GitHub: https://github.com/naglerphilipp3101-collab/RPG- (öffentlich). Lokal: `
   `aeste_busch.gd` (AesteBusch), `sammelpflanze.gd` (Sammelpflanze: art Hanf/Beeren/Kräuter, farbe, drop).
 - `welt/`: Import der Weltgenerator-Exporte in Terrain3D (`welt_import.gd`), Marker, Ressourcen-Streamer (`welt_ressourcen.gd`).
   Terrain3D-Textur-IDs: 0 Sand, 1 Wiese, 2 Laubboden, 3 Nadelboden, 4 Sumpf, 5 Steppe, 6 Fels, 7 Schnee, 8 Kies (Flussbett).
-  Der Import ordnet die Böden nach den Biom-Regeln neu zu, ersetzt alte Weg-Pixel (ID 8 in alten Exporten) und legt Kies unter die Flüsse.
+  9 Weg, 10 Kopfstein (Städte), 11 moosiges Kopfstein (Dörfer); Scans rocky_trail_02, cobblestone_floor_08, mossy_cobblestone (`Welt importieren.bat` wandelt sie einmalig um).
+  Der Import ordnet die Böden nach den Biom-Regeln neu zu, macht aus Weg-Pixeln (Generator-ID 8) mit `wege.json` Weg bzw. Kopfstein (ohne: Biom darunter) und legt Kies unter die Flüsse.
+  Wege als Path3D (Gruppe `welt_wege`, Meta typ/breite) unter „Wege/Strassen|Wege|Pfade“, Brücken aus `bruecke.gd` (Stein mit Bögen für Landstraßen, Holz mit Jochen für Wege, Stege für Pfade;
+  Test `assets/welt/test/bruecken_test.tscn -- --bild x.png [--nah]`). natur.gd/gras.gd halten Wege frei.
 - `charakter/`: Menschen auf MakeHuman-Basis (CC0, `LIZENZ_MAKEHUMAN.txt`). Daten `daten/mensch.json|bin` erzeugt `tools/charakter/mensch_daten.py <mpfb2> <makehuman> <godot> [<systemassets>]`
   (Quellen: MPFB2, MakeHuman-Repo, System-Asset-Pack; Auswahl liegt als `makehuman_auswahl.zip` in den Projektdateien). `mensch.gd` (Mensch: Formen, Skelett mit
   Godot-Humanoid-Namen in T-Pose für Mixamo-Retargeting, Haare/Brauen/Wimpern/Zähne, Hauttexturen, gemalte Bärte, Unterwäsche), `charakter_aussehen.gd` (Standard, Zufall,

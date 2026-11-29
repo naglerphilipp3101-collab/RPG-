@@ -8,7 +8,7 @@ const GROESSE := 1024
 const ZUORDNUNG := {
 	"sand": "sand_01", "wiese": "leafy_grass", "laubboden": "forest_leaves_02", "nadelboden": "forest_ground_04",
 	"sumpf": "brown_mud_03", "steppe": "dry_ground_01", "fels": "rock_face_03", "schnee": "snow_02",
-	"kies": "river_small_rocks",
+	"kies": "river_small_rocks", "weg": "rocky_trail_02", "kopfstein": "cobblestone_floor_08", "kopfstein_moos": "mossy_cobblestone",
 }
 ## Ersatz, wenn ein Scan nicht geladen wurde
 const ERSATZ := {"kies": "rocky_trail_02", "sand": "coast_sand_01"}
