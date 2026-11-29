@@ -352,7 +352,8 @@ karte.addEventListener("pointermove", (e) => {
   const [cx, cy] = ansicht.zuZelle(e.clientX, e.clientY);
   if (strich) { strich.cx = cx; strich.cy = cy; }
   markerMove(cx, cy);
-  if (zustand.werkzeug.startsWith("marker:")) {
+  if (zustand.werkzeug.startsWith("marker:weg")) karte.style.cursor = wegeCursor(cx, cy);
+  else if (zustand.werkzeug.startsWith("marker:")) {
     // Zeiger: Hand über vorhandenem Marker (verschieben möglich), sonst Fadenkreuz zum Setzen
     karte.style.cursor = markerZustand.ziehen ? "grabbing" : markerBei(cx, cy) >= 0 ? "grab" : (zustand.werkzeug === "marker:auswahl" ? "default" : "crosshair");
   }
@@ -537,7 +538,7 @@ async function exportieren() {
     hoehe: { datei: `hoehe_${M}.r32`, format: "float32 little-endian, Meter, Zeile für Zeile von Norden (oben) nach Süden", min: mn, max: mx },
     raster: N, zelle_m: ZELLE,
     farbe: { datei: `farbe_${N}.png` },
-    wege: wegeZustand.liste ? { datei: "wege.json", format: "Liste {typ strasse|weg, breite m, punkte [[x,y,z]] in Metern (y = Fahrbahnhöhe), bruecke [0|1] je Segment (Punkt k-1 -> k)}" } : null,
+    wege: wegeZustand.liste ? { datei: "wege.json", format: "Liste {typ strasse|weg|pfad, breite m, hand 1 = von Hand, punkte [[x,y,z]] in Metern (y = Fahrbahnhöhe), bruecke [0|1] je Segment (Punkt k-1 -> k)}" } : null,
     marker: { datei: "marker.json", format: "Liste {typ, name, x, z, hoehe, radius | art/breite/laenge/winkel}; x/z in Metern, Weltmitte = 0" },
     ressourcen: markerZustand.ressourcen ? { datei: "ressourcen.json", format: "baeume [x,z,art(0 Fichte,1 Kiefer,2 Eiche),alter(0 jung,1 alt)] · buesche [x,z] · erze [x,z,tier 0-5,groesse 1-5] · pflanzen [x,z,art(0 Hanf,1 Beeren,2 Kräuter),farbe]" } : null,
     steuerung: { datei: `steuerung_${M}.r32`, format: "uint32 little-endian, Terrain3D-Steuerkarte (Basis/Overlay/Überblendung)" },
@@ -651,9 +652,11 @@ function aufbauen() {
   generieren();
 }
 function waehle(id) {
+  if (typeof wegeZustand !== "undefined" && wegeZustand.neu && id !== "marker:weg-neu") wegFertig();
   zustand.werkzeug = id;
   for (const b of document.querySelectorAll(".werkzeug")) b.classList.toggle("aktiv", b.dataset.w === id);
-  karte.style.cursor = id === "marker:auswahl" ? "default" : id.startsWith("marker:") ? "crosshair" : "none";
+  karte.style.cursor = id === "marker:auswahl" || id === "marker:weg-auswahl" ? "default" : id.startsWith("marker:") ? "crosshair" : "none";
+  if (typeof wegePanel === "function") { wegePanel(); if (zustand.H) ansicht.zeichne(); }
 }
 
 // für automatische Tests

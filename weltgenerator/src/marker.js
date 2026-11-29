@@ -54,6 +54,7 @@ function markerGeaendert() {
 // ---------- Maus ----------
 function markerDown(cx, cy, e) {
   const w = zustand.werkzeug;
+  if (w.startsWith("marker:weg")) { wegeDown(cx, cy); return; }
   const k = markerBei(cx, cy);
   if (w === "marker:auswahl" || k >= 0) {
     markerZustand.auswahl = k;
@@ -71,6 +72,7 @@ function markerDown(cx, cy, e) {
   markerGeaendert();
 }
 function markerMove(cx, cy) {
+  if (wegeMove(cx, cy)) return;
   const z = markerZustand.ziehen; if (!z) return;
   const m = markerZustand.liste[z.k];
   if (z.drehen) m.winkel = Math.atan2(cy - m.y, cx - m.x);
@@ -78,6 +80,7 @@ function markerMove(cx, cy) {
   ansicht.zeichne();
 }
 function markerUp() {
+  wegeUp();
   if (markerZustand.ziehen) { markerZustand.ziehen = null; markerGeaendert(); }
 }
 function markerLoeschen() {
@@ -143,7 +146,7 @@ function markerZeichnen(ctx, ox, oy, z) {
   });
   // halbtransparente Vorschau des Markers, der gesetzt wird
   const w = zustand.werkzeug;
-  if (ansicht.maus && w.startsWith("marker:") && w !== "marker:auswahl" && !markerZustand.ziehen) {
+  if (ansicht.maus && w.startsWith("marker:") && w !== "marker:auswahl" && !w.startsWith("marker:weg") && !markerZustand.ziehen) {
     const r = ctx.canvas.getBoundingClientRect(), mx = ansicht.maus[0] - r.left, my = ansicht.maus[1] - r.top;
     const [cx, cy] = ansicht.zuZelle(ansicht.maus[0], ansicht.maus[1]);
     if (markerBei(cx, cy) < 0) {
@@ -285,69 +288,268 @@ function markerAufbauen() {
   }
   window.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
-    if ((e.key === "Delete" || e.key === "Backspace") && zustand.werkzeug.startsWith("marker")) { e.preventDefault(); markerLoeschen(); }
+    if ((e.key === "Delete" || e.key === "Backspace") && zustand.werkzeug.startsWith("marker") && !zustand.werkzeug.startsWith("marker:weg")) { e.preventDefault(); markerLoeschen(); }
   });
   markerPanel(); ressourcenInfo(); wegeAufbauen();
 }
 
 // ===== Wege & Straßen =====
-const wegeZustand = { liste: null, zeigen: true, alt: false };
+// liste: [{ typ, breite, punkte: [[x, y, h]] (Zellen, m), bruecke: [bool je Segment k-1 -> k], hand?: true }]
+// hand = von Hand gezogen oder bearbeitet: bleibt beim Neu-Generieren erhalten und wird vom Netz mitbenutzt.
+const WEG_ARTEN = {
+  strasse: { name: "Landstraße", farbe: "#e9cf96", min: 3 },
+  weg:     { name: "Weg",        farbe: "#f4ead2", min: 2 },
+  pfad:    { name: "Pfad",       farbe: "#cfe0b0", min: 1.3 },
+};
+const wegeZustand = { liste: null, zeigen: true, alt: false, auswahl: -1, ziehen: null, neu: null, neuTyp: "weg", folgen: true, rechnet: false, undo: [] };
 
 function wegeZeichnen(ctx, ox, oy, z) {
-  const w = wegeZustand.liste; if (!w || !wegeZustand.zeigen) return;
+  const w = wegeZustand.liste;
   const P = (q) => [ox + q[0] * z, oy + q[1] * z];
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  const zug = (sel, breite, farbe, nurBr) => {
-    for (const s of w) {
-      if (!sel(s)) continue;
-      ctx.strokeStyle = farbe; ctx.lineWidth = breite(s);
-      ctx.beginPath();
-      for (let k = 1; k < s.punkte.length; k++) {
-        if (nurBr !== undefined && !!s.bruecke[k] !== nurBr) continue;
-        const [x0, y0] = P(s.punkte[k - 1]), [x1, y1] = P(s.punkte[k]);
-        ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
-      }
-      ctx.stroke();
+  const linie = (s, breite, farbe, nurBr) => {
+    ctx.strokeStyle = farbe; ctx.lineWidth = breite;
+    ctx.beginPath();
+    for (let k = 1; k < s.punkte.length; k++) {
+      if (nurBr !== undefined && !!s.bruecke[k] !== nurBr) continue;
+      const [x0, y0] = P(s.punkte[k - 1]), [x1, y1] = P(s.punkte[k]);
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
     }
+    ctx.stroke();
   };
-  const bs = (s) => Math.max(s.typ === "strasse" ? 3 : 1.6, s.breite / ZELLE * z);
-  zug(() => true, (s) => bs(s) + 2.5, "rgba(40,28,14,.85)");
-  zug((s) => s.typ === "weg", bs, "#f4ead2", false);
-  zug((s) => s.typ === "strasse", bs, "#e9cf96", false);
-  zug(() => true, (s) => bs(s) + 1, "#c8432f", true);
+  const bs = (s) => Math.max((WEG_ARTEN[s.typ] || WEG_ARTEN.weg).min, s.breite / ZELLE * z);
+  if (w && wegeZustand.zeigen) {
+    for (const s of w) linie(s, bs(s) + 2.5, "rgba(40,28,14,.85)");
+    for (const typ of ["pfad", "weg", "strasse"]) for (const s of w) if (s.typ === typ) linie(s, bs(s), WEG_ARTEN[typ].farbe, false);
+    for (const s of w) linie(s, bs(s) + 1, "#c8432f", true);
+    // Auswahl: hervorheben und die Punkte zeigen, die sich ziehen lassen
+    const sel = w[wegeZustand.auswahl];
+    if (sel && zustand.werkzeug.startsWith("marker:weg")) {
+      linie(sel, bs(sel) + 6, "rgba(90,170,255,.55)");
+      linie(sel, bs(sel), WEG_ARTEN[sel.typ].farbe);
+      if (z > 0.9) {
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = "#2a6fd6"; ctx.lineWidth = 1.5;
+        const schritt = Math.max(1, Math.round(10 / z));
+        for (let k = 0; k < sel.punkte.length; k += schritt) {
+          const [px, py] = P(sel.punkte[k]); ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      }
+    }
+  }
+  // Weg, der gerade gezogen wird
+  const nw = wegeZustand.neu;
+  if (nw) {
+    if (nw.punkte.length > 1) linie(nw, bs(nw) + 4, "rgba(90,170,255,.8)"), linie(nw, bs(nw), WEG_ARTEN[nw.typ].farbe);
+    if (ansicht.maus && !wegeZustand.rechnet) {
+      const r = ctx.canvas.getBoundingClientRect(), [cx, cy] = wegFangen(...ansicht.zuZelle(ansicht.maus[0], ansicht.maus[1]));
+      const [x0, y0] = P(nw.punkte[nw.punkte.length - 1]);
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(ox + cx * z, oy + cy * z); ctx.stroke(); ctx.setLineDash([]);
+      void r;
+    }
+  }
   ctx.lineCap = "butt";
 }
 
 function wegeInfo() {
   const w = wegeZustand.liste, el = $("wege-info");
-  if (!w) { el.innerHTML = "Noch keine Wege generiert."; return; }
-  const km = { strasse: 0, weg: 0 }, brListe = [];
+  if (!w) { el.innerHTML = "Noch keine Wege generiert."; wegePanel(); return; }
+  const km = { strasse: 0, weg: 0, pfad: 0 }, brListe = [];
   for (const s of w) for (let k = 1; k < s.punkte.length; k++) {
-    if (!s.bruecke[k]) km[s.typ] += Math.hypot(s.punkte[k][0] - s.punkte[k - 1][0], s.punkte[k][1] - s.punkte[k - 1][1]) * ZELLE;
+    if (!s.bruecke[k]) km[s.typ] = (km[s.typ] || 0) + Math.hypot(s.punkte[k][0] - s.punkte[k - 1][0], s.punkte[k][1] - s.punkte[k - 1][1]) * ZELLE;
     if (s.bruecke[k] && !s.bruecke[k - 1]) {
       const m = [(s.punkte[k][0] + s.punkte[k - 1][0]) / 2, (s.punkte[k][1] + s.punkte[k - 1][1]) / 2];
       if (!brListe.some((q) => Math.hypot(q[0] - m[0], q[1] - m[1]) < 2)) brListe.push(m);   // gemeinsam genutzte Brücken nur einmal
     }
   }
-  const br = brListe.length;
-  el.innerHTML = `${(km.strasse / 1000).toFixed(1)} km Straße · ${(km.weg / 1000).toFixed(1)} km Weg · ${br} Brücken` +
+  const hand = w.filter((s) => s.hand).length;
+  el.innerHTML = `${(km.strasse / 1000).toFixed(1)} km Landstraße · ${(km.weg / 1000).toFixed(1)} km Weg · ${(km.pfad / 1000).toFixed(1)} km Pfad · ${brListe.length} Brücken` +
+    (hand ? `<br>${hand} von Hand gezogen oder bearbeitet (bleiben beim Neu-Generieren)` : "") +
     (wegeZustand.alt ? `<br><b style="color:var(--akzent)">Karte/Marker geändert – neu generieren?</b>` : "");
+  wegePanel();
 }
 
-async function wegeGenerierenStarten() {
-  if (!markerZustand.liste.some((m) => m.typ === "stadt" || m.typ === "dorf")) { status("Erst mindestens eine Stadt oder ein Dorf setzen"); return; }
-  beschaeftigt(true);
+function wegeParameter() {
   const wp = {};
-  for (const k of ["strasse_steigung", "weg_steigung", "bruecke_max", "extra"]) wp[k] = parseFloat($("p-" + k).value);
+  for (const k of ["strasse_steigung", "weg_steigung", "pfad_steigung", "bruecke_max", "extra"]) wp[k] = parseFloat($("p-" + k).value);
   // Zentralberg (Region 250) frei von Wegen halten
   if ($("wege-ohne-berg").checked && regionenZustand.REG) {
     wp.sperre = new Uint8Array(N * N);
     for (let i = 0; i < N * N; i++) if (regionenZustand.REG[i] === REGION_BERG) wp.sperre[i] = 1;
   }
+  if (zustand.FM) wp.FM = zustand.FM;
+  return wp;
+}
+
+async function wegeGenerierenStarten() {
+  if (!markerZustand.liste.some((m) => m.typ === "stadt" || m.typ === "dorf")) { status("Erst mindestens eine Stadt oder ein Dorf setzen"); return; }
+  beschaeftigt(true);
+  wegeUndoPunkt();
+  const wp = wegeParameter();
+  const feste = (wegeZustand.liste || []).filter((s) => s.hand);
+  wp.feste = feste;
   const r = await auftrag({ auftrag: "wege", H: hoeheMitSeen(), E: effektiveBiome(), N, zelle: ZELLE, marker: markerZustand.liste, wp, schwelle: FLUSS_SCHWELLE });
-  wegeZustand.liste = r.w; wegeZustand.alt = false;
+  wegeZustand.liste = feste.concat(r.w); wegeZustand.alt = false; wegeZustand.auswahl = -1;
   ressourcenAufWegenEntfernen();
-  wegeInfo(); ansicht.zeichne(); dreiDVeraltet(); status("Wege generiert"); beschaeftigt(false);
+  wegeInfo(); ansicht.zeichne(); dreiDVeraltet(); status(`Wege generiert` + (feste.length ? ` – ${feste.length} eigene Wege behalten` : "")); beschaeftigt(false);
+}
+
+// ---------- Wege von Hand bearbeiten ----------
+function wegeUndoPunkt() {
+  wegeZustand.undo.push(wegeZustand.liste ? structuredClone(wegeZustand.liste) : null);
+  if (wegeZustand.undo.length > 30) wegeZustand.undo.shift();
+}
+function wegeRueckgaengig() {
+  if (wegeZustand.neu) { wegeZustand.neu = null; ansicht.zeichne(); return; }
+  if (!wegeZustand.undo.length) { status("Nichts zum Rückgängigmachen bei den Wegen"); return; }
+  wegeZustand.liste = wegeZustand.undo.pop(); wegeZustand.auswahl = -1;
+  wegeInfo(); ansicht.zeichne(); dreiDVeraltet(); status("Weg-Änderung rückgängig gemacht");
+}
+function wegeGeaendert() {
+  ressourcenAufWegenEntfernen();
+  wegeInfo(); ansicht.zeichne(); dreiDVeraltet();
+}
+
+// nächster Weg unter dem Zeiger (Abstand in Bildschirmpixeln): { s, k (nächster Punkt), d }
+function wegBei(cx, cy, maxPx = 9) {
+  const w = wegeZustand.liste; if (!w) return null;
+  let best = null;
+  w.forEach((s, si) => {
+    const tol = maxPx / ansicht.zoom + s.breite / ZELLE / 2;
+    for (let k = 0; k < s.punkte.length; k++) {
+      const d = Math.hypot(s.punkte[k][0] - cx, s.punkte[k][1] - cy);
+      if (d <= tol && (!best || d < best.d)) best = { s: si, k, d };
+    }
+  });
+  return best;
+}
+// Zeiger an Wegpunkte und Ortsmitten heften, damit neue Wege sauber anschließen
+function wegFangen(cx, cy) {
+  const t = wegBei(cx, cy, 12);
+  if (t) { const q = wegeZustand.liste[t.s].punkte[t.k]; return [q[0], q[1]]; }
+  for (const m of markerZustand.liste) if (m.typ !== "feld" && Math.hypot(m.x - cx, m.y - cy) * ansicht.zoom < 14) return [m.x, m.y];
+  return [cx, cy];
+}
+// Geländehöhen neu abtasten und Steigung begrenzen; Punkte auf höchstens 1 Zelle Abstand bringen (Brücken bleiben gerade)
+function wegNeuBerechnen(s) {
+  const P = [s.punkte[0]], B = [false];
+  for (let k = 1; k < s.punkte.length; k++) {
+    const a = P[P.length - 1], b = s.punkte[k], br = !!s.bruecke[k], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (!br && d < 0.35 && k < s.punkte.length - 1) continue;            // zusammengeschobene Punkte ausdünnen
+    const nn = br ? 1 : Math.max(1, Math.round(d / 1.0));
+    for (let j = 1; j <= nn; j++) { P.push([a[0] + (b[0] - a[0]) * j / nn, a[1] + (b[1] - a[1]) * j / nn, 0]); B.push(br); }
+  }
+  for (const q of P) q[2] = hoeheBilinear(zustand.H, N, q[0], q[1]);
+  wegHoehenSetzen(P, B, ZELLE, wegSteigung(wegeParameter(), s.typ));
+  s.punkte = P.map((q) => q.map((v) => +v.toFixed(2))); s.bruecke = B;
+  s.breite = WEG_BREITE[s.typ];
+}
+
+function wegeDown(cx, cy) {
+  const w = zustand.werkzeug;
+  if (w === "marker:weg-neu") { wegPunktSetzen(cx, cy); return; }
+  // Auswahl: Punkt des gewählten Wegs ziehen, sonst Weg auswählen
+  const sel = wegeZustand.liste && wegeZustand.liste[wegeZustand.auswahl];
+  const t = wegBei(cx, cy);
+  if (sel && t && t.s === wegeZustand.auswahl) {
+    wegeUndoPunkt();
+    wegeZustand.ziehen = { k: t.k, start: sel.punkte.map((q) => q.slice()), x0: cx, y0: cy };
+  } else wegeZustand.auswahl = t ? t.s : -1;
+  wegePanel(); ansicht.zeichne();
+}
+function wegeMove(cx, cy) {
+  const z = wegeZustand.ziehen; if (!z) return false;
+  const s = wegeZustand.liste[wegeZustand.auswahl];
+  const dx = cx - z.x0, dy = cy - z.y0;
+  // weicher Zug: Nachbarpunkte folgen mit Gauß-Abfall (≈ 70 m), Brücken bleiben stehen
+  const sigma = Math.max(3, 70 / ZELLE);
+  for (let j = 0; j < s.punkte.length; j++) {
+    const fest = s.bruecke[j] || s.bruecke[j + 1];
+    const g = fest ? 0 : Math.exp(-(((j - z.k) / sigma) ** 2));
+    if (g < 0.01) { s.punkte[j][0] = z.start[j][0]; s.punkte[j][1] = z.start[j][1]; continue; }
+    s.punkte[j][0] = z.start[j][0] + dx * g; s.punkte[j][1] = z.start[j][1] + dy * g;
+  }
+  ansicht.zeichne();
+  return true;
+}
+function wegeUp() {
+  if (!wegeZustand.ziehen) return;
+  const s = wegeZustand.liste[wegeZustand.auswahl];
+  wegeZustand.ziehen = null;
+  wegNeuBerechnen(s); s.hand = true;
+  wegeGeaendert(); status("Weg verschoben");
+}
+function wegLoeschen() {
+  if (!wegeZustand.liste || wegeZustand.auswahl < 0) return;
+  wegeUndoPunkt();
+  wegeZustand.liste.splice(wegeZustand.auswahl, 1); wegeZustand.auswahl = -1;
+  wegeGeaendert(); status("Weg gelöscht");
+}
+function wegArtSetzen(typ) {
+  const s = wegeZustand.liste && wegeZustand.liste[wegeZustand.auswahl]; if (!s || s.typ === typ) return;
+  wegeUndoPunkt();
+  s.typ = typ; s.hand = true; wegNeuBerechnen(s);
+  wegeGeaendert(); status(`Weg ist jetzt: ${WEG_ARTEN[typ].name}`);
+}
+
+// Weg ziehen: jeder Klick hängt ein Stück an (dem Gelände folgend oder gerade), Doppelklick/Enter beendet, Esc bricht ab
+async function wegPunktSetzen(cx, cy) {
+  if (wegeZustand.rechnet) return;
+  const [x, y] = wegFangen(cx, cy);
+  const nw = wegeZustand.neu;
+  if (!nw) { wegeZustand.neu = { typ: wegeZustand.neuTyp, breite: WEG_BREITE[wegeZustand.neuTyp], punkte: [[x, y, 0]], bruecke: [false] }; ansicht.zeichne(); return; }
+  const a = nw.punkte[nw.punkte.length - 1];
+  if (Math.hypot(x - a[0], y - a[1]) < 0.5) return;
+  let stueck = null;
+  if (wegeZustand.folgen) {
+    wegeZustand.rechnet = true; status("Weg wird berechnet …");
+    const wp = wegeParameter();
+    wp.feste = wegeZustand.liste || [];
+    wp.route = { von: [a[0], a[1]], nach: [x, y], typ: nw.typ };
+    const r = await auftrag({ auftrag: "wege", H: hoeheMitSeen(), E: effektiveBiome(), N, zelle: ZELLE, marker: markerZustand.liste, wp, schwelle: FLUSS_SCHWELLE });
+    wegeZustand.rechnet = false;
+    if (!wegeZustand.neu) return;                                   // abgebrochen
+    stueck = r.w[0] || null;
+    if (!stueck) { status("Kein Weg gefunden (Ziel im Wasser, zu steil oder gesperrt) – anderen Punkt wählen oder „folgen dem Gelände“ ausschalten"); ansicht.zeichne(); return; }
+    else { stueck.punkte[0] = [a[0], a[1], 0]; stueck.punkte[stueck.punkte.length - 1] = [x, y, 0]; status("Stück angehängt – weiter klicken, Doppelklick oder Enter beendet"); }
+  }
+  if (!stueck) stueck = { punkte: [[a[0], a[1], 0], [x, y, 0]], bruecke: [false, false] };
+  for (let k = 1; k < stueck.punkte.length; k++) { nw.punkte.push(stueck.punkte[k]); nw.bruecke.push(!!stueck.bruecke[k]); }
+  wegNeuBerechnen(nw);
+  ansicht.zeichne();
+}
+function wegFertig() {
+  const nw = wegeZustand.neu; wegeZustand.neu = null;
+  if (!nw || nw.punkte.length < 2) { ansicht.zeichne(); return; }
+  wegeUndoPunkt();
+  nw.hand = true;
+  if (!wegeZustand.liste) wegeZustand.liste = [];
+  wegeZustand.liste.push(nw); wegeZustand.auswahl = wegeZustand.liste.length - 1;
+  wegeGeaendert(); status(`${WEG_ARTEN[nw.typ].name} angelegt`);
+}
+
+function wegePanel() {
+  const el = $("wege-panel"); if (!el) return;
+  const s = wegeZustand.liste && wegeZustand.liste[wegeZustand.auswahl];
+  if (zustand.werkzeug === "marker:weg-neu") {
+    el.innerHTML = `<div class="hinweis">Klicke den Anfang und dann weitere Punkte. Jedes Stück sucht sich ${wegeZustand.folgen ? "seinen Weg durchs Gelände" : "den geraden Weg"}. Doppelklick oder Enter beendet, Esc bricht ab. Anfang und Ende rasten an Wegen und Orten ein.</div>`;
+  } else if (s) {
+    let len = 0; for (let k = 1; k < s.punkte.length; k++) len += Math.hypot(s.punkte[k][0] - s.punkte[k - 1][0], s.punkte[k][1] - s.punkte[k - 1][1]) * ZELLE;
+    el.innerHTML = `<div class="reihe"><select id="weg-art">${Object.entries(WEG_ARTEN).map(([k, a]) => `<option value="${k}"${k === s.typ ? " selected" : ""}>${a.name}</option>`).join("")}</select>` +
+      `<button id="weg-loeschen" style="flex:0 0 auto">Löschen</button></div>` +
+      `<div class="hinweis">${(len / 1000).toFixed(2)} km${s.hand ? " · von Hand" : ""}. Ziehe einen Punkt, um den Weg zu verschieben (Brücken bleiben stehen). Entf löscht, Strg+Z macht rückgängig.</div>`;
+    $("weg-art").onchange = (e) => wegArtSetzen(e.target.value);
+    $("weg-loeschen").onclick = wegLoeschen;
+  } else if (zustand.werkzeug === "marker:weg-auswahl") {
+    el.innerHTML = `<div class="hinweis">Klicke einen Weg an, um ihn zu bearbeiten.</div>`;
+  } else el.innerHTML = "";
+}
+
+function wegeCursor(cx, cy) {
+  if (zustand.werkzeug === "marker:weg-neu") return wegeZustand.rechnet ? "progress" : "crosshair";
+  if (wegeZustand.ziehen) return "grabbing";
+  const t = wegBei(cx, cy);
+  return t ? (t.s === wegeZustand.auswahl ? "grab" : "pointer") : "default";
 }
 
 // Ressourcen, die auf einer Straße/einem Weg stehen, herausnehmen (ohne neu zu verteilen)
@@ -379,19 +581,42 @@ function ressourcenAufWegenEntfernen() {
 // Wege in Welt-Koordinaten (Meter, Mitte 0) für Godot
 function wegeExport() {
   const h = N * ZELLE / 2;
-  return (wegeZustand.liste || []).map((s) => ({ typ: s.typ, breite: s.breite,
+  return (wegeZustand.liste || []).map((s) => ({ typ: s.typ, breite: s.breite, ...(s.hand ? { hand: 1 } : {}),
     punkte: s.punkte.map((q) => [+(q[0] * ZELLE - h).toFixed(2), +q[2].toFixed(2), +(q[1] * ZELLE - h).toFixed(2)]),
     bruecke: s.bruecke.map((b) => (b ? 1 : 0)) }));
 }
 
 function wegeAufbauen() {
   $("wege-generieren").onclick = wegeGenerierenStarten;
-  $("wege-entfernen").onclick = () => { wegeZustand.liste = null; wegeInfo(); ansicht.zeichne(); };
+  $("wege-entfernen").onclick = () => {
+    const hand = (wegeZustand.liste || []).filter((s) => s.hand).length;
+    if (hand && !confirm(`Alle Wege entfernen, auch die ${hand} von Hand gezogenen?`)) return;
+    wegeUndoPunkt(); wegeZustand.liste = null; wegeZustand.auswahl = -1; wegeInfo(); ansicht.zeichne();
+  };
   $("wege-zeigen").onchange = (e) => { wegeZustand.zeigen = e.target.checked; ansicht.zeichne(); };
-  for (const k of ["strasse_steigung", "weg_steigung", "bruecke_max", "extra"]) {
+  for (const k of ["strasse_steigung", "weg_steigung", "pfad_steigung", "bruecke_max", "extra"]) {
     const i = $("p-" + k), o = i.parentElement.querySelector("output");
     const f = () => (o.textContent = k.endsWith("steigung") ? `${i.value} %` : k === "bruecke_max" ? `${i.value} m` : i.value);
     i.addEventListener("input", f); f();
   }
+  const ww = $("wege-werkzeuge");
+  const knopf = (id, html, titel) => { const b = document.createElement("button"); b.className = "werkzeug biom"; b.dataset.w = id; b.innerHTML = html; b.title = titel; b.onclick = () => { waehle(id); wegePanel(); }; ww.appendChild(b); };
+  knopf("marker:weg-auswahl", "↖ Bearbeiten", "Weg anklicken, Punkte ziehen, Art ändern, löschen");
+  knopf("marker:weg-neu", "✎ Weg ziehen", "Neuen Weg Punkt für Punkt ziehen");
+  for (const r of document.querySelectorAll("input[name=weg-neu-art]")) r.onchange = () => { if (r.checked) wegeZustand.neuTyp = r.value; if (wegeZustand.neu) { wegeZustand.neu.typ = r.value; wegNeuBerechnen(wegeZustand.neu); ansicht.zeichne(); } };
+  $("weg-folgen").onchange = (e) => { wegeZustand.folgen = e.target.checked; wegePanel(); };
+  karte.addEventListener("dblclick", () => { if (zustand.werkzeug === "marker:weg-neu") wegFertig(); });
+  // eigene Tasten, solange ein Weg-Werkzeug aktiv ist (vor den Tasten des Geländes)
+  window.addEventListener("keydown", (e) => {
+    if (!zustand.werkzeug.startsWith("marker:weg")) return;
+    if ((e.target.tagName === "INPUT" && e.target.type !== "range" && e.target.type !== "checkbox" && e.target.type !== "radio") || e.target.tagName === "SELECT") return;
+    let fertig = true;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") wegeRueckgaengig();
+    else if (e.key === "Enter") wegFertig();
+    else if (e.key === "Escape") { wegeZustand.neu = null; ansicht.zeichne(); }
+    else if ((e.key === "Delete" || e.key === "Backspace") && zustand.werkzeug === "marker:weg-auswahl") wegLoeschen();
+    else fertig = false;
+    if (fertig) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   wegeInfo();
 }
