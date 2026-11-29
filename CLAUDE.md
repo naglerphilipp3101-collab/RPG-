@@ -16,10 +16,10 @@ GitHub: https://github.com/naglerphilipp3101-collab/RPG- (öffentlich). Lokal: `
   Regionen, Seen und Varianten-Galerie in `src/regionen.js`; `WELT_API.variantenErzeugen(anzahl, startSaat)` baut komplette Karten.
   „Landschaft überarbeiten“ (`landschaftUeberarbeiten` in `kern.js`, Knopf in `regionen.js`): Hochebenen, Bergrücken mit Pässen auf den Regionsgrenzen,
   neue Seen, wenige Flüsse in Tälern (ab 0,6 km²). Flussläufe im Format `{v:2, punkte:[[x,y,spiegel,breite]]}` (Zellen, Breite in m), Flussflächen in `zustand.FM`
-  (Projekt: `flussmaske.u8`). Der Export rechnet an Wasser bilinear und ohne Feindetail hoch.
+  (Projekt: `flussmaske.u8`). Der Export rechnet an Wasser bilinear und ohne Feindetail hoch. Godot: Seen als Flächen aus den Seezellen (+1 Zelle), Kies als Seeboden, Felder ohne Platzhalter-Platte. `FLUSS_SCHWELLE` (Biome/Feuchte) bleibt bewusst klein.
   **Wege** (29.11., `wegeGenerieren` in `kern.js`, Editor in `marker.js`): Landstraßen 5 m zwischen Städten, Wege 3 m von jedem Dorf zum nächsten Netzpunkt, Pfade 1,6 m zu Minen/Dungeons/POIs;
   Brücken nur über die Flussmaske (Bäche werden durchquert). Werkzeuge „Bearbeiten“ (Punkte weich ziehen, Art ändern, löschen) und „Weg ziehen“ (Punkt für Punkt, folgt dem Gelände);
-  `hand: true` = von Hand, bleibt beim Neu-Generieren. Im Test erst nach dem Start-„Fertig“ ein Projekt laden (sonst überschreibt die Startwelt die Höhen). Godot: Seen als Flächen aus den Seezellen (+1 Zelle), Kies als Seeboden, Felder ohne Platzhalter-Platte. `FLUSS_SCHWELLE` (Biome/Feuchte) bleibt bewusst klein.
+  `hand: true` = von Hand, bleibt beim Neu-Generieren. Im Test erst nach dem Start-„Fertig“ ein Projekt laden (sonst überschreibt die Startwelt die Höhen).
 
 ### Assets (`godot/assets/`)
 
