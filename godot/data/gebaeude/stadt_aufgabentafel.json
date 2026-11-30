@@ -1,0 +1,53 @@
+{
+ "format": "rpg_gebaeude",
+ "version": 1,
+ "name": "Stadt-Aufgabentafel",
+ "gruppe": "Stadt",
+ "raster": 1.0,
+ "funktion": "stadt_aufgaben",
+ "teile": [
+  {
+   "modell": "anschlagtafel",
+   "kaputt": false,
+   "pos": [
+    1.0,
+    0,
+    -0.5
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ],
+   "station": "stadt_aufgaben"
+  },
+  {
+   "modell": "laterne",
+   "kaputt": false,
+   "pos": [
+    2.2,
+    0,
+    -0.3
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "bank",
+   "kaputt": false,
+   "pos": [
+    1.0,
+    0,
+    -2.2
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  }
+ ]
+}

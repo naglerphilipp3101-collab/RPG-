@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 
 // ------------------------------------------------------------------ Teile-Katalog
 // Holz der Baukasten-Balken bekommt Vorrang bei Überlappung (wie materialien/balken.gdshader)
-const VORRANG_ACHSE = { balken_2m: [1, 0, 0], balken_1m: [1, 0, 0], strebe_2m: [Math.SQRT1_2, Math.SQRT1_2, 0] };
+const VORRANG_ACHSE = { balken_2m: [1, 0, 0], balken_1m: [1, 0, 0], balken_3m: [1, 0, 0], strebe_2m: [Math.SQRT1_2, Math.SQRT1_2, 0] };
 const KATALOG = [
   ["Wände", [
     ["wand", "Wand", "2 × 2"], ["wand_2x1", "Wand", "2 × 1"], ["wand_1x1", "Wand", "1 × 1"],
@@ -20,6 +20,7 @@ const KATALOG = [
   ["Holz", [
     ["balken_2m", "Balken", "2 m"], ["balken_1m", "Balken", "1 m"],
     ["balken_2m", "Ständer", "2 m", [0, 0, 90]], ["balken_1m", "Ständer", "1 m", [0, 0, 90]],
+    ["balken_3m", "Ständer", "3 m (Stadt-Stockwerk)", [0, 0, 90]],
     ["strebe_2m", "Strebe", "2 × 2"]]],
   ["Boden und Dach", [
     ["boden_2x2", "Dielenboden", "2 × 2"], ["boden_1x1", "Dielenboden", "1 × 1"],
@@ -72,6 +73,14 @@ const KATALOG = [
     ["kiste", "Kiste"], ["fass", "Fass"], ["tisch", "Tisch"], ["stuhl", "Stuhl"], ["hocker", "Hocker"], ["bank", "Bank"],
     ["laterne", "Laterne"], ["laternenpfahl", "Laternenpfahl"], ["lagerfeuer", "Lagerfeuer"], ["karren", "Karren"],
     ["zelt", "Zelt"], ["zaun", "Zaun", "2 m"], ["palisade", "Palisade", "2 m"], ["saeule", "Säule"], ["mauer", "Mauer", "3 m"], ["bogen", "Bogen"]]],
+  ["Stadt", [
+    ["anschlagtafel", "Aufgabentafel", "Stadt-Aufgaben"], ["fraktionstafel", "Fraktionstafel", "Fraktionsaufträge"],
+    ["marktstand", "Marktstand", "2 × 2 m"], ["brunnen", "Brunnen", "Marktbrunnen"], ["banner", "Banner", "Fahnenmast"],
+    ["schrein", "Schrein", "Wiederbelebungspunkt"], ["kristall_sockel", "Kristallsockel", "Schnellreise / Sanktum"], ["regal", "Regal"]]],
+  ["Werkhof", [
+    ["amboss", "Amboss", "Waffen-/Rüstungsschmied"], ["esse", "Esse", "Schmiedefeuer"], ["schmelzofen", "Schmelzofen"],
+    ["werkbank", "Werkbank", "Holz / Ingenieur"], ["gerbrahmen", "Gerbrahmen", "Gerberei"], ["webstuhl", "Webstuhl", "Weberei"],
+    ["bottich", "Färbebottich", "Färber / Gerberei"], ["steinblock", "Steinblock", "Steinmetz"], ["kochstelle", "Kochstelle", "Küche"]]],
 ];
 
 // ------------------------------------------------------------------ Zustand
@@ -157,6 +166,10 @@ function material(name) {
   let m;
   if (name === "glas") {
     m = new T.MeshStandardMaterial({ color: 0xc7a86b, transparent: true, opacity: 0.32, roughness: 0.08, metalness: 0.1, side: T.DoubleSide, depthWrite: false });
+  } else if (name === "wasser") {
+    m = new T.MeshStandardMaterial({ color: 0x1f383d, transparent: true, opacity: 0.8, roughness: 0.04, metalness: 0.2, side: T.DoubleSide, depthWrite: false });
+  } else if (name === "kristall") {
+    m = new T.MeshStandardMaterial({ color: 0x8c73ff, emissive: 0x7350ff, emissiveIntensity: 1.6, transparent: true, opacity: 0.85, roughness: 0.05 });
   } else if (name === "asche") {
     m = new T.MeshStandardMaterial({ color: 0x3d3b39, roughness: 1 });
   } else {
@@ -197,9 +210,16 @@ function b64ZuPuffer(b64) {
   for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
   return u.buffer;
 }
-function modellLaden(datei) {
+async function modellPuffer(datei) {
+  // Modelle liegen gzip-gepackt in der Datei (D.gzip), sonst wird sie zu groß
+  const roh = b64ZuPuffer(D.modelle[datei]);
+  if (!D.gzip) return roh;
+  return new Response(new Blob([roh]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+}
+async function modellLaden(datei) {
+  const puffer = await modellPuffer(datei);
   return new Promise((ok, fehler) => {
-    new window.GLTFLoader().parse(b64ZuPuffer(D.modelle[datei]), "", (gltf) => {
+    new window.GLTFLoader().parse(puffer, "", (gltf) => {
       const g = gltf.scene;
       g.traverse((o) => {
         if (o.isMesh) {
@@ -642,12 +662,15 @@ function meldung(text) {
 function alsDaten() {
   return {
     format: "rpg_gebaeude", version: 1, name: zustand.name.trim() || "Ohne Namen", raster: 1.0,
-    teile: zustand.teile.map((t) => ({ modell: t.modell, kaputt: t.kaputt, pos: t.pos.map(runden), dreh: t.dreh.map(normWinkel) })),
+    ...(zustand.funktion ? { funktion: zustand.funktion } : {}),   // Spielfunktion (gasthaus, lager, …) bleibt beim Speichern erhalten
+    teile: zustand.teile.map((t) => ({ modell: t.modell, kaputt: t.kaputt, pos: t.pos.map(runden), dreh: t.dreh.map(normWinkel),
+      ...(t.station ? { station: t.station } : {}) })),
   };
 }
 function alsJson(d) {
   // ein Teil je Zeile: gut lesbar und in Git gut vergleichbar
-  const kopf = JSON.stringify({ format: d.format, version: d.version, name: d.name, raster: d.raster }).slice(0, -1);
+  const kopf = JSON.stringify({ format: d.format, version: d.version, name: d.name, raster: d.raster,
+    ...(d.funktion ? { funktion: d.funktion } : {}) }).slice(0, -1);
   return kopf + ',"teile":[\n' + d.teile.map((t) => " " + JSON.stringify(t)).join(",\n") + "\n]}\n";
 }
 function ausDaten(d, id) {
@@ -655,7 +678,9 @@ function ausDaten(d, id) {
   zustand.teile = d.teile.map((t) => ({
     uid: naechsteUid++, modell: String(t.modell), kaputt: !!t.kaputt,
     pos: (t.pos || [0, 0, 0]).map(Number), dreh: (t.dreh || [0, 0, 0]).map(Number),
+    ...(t.station ? { station: String(t.station) } : {}),
   }));
+  zustand.funktion = d.funktion || null;
   zustand.name = d.name || "Ohne Namen"; zustand.id = id || null; zustand.auswahl = null;
   $("name").value = zustand.name;
   verlauf.length = 0; wiederholen.length = 0;
@@ -782,10 +807,10 @@ function fensterGebaeude(hinweis) {
           el("button", { class: "knopf", on: { click: () => verwerfenFrage(() => { try { ausDaten(JSON.parse(g.json), g.id); fensterZu(); } catch (e) { meldung(e.message); } }) } }, "Laden"),
           loeschKnopf));
       });
-      // Vorlagen aus dem Projekt nach Gruppe ("Beispiele", "Dorf: heil", "Dorf: alt", "Dorf: Ruine"), einklappbar
+      // Vorlagen aus dem Projekt nach Gruppe ("Beispiele", "Stadt", "Stadt: Werkhof", "Dorf: heil", "Dorf: alt", "Dorf: Ruine"), einklappbar
       const gruppen = new Map();
       D.vorlagen.forEach((v) => { const g = v.gruppe || "Beispiele"; if (!gruppen.has(g)) gruppen.set(g, []); gruppen.get(g).push(v); });
-      const ORDNUNG = ["Beispiele", "Dorf: heil", "Dorf: alt", "Dorf: Ruine"];
+      const ORDNUNG = ["Beispiele", "Stadt", "Stadt: Werkhof", "Dorf: heil", "Dorf: alt", "Dorf: Ruine"];
       [...gruppen.entries()].sort((a, b) => (ORDNUNG.indexOf(a[0]) + 99) % 99 - (ORDNUNG.indexOf(b[0]) + 99) % 99).forEach(([g, vs]) => {
         const det = el("details", { class: "vorlagen" });
         if (g === "Beispiele") det.open = true;

@@ -10,7 +10,7 @@ const ORDNER := "res://assets/props/"
 ## Kleine Props bekommen eine konvexe Hülle (schnell), alle anderen die genaue Form (Zelt, Bogen, Mauer ...)
 const KONVEX := ["kiste", "fass", "stuhl", "hocker", "tisch", "bank", "laterne"]
 ## Baukasten-Hölzer: bekommen Holz mit Vorrang bei Überlappung (materialien/balken.gdshader)
-const VORRANG := {"balken_2m": "_balken", "balken_1m": "_balken", "strebe_2m": "_strebe"}
+const VORRANG := {"balken_2m": "_balken", "balken_1m": "_balken", "balken_3m": "_balken", "strebe_2m": "_strebe"}
 
 ## Name des Modells ohne _kaputt, z. B. "kiste", "zelt", "wand_fenster"
 @export var modell: String = "kiste":

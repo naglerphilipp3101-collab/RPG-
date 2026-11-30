@@ -1,0 +1,53 @@
+{
+ "format": "rpg_gebaeude",
+ "version": 1,
+ "name": "Fraktionstafel",
+ "gruppe": "Stadt",
+ "raster": 1.0,
+ "funktion": "fraktion_tafel",
+ "teile": [
+  {
+   "modell": "fraktionstafel",
+   "kaputt": false,
+   "pos": [
+    1.0,
+    0,
+    -0.5
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ],
+   "station": "fraktion_tafel"
+  },
+  {
+   "modell": "laterne",
+   "kaputt": false,
+   "pos": [
+    2.2,
+    0,
+    -0.3
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "bank",
+   "kaputt": false,
+   "pos": [
+    1.0,
+    0,
+    -2.2
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  }
+ ]
+}

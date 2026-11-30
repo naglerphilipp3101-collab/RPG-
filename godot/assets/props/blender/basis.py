@@ -8,9 +8,9 @@ from mathutils import Vector, Matrix, Euler, noise
 from texturen import KACHEL
 
 MATERIALIEN = ["holz", "holz_alt", "holz_verkohlt", "eisen", "stoff", "seil", "stein", "putz", "schindeln",
-               "dielen", "glut", "glas", "asche"]
+               "dielen", "glut", "glas", "asche", "kristall", "wasser"]
 ## Kachelgrößen der Materialien ohne eigene Textur
-KACHEL_EXTRA = {"glas": (1.0, 1.0), "asche": (1.0, 1.0)}
+KACHEL_EXTRA = {"glas": (1.0, 1.0), "asche": (1.0, 1.0), "kristall": (1.0, 1.0), "wasser": (1.0, 1.0)}
 
 
 def kachel(mat):

@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "wasser"
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.12, 0.22, 0.24, 0.8)
+metallic_specular = 0.9
+roughness = 0.04

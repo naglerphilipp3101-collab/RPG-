@@ -109,6 +109,11 @@ def balken_1m(m, kaputt):
     balken(m, kaputt, 1.0)
 
 
+def balken_3m(m, kaputt):
+    """Ständer für 3-m-Stockwerke (Städte): ein Stück, damit sich gestapelte Ständer nicht überlappen."""
+    balken(m, kaputt, 3.0)
+
+
 def strebe_2m(m, kaputt):
     """Schräge Strebe: Mittellinie vom Rasterpunkt (0|0) zum Rasterpunkt (2|2), Enden waagerecht abgeschnitten
     (sie stecken in den waagerechten Balken)."""
@@ -1474,7 +1479,7 @@ def gelaender_pfosten_mitte(m, kaputt):
     pfosten(m, kaputt, 0.0)
 
 
-MODELLE = {"wand": wand, "wand_2x1": wand_2x1, "wand_1x1": wand_1x1, "balken_2m": balken_2m, "balken_1m": balken_1m,
+MODELLE = {"wand": wand, "wand_2x1": wand_2x1, "wand_1x1": wand_1x1, "balken_2m": balken_2m, "balken_1m": balken_1m, "balken_3m": balken_3m,
            "strebe_2m": strebe_2m, "wand_tuer": wand_tuer, "tuer": tuer, "wand_fenster": wand_fenster,
            "wand_fenster_2x1": wand_fenster_2x1, "wand_fenster_1x1": wand_fenster_1x1, "wand_dreieck": wand_dreieck,
            "wand_dreieck_1x1": wand_dreieck_1x1, "boden_2x2": boden_2x2, "boden_1x1": boden_1x1,

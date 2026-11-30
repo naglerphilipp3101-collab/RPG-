@@ -85,6 +85,14 @@ Tiefe läuft bei Boden, Dach und Treppe immer nach **-z** (von der Vorderseite e
 Weitere Vorlagen (Bauernhaus, Stadthaus mit Treppe, Walmdachhaus, Gasthaus, Ruine) erzeugt `baukasten_editor/beispiele.py` nach `data/gebaeude/`; danach `bauen.py` laufen lassen, damit sie im Baukasten auftauchen.
 `baukasten_editor/dorf.py [heil alt ruine]` würfelt viele Dorfhäuser (Standard 14/10/10, feste Saat) nach `data/gebaeude/dorf_<heil|alt|ruine>_NN.json`: Fachwerk mit 1–3 Stockwerken, Sattel-/Walmdach, Steinsockel mit Podest und Seitentreppe, Keller, Holzterrasse mit Geländer; alte Häuser aus Brettern; Ruinen mit eingestürzten Dächern und Obergeschossen (schwebende Balken und Wände über kaputten Feldern werden entfernt). Das Feld `gruppe` sortiert die Vorlagen im Baukasten.
 
+**Stadt** (`blender/stadt_props.py`, je heil + kaputt): anschlagtafel, fraktionstafel, marktstand, brunnen, banner, schrein, kristall_sockel, regal
+und die Werkstatt-Stationen amboss, esse, schmelzofen, werkbank, gerbrahmen, webstuhl, bottich, steinblock, kochstelle (neue Materialien `kristall`, `wasser`).
+Dazu im Baukasten `balken_3m` (Ständer für 3-m-Stockwerke).
+`baukasten_editor/stadt.py` baut die Pflichtgebäude jeder Stadt als Vorlagen `data/gebaeude/stadt_*.json` (Gruppen „Stadt“ und „Stadt: Werkhof“):
+Rathaus, Gasthaus (Küche, Terrasse), Marktplatz, Auktionshaus, Fraktionshaus, Fraktions- und Aufgabentafel, Stadtlager, Schrein, Wache, 4 kaufbare Wohnhäuser
+und 7 Werkhöfe (Schmiede, Holz, Gerberei, Weberei, Steinmetz, Juwelier, Arkanes Sanktum). Stockwerke 3 m, Treppen an der Rückwand.
+Das Feld `funktion` (z. B. `gasthaus`, `lager`, `schrein`) sagt dem Spiel später, wofür das Gebäude da ist; Station-Props tragen `station` mit der Werkstatt-ID aus `stations.json`.
+
 Durch den Überstand reicht ein Balken an jedem Rasterpunkt genau so weit wie ein querliegender: Ecken sind ohne Stufe geschlossen.
 
 **Vorrang bei Überlappung:** Wo sich Teile treffen, zeigt die Fläche nur das Teil mit dem höchsten Vorrang, die anderen verlieren dort ihre Fläche.

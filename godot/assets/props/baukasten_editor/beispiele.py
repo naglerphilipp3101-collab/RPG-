@@ -57,6 +57,7 @@ class Haus:
         self.abhaengige_entfernen()
         with open(os.path.join(ZIEL, datei), "w", encoding="utf-8") as f:
             json.dump({"format": "rpg_gebaeude", "version": 1, "name": self.name, "gruppe": self.gruppe, "raster": 1.0,
+                       **({"funktion": self.funktion} if getattr(self, "funktion", None) else {}),
                        "teile": self.teile},
                       f, ensure_ascii=False, indent=1)
         print(datei, len(self.teile), "Teile")
