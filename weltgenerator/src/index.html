@@ -147,6 +147,12 @@ body.beschaeftigt button { pointer-events:none; opacity:.6; }
     <label class="haken"><input id="weg-folgen" type="checkbox" checked> Neue Wege folgen dem Gelände</label>
     <div id="wege-panel"></div>
 
+    <h2>Städte</h2>
+    <div class="reihe"><button id="staedte-planen" class="haupt">Städte planen</button><button id="staedte-entfernen" style="flex:0 0 auto">Entfernen</button></div>
+    <div class="hinweis" id="staedte-info"></div>
+    <label class="haken"><input id="staedte-zeigen" type="checkbox" checked> Stadtpläne auf der Karte zeigen</label>
+    <div class="hinweis">Plant jede Stadt organisch aus den Vorlagen des Gebäude-Baukastens: Marktplatz in der Mitte, darum Auktionshaus, Lager und die 7 Werkhöfe, dann Rathaus, Fraktionshaus, Gasthaus, Schrein, Wachtürme an den Toren, 4 kaufbare Häuser und Wohnhäuser entlang der Gassen. Die Landstraßen und Wege werden zu Hauptstraßen, deshalb erst die Wege generieren. Eine Stadt anklicken und „Neue Variante“ wählen, um sie anders zu planen. Beim Export werden Bauplätze und Gassen eingeebnet, die Gassen bekommen Kopfstein.</div>
+
     <h2>Nachbearbeitung</h2>
     <label class="regler"><span>Erosion (Tsd. Tropfen)</span><output></output><input id="p-erosion2" type="range" min="20" max="600" step="10" value="120"></label>
     <div class="reihe"><button id="erosion-anwenden">Erosion anwenden</button></div>

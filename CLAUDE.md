@@ -12,7 +12,7 @@ GitHub: https://github.com/naglerphilipp3101-collab/RPG- (öffentlich). Lokal: `
   - `tools/blender/`: Blender-Testskript (Kiefer, Kupferader, Schwert)
 - `weltgenerator/`: Browser-Editor in Vanilla-JS ohne Abhängigkeiten. Nach Änderungen in `src/` immer `python3 build.py` ausführen (erzeugt `weltgenerator.html`).
   Raster 4 m/Zelle (über 8 km: 8 m/Zelle, Raster bleibt ≤ 2048²), Weltgröße 2–16,4 km (Vielfache von 512 m, über 8 km von 1024 m).
-  Ohne Python: der Build lässt sich in PowerShell nachbauen (Platzhalter `/*ZIP*/` … `/*APP*/` ersetzen, `/*KERN*/` zweimal, UTF-8 ohne BOM).
+  Ohne Python: der Build lässt sich in PowerShell nachbauen (Platzhalter `/*ZIP*/` … `/*APP*/` ersetzen, `/*KERN*/` zweimal mit kern.js + staedte.js, UTF-8 ohne BOM).
   Regionen, Seen und Varianten-Galerie in `src/regionen.js`; `WELT_API.variantenErzeugen(anzahl, startSaat)` baut komplette Karten.
   „Landschaft überarbeiten“ (`landschaftUeberarbeiten` in `kern.js`, Knopf in `regionen.js`): Hochebenen, Bergrücken mit Pässen auf den Regionsgrenzen,
   neue Seen, wenige Flüsse in Tälern (ab 0,6 km²). Flussläufe im Format `{v:2, punkte:[[x,y,spiegel,breite]]}` (Zellen, Breite in m), Flussflächen in `zustand.FM`
@@ -20,6 +20,10 @@ GitHub: https://github.com/naglerphilipp3101-collab/RPG- (öffentlich). Lokal: `
   **Wege** (29.11., `wegeGenerieren` in `kern.js`, Editor in `marker.js`): Landstraßen 5 m zwischen Städten, Wege 3 m von jedem Dorf zum nächsten Netzpunkt, Pfade 1,6 m zu Minen/Dungeons/POIs;
   Brücken nur über die Flussmaske (Bäche werden durchquert). Werkzeuge „Bearbeiten“ (Punkte weich ziehen, Art ändern, löschen) und „Weg ziehen“ (Punkt für Punkt, folgt dem Gelände);
   `hand: true` = von Hand, bleibt beim Neu-Generieren. Im Test erst nach dem Start-„Fertig“ ein Projekt laden (sonst überschreibt die Startwelt die Höhen).
+  **Städte** (30.11., `src/staedte.js`, wird von build.py an kern.js gehängt; Knopf „Städte planen“, je Stadt „Neue Variante“): organische Pläne aus den Baukasten-Vorlagen
+  (`STADT_VORLAGEN` mit Grundrissen), Marktplatz in der Mitte, Handwerkskern (Auktionshaus, Lager, 7 Werkhöfe) direkt am Platz (Regel von Philipp), Rathaus/Fraktionshaus/Gasthaus,
+  Schrein, Wachen an den Toren, 4 kaufbare Wohnhäuser; Gassen wachsen von den Landstraßen aus. Export: `staedte.json` (Vorlage, x/y/z, dreh), Bauplätze/Gassen/Platz eingeebnet, Gassen als Weg-Pixel (Godot macht Kopfstein daraus).
+  Godot: `scripts/staedte.gd` baut Städte im Umkreis von ~400 m, jede Vorlage einmal zu einem Mesh + einem Körper gebacken (sonst > 10 240 Jolt-Körper). Test `tests/staedte_test.tscn -- --ordner <welt_daten> [--stadt 0] [--nah] --bild x.png` (braucht gebaeude.gd aus dem Baukasten).
 
 ### Assets (`godot/assets/`)
 

@@ -47,6 +47,7 @@ function markerBei(cx, cy) {
 function markerGeaendert() {
   if (markerZustand.ressourcen) { markerZustand.ressourcenAlt = true; ressourcenInfo(); }
   if (wegeZustand.liste && !wegeZustand.alt) { wegeZustand.alt = true; wegeInfo(); }
+  if (staedteZustand.liste && !staedteZustand.alt) { staedteZustand.alt = true; staedteInfo(); }
   markerPanel();
   ansicht.zeichne();
 }
@@ -94,6 +95,7 @@ function markerLoeschen() {
 function markerZeichnen(ctx, ox, oy, z) {
   const P = (x, y) => [ox + x * z, oy + y * z];
   wegeZeichnen(ctx, ox, oy, z);
+  staedteZeichnen(ctx, ox, oy, z);
   // Ressourcen-Punkte
   const r = markerZustand.ressourcen;
   if (r && markerZustand.zeigen) {
@@ -186,9 +188,11 @@ function markerPanel() {
       <label class="regler"><span>Länge</span><output>${m.laenge} m</output><input id="mk-laenge" type="range" min="15" max="300" step="5" value="${m.laenge}"></label>
       <label class="regler"><span>Drehung</span><output>${Math.round(m.winkel * 180 / Math.PI)}°</output><input id="mk-winkel" type="range" min="-180" max="180" step="1" value="${Math.round(m.winkel * 180 / Math.PI)}"></label>`;
   }
+  if (m.typ === "stadt" && staedteZustand.liste) html += `<div class="reihe"><button id="mk-variante">Neue Variante</button><span class="hinweis" style="align-self:center">Variante ${m.variante || 0}</span></div>`;
   html += `<div class="hinweis">Position: ${Math.round(m.x * ZELLE - N * ZELLE / 2)} / ${Math.round(m.y * ZELLE - N * ZELLE / 2)} m · Höhe ${zustand.H[Math.round(m.y) * N + Math.round(m.x)]?.toFixed(1)} m</div>`;
   el.innerHTML = html;
   $("mk-del").onclick = markerLoeschen;
+  if ($("mk-variante")) $("mk-variante").onclick = () => { m.variante = (m.variante || 0) + 1; staedtePlanenStarten(m); };
   const bind = (id, f) => { const i = $(id); if (i) i.addEventListener("input", () => { f(i); const o = i.parentElement.querySelector("output"); if (o) o.textContent = id === "mk-winkel" ? `${i.value}°` : `${i.value} m`; ansicht.zeichne(); }); if (i) i.addEventListener("change", () => markerGeaendert()); };
   bind("mk-name", (i) => (m.name = i.value));
   bind("mk-radius", (i) => (m.radius = +i.value));
@@ -290,7 +294,7 @@ function markerAufbauen() {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     if ((e.key === "Delete" || e.key === "Backspace") && zustand.werkzeug.startsWith("marker") && !zustand.werkzeug.startsWith("marker:weg")) { e.preventDefault(); markerLoeschen(); }
   });
-  markerPanel(); ressourcenInfo(); wegeAufbauen();
+  markerPanel(); ressourcenInfo(); wegeAufbauen(); staedteAufbauen();
 }
 
 // ===== Wege & Straßen =====
@@ -390,6 +394,7 @@ async function wegeGenerierenStarten() {
   wp.feste = feste;
   const r = await auftrag({ auftrag: "wege", H: hoeheMitSeen(), E: effektiveBiome(), N, zelle: ZELLE, marker: markerZustand.liste, wp, schwelle: FLUSS_SCHWELLE });
   wegeZustand.liste = feste.concat(r.w); wegeZustand.alt = false; wegeZustand.auswahl = -1;
+  if (staedteZustand.liste) { staedteZustand.alt = true; staedteInfo(); }
   ressourcenAufWegenEntfernen();
   wegeInfo(); ansicht.zeichne(); dreiDVeraltet(); status(`Wege generiert` + (feste.length ? ` – ${feste.length} eigene Wege behalten` : "")); beschaeftigt(false);
 }
@@ -407,6 +412,7 @@ function wegeRueckgaengig() {
 }
 function wegeGeaendert() {
   ressourcenAufWegenEntfernen();
+  if (staedteZustand.liste && !staedteZustand.alt) { staedteZustand.alt = true; staedteInfo(); }
   wegeInfo(); ansicht.zeichne(); dreiDVeraltet();
 }
 
@@ -619,4 +625,78 @@ function wegeAufbauen() {
     if (fertig) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   wegeInfo();
+}
+
+// ---------- Städte planen (Planer in staedte.js) ----------
+const staedteZustand = { liste: null, zeigen: true, alt: false };
+const STADT_FARBEN = { kern: "#d9822b", amt: "#e8c547", kaufbar: "#4f8fd8", haus: "#3a4048", strasse: "#efe6d2", rand: "rgba(40,28,14,.8)" };
+
+function staedteInfo() {
+  const el = $("staedte-info"); if (!el) return;
+  const l = staedteZustand.liste;
+  if (!l) { el.innerHTML = "Noch keine Städte geplant."; return; }
+  const haeuser = l.reduce((s, st) => s + st.gebaeude.length, 0);
+  const fehlt = l.map((st) => [st, ["stadt_rathaus", "stadt_gasthaus", "stadt_fraktionshaus", "stadt_auktionshaus", "stadt_lager", ...STADT_KERN].filter((v) => !st.gebaeude.some((g) => g.vorlage === v))]).filter((q) => q[1].length);
+  el.innerHTML = `${l.length} Städte · ${haeuser} Gebäude` +
+    (fehlt.length ? `<br>Kein Platz für: ${fehlt.map(([st, v]) => `${st.name || "?"}: ${v.map((x) => STADT_VORLAGEN[x].name).join(", ")}`).join(" · ")}` : "") +
+    (staedteZustand.alt ? `<br><b style="color:var(--akzent)">Marker oder Wege geändert – neu planen?</b>` : "");
+}
+
+function staedteWelt() {
+  const nass = new Uint8Array(N * N);
+  for (let i = 0; i < N * N; i++) nass[i] = (zustand.FM && zustand.FM[i]) || (regionenZustand.SEE && regionenZustand.SEE[i]) ? 1 : 0;
+  return { H: zustand.H.slice(), N, zelle: ZELLE, nass, wege: wegeZustand.liste || [], seed: params().seed };
+}
+
+// nur = ein Stadt-Marker (neue Variante) oder alle
+async function staedtePlanenStarten(nur) {
+  const marker = nur ? [nur] : markerZustand.liste.filter((m) => m.typ === "stadt");
+  if (!marker.length) { status("Erst mindestens eine Stadt setzen"); return; }
+  beschaeftigt(true);
+  const r = await auftrag({ auftrag: "staedte", marker, ...staedteWelt() });
+  if (nur) {
+    const alt = staedteZustand.liste || [];
+    const k = alt.findIndex((st) => Math.hypot(st.x - r.s[0].x, st.z - r.s[0].z) < 1);
+    if (k >= 0) alt[k] = r.s[0]; else alt.push(r.s[0]);
+    staedteZustand.liste = alt;
+  } else { staedteZustand.liste = r.s; staedteZustand.alt = false; }
+  staedteInfo(); markerPanel(); ansicht.zeichne();
+  status(nur ? `${nur.name || "Stadt"}: Variante ${nur.variante || 0}` : `${r.s.length} Städte geplant`);
+  beschaeftigt(false);
+}
+
+function staedteZeichnen(ctx, ox, oy, z) {
+  const l = staedteZustand.liste;
+  if (!l || !staedteZustand.zeigen || z < 0.6) return;
+  const h = N * ZELLE / 2, P = (q) => [ox + (q[0] + h) / ZELLE * z, oy + (q[1] + h) / ZELLE * z];
+  const W = ctx.canvas.width, Hh = ctx.canvas.height;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (const st of l) {
+    const [mx, my] = P([st.x, st.z]), rr = st.radius / ZELLE * z;
+    if (mx + rr < 0 || my + rr < 0 || mx - rr > W || my - rr > Hh) continue;
+    const poly = (pts, fill, stroke) => { ctx.beginPath(); pts.forEach((q, k) => { const [x, y] = P(q); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); } };
+    for (const s of st.strassen) if (!s.vonWeg) {
+      ctx.strokeStyle = STADT_FARBEN.strasse; ctx.lineWidth = Math.max(1, s.breite / ZELLE * z);
+      ctx.beginPath(); s.punkte.forEach((q, k) => { const [x, y] = P(q); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+    }
+    if (st.platz) poly(st.platz, STADT_FARBEN.strasse, null);
+    for (const g of st.gebaeude) {
+      if (!g.ecken || g.ecken.length < 4) continue;
+      const v = STADT_VORLAGEN[g.vorlage] || {};
+      poly(g.ecken, g.kaufbar ? STADT_FARBEN.kaufbar : v.kern ? STADT_FARBEN.kern : v.amt ? STADT_FARBEN.amt : STADT_FARBEN.haus, z > 2 ? STADT_FARBEN.rand : null);
+    }
+    if (z > 3) {
+      ctx.font = "11px sans-serif"; ctx.fillStyle = "#111"; ctx.textAlign = "center";
+      for (const g of st.gebaeude) { const v = STADT_VORLAGEN[g.vorlage]; if (!v || !(v.kern || v.amt) || !g.ecken.length) continue;
+        const c = P([(g.ecken[0][0] + g.ecken[2][0]) / 2, (g.ecken[0][1] + g.ecken[2][1]) / 2]); ctx.fillText(v.name, c[0], c[1] + 4); }
+    }
+  }
+  ctx.lineCap = "butt";
+}
+
+function staedteAufbauen() {
+  $("staedte-planen").onclick = () => staedtePlanenStarten(null);
+  $("staedte-entfernen").onclick = () => { staedteZustand.liste = null; staedteInfo(); markerPanel(); ansicht.zeichne(); };
+  $("staedte-zeigen").onchange = (e) => { staedteZustand.zeigen = e.target.checked; ansicht.zeichne(); };
+  staedteInfo();
 }

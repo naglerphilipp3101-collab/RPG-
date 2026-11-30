@@ -481,8 +481,8 @@ async function projektSpeichern() {
     ...(regionenZustand.SEE ? [{ name: "seen.u8", daten: regionenZustand.SEE }] : []),
     { name: "marker.json", daten: textBytes(JSON.stringify(markerZustand.liste)) },
     ...(markerZustand.ressourcen ? [{ name: "ressourcen.json", daten: textBytes(JSON.stringify(markerZustand.ressourcen)) }] : []),
-    ...(wegeZustand.liste ? [{ name: "wege.json", daten: textBytes(JSON.stringify(wegeExport())) }] : []),
     ...(wegeZustand.liste ? [{ name: "wege.json", daten: textBytes(JSON.stringify(wegeZustand.liste)) }] : []),
+    ...(staedteZustand.liste ? [{ name: "staedte.json", daten: textBytes(JSON.stringify(staedteZustand.liste)) }] : []),
     ...(flussZustand.liste ? [{ name: "fluesse.json", daten: textBytes(JSON.stringify(flussZustand.liste)) }] : []),
     ...(zustand.FM ? [{ name: "flussmaske.u8", daten: zustand.FM }] : []),
   ]), `welt_projekt_${meta.params.seed}.zip`);
@@ -506,12 +506,13 @@ async function projektLaden(datei) {
     markerZustand.liste = lies("marker.json") || []; markerZustand.auswahl = -1;
     markerZustand.ressourcen = lies("ressourcen.json"); markerZustand.ressourcenAlt = false;
     wegeZustand.liste = lies("wege.json"); wegeZustand.alt = false;
+    staedteZustand.liste = lies("staedte.json"); staedteZustand.alt = false;
     flussZustand.liste = lies("fluesse.json");
     zustand.FM = z["flussmaske.u8"] && z["flussmaske.u8"].length === N * N ? z["flussmaske.u8"].slice() : null;
     zustand.ueberarbeitet = !!meta.ueberarbeitet;
     regionenLaden(z["regionen.u8"], meta.regionen);
     seenLaden(z["seen.u8"], meta.seen);
-    markerPanel(); ressourcenInfo(); wegeInfo();
+    markerPanel(); ressourcenInfo(); wegeInfo(); staedteInfo();
     nachAenderung(true); status("Projekt geladen");
   } catch (err) { status("Laden fehlgeschlagen: " + err.message); }
 }
@@ -522,7 +523,7 @@ async function exportieren() {
   const feindetail = parseFloat($("p-feindetail").value);
   const nass = zustand.FM || regionenZustand.SEE ? new Uint8Array(N * N) : null;
   if (nass) for (let i = 0; i < N * N; i++) nass[i] = (zustand.FM && zustand.FM[i]) || (regionenZustand.SEE && regionenZustand.SEE[i]) ? 1 : 0;
-  const r = await auftrag({ auftrag: "hochskalieren", H: zustand.H.slice(), N, M, welt: WELT, seed: params().seed, feindetail, wege: wegeZustand.liste || [], nass });
+  const r = await auftrag({ auftrag: "hochskalieren", H: zustand.H.slice(), N, M, welt: WELT, seed: params().seed, feindetail, wege: wegeZustand.liste || [], nass, staedte: staedteZustand.liste ? structuredClone(staedteZustand.liste) : null });
   const E = effektiveBiome();
   const st = await auftrag({ auftrag: "steuerkarte", E: E.slice(), N, M, seed: params().seed });
   if (r.maske) wegInSteuerkarte(st.out, r.maske);
@@ -546,6 +547,7 @@ async function exportieren() {
     meeresspiegel: 0, params: params(), biom_params: biomParams(),
     regionen: regionenExportMeta(),
     seen: seenExportMeta(),
+    staedte: r.staedte ? { datei: "staedte.json", format: "Liste {name, x, z, radius, variante, strassen [{art haupt|ring|gasse|stich, breite, vonWeg, punkte [[x,z]]}], platz [[x,z]], gebaeude [{vorlage (godot/data/gebaeude/<vorlage>.json), x, y, z (Ursprung der Vorlage), dreh (Grad um y), kaufbar, ecken}]} in Metern" } : null,
     fluesse: flussZustand.liste ? { datei: "fluesse.json", format: "Liste {punkte [[x, Wasserspiegel, z, Breite]]} in Metern, von der Quelle flussabwärts" } : null,
   };
   herunterladen(zipErstellen([
@@ -560,6 +562,7 @@ async function exportieren() {
     ...(markerZustand.ressourcen ? [{ name: "ressourcen.json", daten: textBytes(JSON.stringify(markerZustand.ressourcen)) }] : []),
     ...(wegeZustand.liste ? [{ name: "wege.json", daten: textBytes(JSON.stringify(wegeExport())) }] : []),
     ...(flussZustand.liste ? [{ name: "fluesse.json", daten: textBytes(JSON.stringify(fluesseExport())) }] : []),
+    ...(r.staedte ? [{ name: "staedte.json", daten: textBytes(JSON.stringify(r.staedte)) }] : []),
     { name: "uebersicht.png", daten: await canvasPng(basis) },
   ]), "welt_export.zip");
   status(`Export fertig: ${M} × ${M}, Höhen ${mn.toFixed(1)} … ${mx.toFixed(1)} m`);
@@ -660,7 +663,7 @@ function waehle(id) {
 }
 
 // für automatische Tests
-window.WELT_API = { weltgroesseSetzen, wegeZustand, wegeGenerierenStarten, markerZustand, markerNeu, vorschlaegeMachen, ressourcenVerteilenStarten, zustand, effektiveBiome, generieren, erosionAnwenden, flussbettenEinschneiden, exportieren, projektSpeichern, pinsel, waehle, tab, ansicht, N, params,
+window.WELT_API = { weltgroesseSetzen, wegeZustand, wegeGenerierenStarten, staedteZustand, staedtePlanenStarten, markerZustand, markerNeu, vorschlaegeMachen, ressourcenVerteilenStarten, zustand, effektiveBiome, generieren, erosionAnwenden, flussbettenEinschneiden, exportieren, projektSpeichern, pinsel, waehle, tab, ansicht, N, params,
   flussZustand, flussverlaeufeBerechnen, fluesseExport, projektLaden, landschaftUeberarbeitenStarten, regionenZustand, nebeninselFormen, zentralbergFormen, seeFormen, regionenBerechnen, siedlungenVorschlagen, variantenErzeugen, varianteLaden, varianten,
   strichTest(werkzeug, punkte, dt = 0.05) { waehle(werkzeug); undoPunkt(); strich = { ziel: zustand.H[Math.round(punkte[0][1]) * N + Math.round(punkte[0][0])] };
     for (const [x, y] of punkte) pinsel(x, y, dt); strich = null; nachAenderung(true); } };

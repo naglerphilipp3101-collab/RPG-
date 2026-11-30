@@ -15,6 +15,7 @@ const SaveGame := preload("res://scripts/save_game.gd")
 const NaturScript := preload("res://scripts/natur.gd")
 const Wasser := preload("res://scripts/wasser.gd")
 const GrasScript := preload("res://scripts/gras.gd")
+const StaedteScript := preload("res://scripts/staedte.gd")
 const TageszeitScript := preload("res://scripts/tageszeit.gd")
 
 const ISLAND_DATA := "res://welt_daten"
@@ -107,6 +108,12 @@ func _ready() -> void:
 		natur.frei = frei.duplicate()
 		natur.frei.append([Vector2(player.position.x, player.position.z), 4.0]) # nicht im Startpunkt
 		add_child(natur)
+		# Städte aus dem Weltgenerator (staedte.json), Gebäude werden nahe beim Spieler aufgebaut
+		var staedte = StaedteScript.new()
+		staedte.name = "Staedte"
+		staedte.setup(player, ISLAND_DATA)
+		add_child(staedte)
+		staedte.marker_ausblenden()
 	if island and not args.has("--ohne-gras"): # Schalter für Leistungsvergleiche
 		var gras = GrasScript.new()
 		gras.name = "Gras"

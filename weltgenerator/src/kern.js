@@ -899,7 +899,7 @@ function wegeEinarbeiten(out, M, N, wege, fortschritt, welt = N * 4) {
   for (const w of wege) {
     if (fortschritt) fortschritt(nr++ / wege.length);
     // halbe Breite, Böschung (m); Pfade folgen dem Gelände und werden nur leicht eingeebnet, ihr Boden mischt sich mit dem Gras
-    const hb = w.breite / 2, boe = { strasse: 6, weg: 4, pfad: 2 }[w.typ] || 4;
+    const hb = w.breite / 2, boe = { strasse: 6, weg: 4, pfad: 2, gasse: 2.5 }[w.typ] || 4;
     const ebnen = w.typ === "pfad" ? 0.55 : 1, deckung = w.typ === "pfad" ? 0.75 : 1;
     for (let k = 1; k < w.punkte.length; k++) {
       if (w.bruecke[k]) continue;
@@ -1486,8 +1486,13 @@ if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScop
       self.postMessage({ typ: "fertig", auftrag: m.auftrag, H: r.H, SEE: r.SEE, seen: r.seen, liste: r.liste, FM: r.FM, info: r.info, A, B }, tr);
     } else if (m.auftrag === "hochskalieren") {
       const out = hochskalieren(m.H, m.N, m.M, m.seed, m.feindetail, melde("Export"), m.welt, m.nass);
-      const maske = m.wege && m.wege.length ? wegeEinarbeiten(out, m.M, m.N, m.wege, melde("Export Wege"), m.welt) : null;
-      self.postMessage({ typ: "fertig", auftrag: m.auftrag, out, maske }, maske ? [out.buffer, maske.buffer] : [out.buffer]);
+      let maske = m.wege && m.wege.length ? wegeEinarbeiten(out, m.M, m.N, m.wege, melde("Export Wege"), m.welt) : null;
+      let staedte = null;
+      if (m.staedte && m.staedte.length) { maske = maske || new Uint8Array(m.M * m.M); staedte = staedteEinarbeiten(out, m.M, m.N, m.staedte, maske, m.welt); }
+      self.postMessage({ typ: "fertig", auftrag: m.auftrag, out, maske, staedte }, maske ? [out.buffer, maske.buffer] : [out.buffer]);
+    } else if (m.auftrag === "staedte") {
+      const s = staedtePlanen(m.marker, { H: m.H, N: m.N, zelle: m.zelle, nass: m.nass, wege: m.wege, seed: m.seed }, melde("Städte"));
+      self.postMessage({ typ: "fertig", auftrag: m.auftrag, s });
     }
   };
 }
