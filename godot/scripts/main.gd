@@ -152,9 +152,20 @@ func _ready() -> void:
 			enemy.position = area.position + _g(spot) + Vector3(0, 0.5, 0)
 			add_child(enemy)
 
+	# Hauptmenü über der angehaltenen Welt (nicht bei Tests, nicht nach „Laden“/„Neues Spiel“ aus dem Spiel heraus)
+	var aktion := Game.start_aktion
+	Game.start_aktion = ""
+	if not autotest and aktion == "" and not args.has("--ohne-menue") and not args.has("--fehler"):
+		aktion = await hud.hauptmenue_zeigen()
+	elif not autotest and aktion == "":
+		var neuester := SaveGame.neuester_platz()
+		if neuester > 0:
+			Game.SAVE_PATH = Game.spielstand_pfad(neuester)
 	if autotest:
 		Game.saving_enabled = false # Tests dürfen den echten Spielstand nicht anfassen
 		add_child(load("res://tests/autotest.gd").new())
+	elif aktion == "neu":
+		Game.spielzeit = 0.0
 	elif SaveGame.load_into(get_tree(), Game.SAVE_PATH):
 		hud.show_message("Spielstand geladen")
 	# Neues Spiel (oder Spielstand von vor der Charaktererstellung): erst den Charakter erstellen

@@ -1678,9 +1678,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and captured:
 		var motion := event as InputEventMouseMotion
-		var sens := MOUSE_SENSITIVITY * (0.6 if aiming else 1.0)
+		var sens := MOUSE_SENSITIVITY * (0.6 if aiming else 1.0) * float(Einstellungen.wert("maus_empfindlichkeit"))
+		var y_richtung := -1.0 if Einstellungen.wert("maus_y_umkehren") else 1.0
 		cam_yaw -= motion.relative.x * sens
-		cam_pitch = clampf(cam_pitch - motion.relative.y * sens, -1.2, 0.6)
+		cam_pitch = clampf(cam_pitch - motion.relative.y * sens * y_richtung, -1.2, 0.6)
 	elif captured and not ui_open and state == State.NORMAL and (event.is_action_pressed("weapon_next") \
 			or event.is_action_pressed("weapon_prev")):
 		swap_weapons(1 if event.is_action_pressed("weapon_next") else -1)
@@ -1699,7 +1700,8 @@ func _process(delta: float) -> void:
 	var w := clampf(delta * 10.0, 0.0, 1.0)
 	spring_arm.spring_length = lerpf(spring_arm.spring_length, 2.6 if aiming else 4.2, w)
 	spring_arm.position.x = lerpf(spring_arm.position.x, 1.0 if aiming else 0.55, w)
-	camera.fov = lerpf(camera.fov, 52.0 if aiming else 70.0, w)
+	var sichtfeld: float = Einstellungen.wert("sichtfeld")
+	camera.fov = lerpf(camera.fov, sichtfeld * 0.75 if aiming else sichtfeld, w)
 	camera.h_offset = randf_range(-1.0, 1.0) * shake * 0.25
 	camera.v_offset = randf_range(-1.0, 1.0) * shake * 0.25
 

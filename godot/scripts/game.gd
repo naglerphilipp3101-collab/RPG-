@@ -79,7 +79,9 @@ const OLD_ITEM_IDS := {
 	"training_daggers": "training_knife",
 }
 const BASE_TOOL_POWER := 10.0
-const SAVE_PATH := "user://savegame.json"
+## Spielstand, in den gespeichert wird (Platz 1 = alte Datei savegame.json, siehe spielstand_pfad())
+var SAVE_PATH := "user://savegame.json"
+const SPIELSTAND_PLAETZE := 5
 const AUTOSAVE_INTERVAL := 60.0
 
 ## Wird bei automatischen Tests abgeschaltet, damit der echte Spielstand unangetastet bleibt.
@@ -102,10 +104,15 @@ var _next_uid := 1
 ## Uhrzeit in Stunden (0–24) und gezählte Tage; gespeichert im Spielstand, gesteuert von scripts/tageszeit.gd
 var time_of_day := START_HOUR
 var day := 1
+## Was das Hauptmenü beim nächsten Start der Szene tun soll: "" = Hauptmenü zeigen, "laden" = SAVE_PATH laden, "neu" = neues Spiel
+var start_aktion := ""
+## Gespielte Zeit im aktuellen Spielstand in Sekunden (läuft nur, solange das Spiel nicht pausiert ist)
+var spielzeit := 0.0
 
 
 func _enter_tree() -> void:
 	_setup_input()
+	Einstellungen.laden()
 	weapons = _load_json("res://data/weapons.json")
 	enemies = _load_json("res://data/enemies.json")
 	items = _load_json("res://data/items.json")
@@ -117,6 +124,19 @@ func _enter_tree() -> void:
 	_load_quests()
 	_generate_weapon_items()
 	_build_weapon_trees()
+
+
+func _ready() -> void:
+	Einstellungen.anwenden.call_deferred(get_tree())
+
+
+func _process(delta: float) -> void:
+	if not get_tree().paused:
+		spielzeit += delta
+
+
+static func spielstand_pfad(platz: int) -> String:
+	return "user://savegame.json" if platz <= 1 else "user://savegame_%d.json" % platz
 
 
 ## Quests aus allen JSON-Dateien in data/quests/ (eine Datei je Reihe oder Ort), dazu NPCs und Orte.

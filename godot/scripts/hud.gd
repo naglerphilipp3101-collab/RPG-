@@ -13,6 +13,7 @@ const CharakterUIScript := preload("res://scripts/charakter_ui.gd")
 const KompassScript := preload("res://scripts/kompass.gd")
 const FaerberUIScript := preload("res://scripts/faerber_ui.gd")
 const AusruestungUIScript := preload("res://scripts/ausruestung_ui.gd")
+const HauptmenueScript := preload("res://scripts/hauptmenue.gd")
 const DialogUIScript := preload("res://scripts/dialog_ui.gd")
 const QuestlogUIScript := preload("res://scripts/questlog_ui.gd")
 const NOTIFY_TIME := 3.5
@@ -70,6 +71,7 @@ var death_label: Label
 var help_panel: PanelContainer
 var vignette: ColorRect
 var fps_label: Label
+var hauptmenue: Control # beim Start, bis Neues Spiel / Fortsetzen / Laden gewählt ist
 
 
 func _ready() -> void:
@@ -483,6 +485,29 @@ func _apply_ui_mode() -> void:
 	player.ui_open = open
 
 
+## Zeigt das Hauptmenü über der angehaltenen Welt und wartet auf die Wahl ("neu" oder "laden").
+func hauptmenue_zeigen() -> String:
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if player:
+		player.ui_open = true
+	var versteckt: Array = []
+	for c in get_children():
+		if c is CanvasItem and c.visible:
+			c.visible = false
+			versteckt.append(c)
+	hauptmenue = HauptmenueScript.new()
+	add_child(hauptmenue)
+	var aktion: String = await hauptmenue.fertig
+	for c in versteckt:
+		c.visible = true
+	hauptmenue.queue_free()
+	hauptmenue = null
+	get_tree().paused = false
+	_apply_ui_mode()
+	return aktion
+
+
 ## Charaktererstellung als Vollbild über dem (pausierten) Spiel. neu = neues Spiel (kein Abbrechen).
 func charakter_erstellung_oeffnen(neu: bool) -> void:
 	if charakter_erstellung:
@@ -534,7 +559,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # In _input statt _unhandled_input, damit die Oberfläche Tab nicht für den Fokuswechsel schluckt
 func _input(event: InputEvent) -> void:
-	if charakter_erstellung:
+	if charakter_erstellung or hauptmenue:
 		return
 	if fehler_melden.visible:
 		return # Tasten gehören dem Kommentarfeld (sonst öffnet z. B. „i“ das Inventar)
