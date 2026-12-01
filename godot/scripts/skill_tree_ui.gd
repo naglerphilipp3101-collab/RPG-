@@ -7,7 +7,7 @@ extends Control
 const ZELLE := Vector2(120, 78) # Abstand der Rasterpunkte
 const RAND := Vector2(52, 62) # Lage von Spalte 0 / Zeile 0 in einer Seite
 const RADIUS := {"active": 29.0, "passive": 31.0, "ultimate": 34.0, "upgrade": 13.0, "minor": 13.0}
-const GOLD := Color(1.0, 0.82, 0.4)
+const GOLD := Color(0.78, 0.88, 1.0) # Hervorhebung (Silberblau, passend zum Menüstil)
 
 var player = null
 var view_type := "" # angezeigter Waffentyp (Standard: aktive Waffe)
@@ -28,7 +28,7 @@ func _ready() -> void:
 	visible = false
 
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.5)
+	dim.color = Color(0.0, 0.0, 0.01, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
@@ -41,13 +41,7 @@ func _ready() -> void:
 	panel.offset_right = 640
 	panel.offset_top = -340
 	panel.offset_bottom = 340
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.08, 0.1, 0.96)
-	style.border_color = Color(0.75, 0.62, 0.35)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiStil.fenster())
 	add_child(panel)
 
 	var root := VBoxContainer.new()
@@ -57,7 +51,7 @@ func _ready() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 16)
 	root.add_child(header)
-	title_label = _label("", 26, Color(1.0, 0.85, 0.5))
+	title_label = _label("", 26, UiStil.TITEL)
 	header.add_child(title_label)
 	role_label = _label("", 13, Color(0.7, 0.7, 0.7))
 	role_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -101,12 +95,12 @@ func _ready() -> void:
 	right.custom_minimum_size = Vector2(230, 0)
 	right.add_theme_constant_override("separation", 4)
 	body.add_child(right)
-	right.add_child(_label("Meisterschaften", 18, Color(1.0, 0.85, 0.5)))
+	right.add_child(_label("Meisterschaften", 18, UiStil.TITEL))
 	mastery_list = VBoxContainer.new()
 	mastery_list.add_theme_constant_override("separation", 2)
 	right.add_child(mastery_list)
 
-	status_label = _label("", 14, Color(1.0, 0.85, 0.5))
+	status_label = _label("", 14, UiStil.TITEL)
 	root.add_child(status_label)
 	root.add_child(_label("Klick: freischalten (1 Punkt)   ·   Klick auf Freigeschaltetes: Fähigkeit auf Q / E / R legen oder entfernen, "
 		+ "große Passive aktivieren, Ultimative auf X legen\nGroße Passive ab %d Punkten in der Seite, untere Fähigkeiten ab %d, Ultimative ab %d   ·   K / Esc: schließen"
@@ -158,7 +152,7 @@ func _refresh() -> void:
 		tree.set_meta("nodes", [])
 		if i >= sides.size():
 			continue
-		var head := _label("%s   ·   %d Punkte" % [sides[i]["name"], player.side_points(view_type, i)], 20, Color(1.0, 0.85, 0.5))
+		var head := _label("%s   ·   %d Punkte" % [sides[i]["name"], player.side_points(view_type, i)], 20, UiStil.TITEL)
 		head.position = Vector2(8, 0)
 		tree.add_child(head)
 		tree.set_meta("nodes", sides[i]["nodes"])
@@ -245,7 +239,7 @@ func _refresh_masteries() -> void:
 		button.flat = true
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.text = "%s   %d" % [Game.weapons[type]["name"], level]
-		var color := Color(1.0, 0.85, 0.4) if type == view_type else Color(0.8, 0.8, 0.8)
+		var color := UiStil.AKZENT if type == view_type else Color(0.8, 0.8, 0.8)
 		button.add_theme_color_override("font_color", color)
 		button.pressed.connect(func() -> void:
 			view_type = type
@@ -256,6 +250,8 @@ func _refresh_masteries() -> void:
 
 func _label(text: String, size: int, color: Color) -> Label:
 	var label := Label.new()
+	if size >= 20: # Überschriften in der Titelschrift
+		label.add_theme_font_override("font", UiStil.schrift_titel())
 	label.text = text
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)

@@ -149,6 +149,7 @@ var ansehen_region: Dictionary = {} # Region -> Punkte (Stufen kommen mit M9)
 var ansehen_fraktion: Dictionary = {} # Fraktion -> Punkte
 var blaupausen: Array = [] # "<modulart>_t<tier>_f<form>", "*_t1_f2" (alle Teile) oder "*" (alles)
 var freischaltungen: Array = [] # z. B. "skizzenbuch" (Spalte Aussehen an der Schmiede)
+var karten_markierungen: Array = [] # eigene Markierungen auf der Karte (M): [x, z] in Weltmetern
 var _quest_pruefung := false
 var magieklinge_an := false # Leerenhandschuh: Magieklinge ausgefahren (per Fähigkeit)
 const BASE_MAX_HEALTH := 150.0 # dazu 10 je Punkt Vitalität (Start 5 → 200)
@@ -1188,6 +1189,7 @@ func to_save() -> Dictionary:
 		"farbpalette": farbpalette.duplicate(),
 		"aussehen": aussehen.duplicate(true) if aussehen_gespeichert else {},
 		"quests": quests.to_save(),
+		"karten_markierungen": karten_markierungen.duplicate(true),
 		"gold": gold,
 		"ansehen_region": ansehen_region.duplicate(),
 		"ansehen_fraktion": ansehen_fraktion.duplicate(),
@@ -1304,6 +1306,10 @@ func from_save(data: Dictionary) -> void:
 		ansehen_fraktion[f] = int(data["ansehen_fraktion"][f])
 	blaupausen = Array(data.get("blaupausen", []))
 	freischaltungen = Array(data.get("freischaltungen", []))
+	karten_markierungen = []
+	for m in data.get("karten_markierungen", []):
+		if m is Array and m.size() >= 2:
+			karten_markierungen.append([float(m[0]), float(m[1])])
 	if int(data.get("_version", 5)) < 5:
 		if not freischaltungen.has("skizzenbuch"):
 			freischaltungen.append("skizzenbuch")

@@ -80,6 +80,25 @@ func _ready() -> void:
 		player.cam_yaw = PI
 		player.cam_pitch = -0.35
 		phase = "idle"
+	# Mit --menue <name>[:<reiter>]: ein Menü der Leiste zeigen (inventar, charakter:0-4, waffenrang, quests, karte, einstellungen)
+	var menue_i := OS.get_cmdline_user_args().find("--menue")
+	if menue_i >= 0 and menue_i + 1 < OS.get_cmdline_user_args().size():
+		var teile := String(OS.get_cmdline_user_args()[menue_i + 1]).split(":")
+		player.receive_items({"green_wood": 24, "aged_wood": 6, "copper_ore": 12, "iron_ore": 3, "fiber": 30,
+			"silverleaf": 2, "raw_hide": 5, "wolf_fang": 4, "perch": 3})
+		for g in ["leather_cap", "leather_jerkin", "copper_sword", "iron_sword"]:
+			player.inventory.add_gear(Game.roll_gear(g, []))
+		player.add_profession_xp("woodcutting", 900)
+		player.add_profession_xp("mining", 400)
+		player.add_char_xp(2500)
+		player.gold = 137
+		player.ansehen_region["startgebiet"] = 120
+		player.karten_markierungen = [[-60.0, -40.0], [40.0, 60.0]]
+		phase = "idle"
+		var hud_m = get_tree().current_scene.get_node("HUD")
+		hud_m.menue_oeffnen.call_deferred(teile[0])
+		if teile.size() > 1:
+			hud_m.charakter_ui.seite_zeigen.call_deferred(int(teile[1]))
 	# Mit --pause: Pausenmenü anzeigen (zusammen mit --quit-after verwenden)
 	if OS.get_cmdline_user_args().has("--pause"):
 		get_tree().current_scene.get_node("HUD").set_paused.call_deferred(true)
@@ -127,6 +146,11 @@ func _ready() -> void:
 		phase = "character_ui" # beendet nach 1,5 s, auch während das Fenster das Spiel anhält
 		process_mode = Node.PROCESS_MODE_ALWAYS
 		_fehler_test()
+	# Mit --menuetest: Menüleiste, Charakter-Reiter, Karte, Einstellungen, Spielstandplätze, Pausenmenü
+	if OS.get_cmdline_user_args().has("--menuetest"):
+		phase = "character_ui"
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		_menue_test()
 	# Mit --schrank: Ausrüstungsschrank legt jede Waffe der Stufe 1 an (mit --write-movie Bild vom Fenster)
 	if OS.get_cmdline_user_args().has("--schrank"):
 		var fehler := 0
@@ -1457,3 +1481,48 @@ func _fehler_test() -> void:
 	player.global_position = Vector3(20, 0.5, -6)
 	hud._fehler_oeffnen.call_deferred()
 	(func() -> void: fm.eingabe.text = "Gras schwebt über dem Bach").call_deferred()
+
+
+func _menue_test() -> void:
+	var hud = get_tree().current_scene.get_node("HUD")
+	await get_tree().process_frame
+	for m in ["inventar", "charakter", "waffenrang", "quests", "karte", "einstellungen"]:
+		hud.menue_oeffnen(m)
+		await get_tree().process_frame
+		_check("Menü %s offen, Leiste zeigt es" % m, hud.offenes_menue() == m and hud.menue_leiste.visible and player.ui_open)
+	for i in 5:
+		hud.menue_oeffnen("charakter")
+		hud.charakter_ui.seite_zeigen(i)
+		await get_tree().process_frame
+		_check("Charakter-Reiter %d sichtbar" % i, hud.charakter_ui._seiten[i].visible)
+	hud.charakter_ui.waffenrang_zeigen.emit("bow")
+	await get_tree().process_frame
+	_check("Waffenkarte öffnet den Skillbaum der Waffe", hud.skill_tree_ui.visible and hud.skill_tree_ui.view_type == "bow")
+	hud.close_all_windows()
+	_check("Alles zu: keine Leiste, Maus gefangen", not hud.menue_leiste.visible and not player.ui_open)
+	# Karte: Markierung setzen und wieder entfernen
+	hud.menue_oeffnen("karte")
+	var mm = hud.minimap
+	mm._markierung_umschalten(Vector2(10, 20))
+	_check("Kartenmarkierung gesetzt", player.karten_markierungen.size() == 1)
+	_check("Markierung im Spielstand", player.to_save().get("karten_markierungen", []).size() == 1)
+	mm._markierung_umschalten(Vector2(10.5, 20))
+	_check("Kartenmarkierung entfernt", player.karten_markierungen.is_empty())
+	hud.close_all_windows()
+	# Einstellungen: Taste umbelegen und zurücksetzen
+	var vorher := Einstellungen.tasten_text("interact")
+	Einstellungen.taste_setzen("interact", Einstellungen.event_aus_text("k:%d" % KEY_G))
+	_check("Taste umbelegt", Einstellungen.tasten_text("interact") == "G", Einstellungen.tasten_text("interact"))
+	Einstellungen.tasten_zuruecksetzen()
+	_check("Standardbelegung zurück", Einstellungen.tasten_text("interact") == vorher, vorher)
+	# Spielstandplätze
+	_check("Platz 1 ist die alte Datei", Game.spielstand_pfad(1) == "user://savegame.json" and Game.spielstand_pfad(3) == "user://savegame_3.json")
+	# Pausenmenü mit Unterfenster: Esc schließt erst das Unterfenster
+	hud.set_paused(true)
+	hud.pause_menu._unter(load("res://scripts/einstellungen_ui.gd").new())
+	await get_tree().process_frame
+	_check("Pausenmenü mit Einstellungen", hud.pause_menu.visible and hud.pause_menu._unterfenster != null)
+	_check("Unterfenster schließen", hud.pause_menu.unterfenster_schliessen() and hud.pause_menu.visible)
+	hud.set_paused(false)
+	_check("Weiter spielen", not get_tree().paused and not hud.pause_menu.visible)
+	print("AUTOTEST Menütest: %d Fehler" % check_failed)

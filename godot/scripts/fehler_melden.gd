@@ -26,7 +26,7 @@ func _ready() -> void:
 	visible = false
 
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.45)
+	dim.color = Color(0.0, 0.0, 0.01, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
@@ -39,13 +39,7 @@ func _ready() -> void:
 	panel.offset_right = 330
 	panel.offset_top = -220
 	panel.offset_bottom = 200
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.08, 0.1, 0.96)
-	style.border_color = Color(0.85, 0.4, 0.3)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiStil.fenster())
 	add_child(panel)
 
 	var box := VBoxContainer.new()

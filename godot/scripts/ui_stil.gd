@@ -47,11 +47,15 @@ static func metall_textur() -> ImageTexture:
 	return _metall
 
 
+static var _schrift_titel: SystemFont
+
+
 static func schrift_titel() -> Font:
-	var f := SystemFont.new()
-	f.font_names = PackedStringArray(SCHRIFTEN_TITEL)
-	f.font_weight = 600
-	return f
+	if _schrift_titel == null:
+		_schrift_titel = SystemFont.new()
+		_schrift_titel.font_names = PackedStringArray(SCHRIFTEN_TITEL)
+		_schrift_titel.font_weight = 600
+	return _schrift_titel
 
 
 ## Großer Fensterrahmen mit Verzierungen.

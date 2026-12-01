@@ -4,7 +4,7 @@ extends Control
 
 signal closed
 
-const GOLD := Color(1.0, 0.85, 0.5)
+const GOLD := UiStil.TITEL
 const QuestLog := preload("res://scripts/quest_log.gd")
 
 var player = null
@@ -27,13 +27,7 @@ func _ready() -> void:
 	panel.offset_right = 470
 	panel.offset_top = -400
 	panel.offset_bottom = -40
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.07, 0.09, 0.95)
-	style.border_color = Color(0.75, 0.62, 0.35)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(18)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiStil.fenster())
 	add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
@@ -55,6 +49,8 @@ func _ready() -> void:
 
 func _label(text: String, size: int, color: Color) -> Label:
 	var l := Label.new()
+	if size >= 20: # Überschriften in der Titelschrift
+		l.add_theme_font_override("font", UiStil.schrift_titel())
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)

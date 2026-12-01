@@ -93,6 +93,7 @@ GitHub: https://github.com/naglerphilipp3101-collab/RPG- (öffentlich). Lokal: `
 | `scripts/crafting_station.gd`, `projectile.gd`, `zone.gd`, `loot_bag.gd` | Werkstätten, Geschosse, Flächenangriffe, Beute |
 | `scripts/ausruestung_ui.gd` | Ausrüstungsschrank im Dorf (Werkstatt `schrank`): ein Knopf je Waffe legt Stufe 1 + Schild + Lederrüstung an, Meisterschaft auf 20 (zum Ansehen der Animationen); Test `--autotest --schrank` |
 | `scripts/hud.gd`, `inventory_ui.gd`, `crafting_ui.gd`, `skill_tree_ui.gd`, `charakter_ui.gd`, `kompass.gd`, `pause_menu.gd` | Oberfläche (Charakterfenster P, Kompass mit Aufspüren und Uhrzeit) |
+| `scripts/ui_stil.gd`, `hauptmenue.gd`, `menue_leiste.gd`, `spielstand_ui.gd`, `einstellungen_ui.gd`, `einstellungen.gd`, `ruestungs_klasse.gd` | Menüstil (1.12., Philipp): dunkles gebürstetes Metall, Silberrahmen mit Zier an Ecken und Rahmenmitten (`UiStil.fenster()`/`feld()`/`knopf()`, Theme `UiStil.thema()` am HUD, Titelschrift `theme_type_variation = "Titel"`, Fenster per `UiStil.fenster_aufbauen()`, Rückfragen `UiStil.rueckfrage()`). Hauptmenü beim Start (Neues Spiel, Fortsetzen, Laden, Einstellungen, Beenden; `-- --ohne-menue` überspringt), 5 Spielstandplätze (`Game.SAVE_PATH`, `Game.spielstand_pfad(n)`, Platz 1 = alte savegame.json), Menüleiste oben (Inventar I, Charakter P, Waffenrang K, Questtagebuch J, Karte M, Einstellungen; `hud.menue_oeffnen(name)`), Charakter mit Reitern Attribute/Waffenrang/Tradeskills/Ruf/Biografie, Einstellungen in `user://einstellungen.cfg` (Grafik, Ton, Maus, Tastenbelegung), Karte mit Legende, eigenen Markierungen (Rechtsklick, `player.karten_markierungen`) und Ziel der verfolgten Quest, Rüstungsklasse nach Gewicht (nur Anzeige) |
 | `scripts/fehler_melden.gd` | Taste B: Fehler mit Position, Blick, Biom, Bildschirmfoto und Kommentar nach `%APPDATA%\Godot\app_userdata\RPG\fehler\` (`fehler.json` + `fehler_NNN.jpg`); Start an einer Meldung mit `-- --fehler <nr>` |
 | `scripts/quest_log.gd`, `quest_welt.gd`, `npc.gd`, `quest_ort.gd`, `dialog_ui.gd`, `questlog_ui.gd` | Quests (27.11.): Questbuch-Logik, NPCs/Orte/Quest-Gegner in der Welt, Platzhalter-NPCs, Gespräche und Entscheidungen, Questbuch (J). Daten `data/quests/*.json` (alle Dateien werden geladen), `data/npcs.json` (NPCs, Orte lokal zum Startgebiet). Quest ohne Geber startet von selbst, außer sie ist Folgequest; `"abgabe": ""` = schließt sich selbst ab. Entwurf: Claude Doc „Quest-System Morvane“ |
 | `scripts/tageszeit.gd` | Tag/Nacht-Zyklus (Sonne, Mond, Himmel, Nebel; Uhrzeit in `Game.time_of_day`) |
@@ -118,7 +119,7 @@ Kollisionsebenen im Spiel: 1 = Welt, 2 = Spieler, 4 = Gegner, 8 = Baumkronen (nu
   Bilder `skill_icons.gd` (Datei unter `assets/icons/faehigkeiten/<id>.png|svg` hat Vorrang). Die übrigen 14 Waffen haben noch keine Verbesserungen/kleinen Passiven. Details in KONZEPT.md „Skillbäume (22.10.)“
 - **Freie Kamera** (25.11., `scripts/freie_kamera.gd`): F4 an/aus, WASD/Leertaste/C fliegen, Umschalt schnell, Alt langsam, Mausrad Zoom, G Zeitlupe, V Standbild; die Figur bleibt stehen und greift weiter an. Test `--autotest --freecam`
 - **Quest-System** (27.11., Beginn M8): siehe KONZEPT.md „Quest-System“. Gold, Regions-/Fraktionsansehen (nur Punkte, Stufen mit M9), Blaupausen (`player.hat_blaupause`, Form 1 immer frei, Spalte Aussehen erst mit Freischaltung `skizzenbuch`), Spielstand-Version 5
-- **Tasten:** Q/E/R Fähigkeiten, X Ultimative, F Interagieren, T/Mausrad Waffe wechseln, 1 Trank, 2 Essen (3/4 gesperrt bis M8-Level-Quests), K Skillbaum, P Charakter, J Questbuch, B Fehler melden (nicht F9: die pausiert im Godot-Editor das laufende Spiel)
+- **Tasten:** Q/E/R Fähigkeiten, X Ultimative, F Interagieren, T/Mausrad Waffe wechseln, 1 Trank, 2 Essen (3/4 gesperrt bis M8-Level-Quests), I/Tab Inventar, K Waffenrang (Skillbaum), P Charakter, J Questtagebuch, M Karte, B Fehler melden (nicht F9: die pausiert im Godot-Editor das laufende Spiel)
 
 **Designregeln des Nutzers:**
 - Rohstoffe haben LP pro Tier, Werkzeuge haben Abbaukraft. Abbauzeit = LP ÷ Abbaukraft.
@@ -187,9 +188,11 @@ Godot --headless --path godot -- --autotest --character    # Level, Attribute, W
 Godot --headless --path godot -- --autotest --m6           # Waffenseiten, Passive, Ultimative, Effekte, Tasten, alte Spielstände
 Godot --headless --path godot -- --autotest --m7           # Magie: Hitze, Frost, Ladung, Brennen, Beschwörungen, Heilung, Sanktum
 Godot --headless --path godot -- --autotest --fehlertest   # Fehlermeldung mit B (stellt vorhandene Meldungen wieder her)
+Godot --headless --path godot -- --autotest --menuetest   # Menüleiste, Charakter-Reiter, Karte mit Markierungen, Tastenbelegung, Pausenmenü
 Godot --headless --path godot -- --autotest --quests       # Quest-System: Prolog, Nebenaufgaben, Skizzenbuch, beide Enden der Geister-Questreihe, Speichern
 Godot --path godot --write-movie <ordner>\f.png --fixed-fps 20 -- --autotest --showcase   # Bilder prüfen
 ```
+Menüs als Bild: `-- --autotest --menue inventar|charakter:0-4|waffenrang|quests|karte|einstellungen`; Hauptmenü ohne `--autotest` (`-- --menue laden|neu|einstellungen` öffnet die Unterseite).
 Weitere Bild-Modi: `--ui`, `--village`, `--pause` (mit `--quit-after N`); Insel: `--island` (Blick aufs Startdorf), `--island --aerial`, `--island --flytest` (nur mit Fenster, headless bewegt sich der Spieler nicht). Im Testmodus ist das Speichern abgeschaltet (`Game.saving_enabled = false`).
 
 Assets und Weltgenerator: Godot headless + Playwright (Chromium). Terrain3D-Nahansichten in Forward+ stürzen im Container ab → `--rendering-method gl_compatibility`.

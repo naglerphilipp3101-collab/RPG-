@@ -14,6 +14,8 @@ const KompassScript := preload("res://scripts/kompass.gd")
 const FaerberUIScript := preload("res://scripts/faerber_ui.gd")
 const AusruestungUIScript := preload("res://scripts/ausruestung_ui.gd")
 const HauptmenueScript := preload("res://scripts/hauptmenue.gd")
+const MenueLeisteScript := preload("res://scripts/menue_leiste.gd")
+const EinstellungenUIScript := preload("res://scripts/einstellungen_ui.gd")
 const DialogUIScript := preload("res://scripts/dialog_ui.gd")
 const QuestlogUIScript := preload("res://scripts/questlog_ui.gd")
 const NOTIFY_TIME := 3.5
@@ -71,12 +73,15 @@ var death_label: Label
 var help_panel: PanelContainer
 var vignette: ColorRect
 var fps_label: Label
+var menue_leiste: Control # oben, solange ein Menü der Leiste offen ist
+var einstellungen_ui: Control
 var hauptmenue: Control # beim Start, bis Neues Spiel / Fortsetzen / Laden gewählt ist
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # damit Esc auch im Pausenzustand funktioniert
 	var root := Control.new()
+	root.theme = UiStil.thema()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
@@ -256,6 +261,10 @@ func _ready() -> void:
 	skill_tree_ui = SkillTreeUIScript.new()
 	root.add_child(skill_tree_ui)
 	charakter_ui = CharakterUIScript.new()
+	charakter_ui.waffenrang_zeigen.connect(func(typ: String) -> void:
+		menue_oeffnen("waffenrang")
+		skill_tree_ui.view_type = typ
+		skill_tree_ui._refresh())
 	root.add_child(charakter_ui)
 	questlog_ui = QuestlogUIScript.new()
 	questlog_ui.wahl_angefordert.connect(_wahl_oeffnen)
@@ -274,6 +283,16 @@ func _ready() -> void:
 	quest_anzeige.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quest_anzeige.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(quest_anzeige)
+	einstellungen_ui = EinstellungenUIScript.new()
+	einstellungen_ui.bleibt = true
+	einstellungen_ui.visible = false
+	einstellungen_ui.geschlossen.connect(func() -> void:
+		menue_leiste.zeigen(offenes_menue())
+		_apply_ui_mode(), CONNECT_DEFERRED)
+	root.add_child(einstellungen_ui)
+	menue_leiste = MenueLeisteScript.new()
+	menue_leiste.gewaehlt.connect(func(m: String) -> void: menue_oeffnen(m), CONNECT_DEFERRED)
+	root.add_child(menue_leiste)
 	pause_menu = PauseMenuScript.new()
 	pause_menu.resume_requested.connect(func() -> void: set_paused(false))
 	pause_menu.aussehen_requested.connect(charakter_erstellung_oeffnen.bind(false))
@@ -319,67 +338,65 @@ func add_notification(text: String, color: Color) -> void:
 		oldest.queue_free()
 
 
-## Öffnet/schließt das Inventar. Andere Fenster werden dabei geschlossen.
-func set_inventory_open(open: bool) -> void:
+## Menüs der Menüleiste: Inventar, Charakter, Waffenrang (Skillbaum), Questtagebuch, Karte, Einstellungen.
+func _menue_fenster(menue: String) -> Control:
+	match menue:
+		"inventar": return inventory_ui
+		"charakter": return charakter_ui
+		"waffenrang": return skill_tree_ui
+		"quests": return questlog_ui
+		"karte": return minimap
+		"einstellungen": return einstellungen_ui
+	return null
+
+
+## Name des offenen Menüs der Leiste oder "".
+func offenes_menue() -> String:
+	for m in MenueLeisteScript.MENUES:
+		var f := _menue_fenster(m[0])
+		if (f == minimap and minimap.big) or (f != minimap and f.visible):
+			return m[0]
+	return ""
+
+
+## Öffnet ein Menü der Leiste (offen = false schließt es). Alle anderen Fenster gehen dabei zu.
+func menue_oeffnen(menue: String, offen := true) -> void:
 	if player == null:
 		return
-	crafting_ui.close()
-	faerber_ui.close()
-	ausruestung_ui.close()
-	skill_tree_ui.close()
-	charakter_ui.close()
-	questlog_ui.close()
-	dialog_ui.close()
-	if open:
-		inventory_ui.open(player)
-	else:
-		inventory_ui.close()
+	_alles_zu()
+	if offen:
+		match menue:
+			"karte":
+				if minimap.visible:
+					minimap.set_big(true)
+			"einstellungen":
+				einstellungen_ui.open()
+			_:
+				_menue_fenster(menue).open(player)
+	menue_leiste.zeigen(offenes_menue())
 	_apply_ui_mode()
+
+
+func _alles_zu() -> void:
+	for f in [inventory_ui, crafting_ui, faerber_ui, ausruestung_ui, skill_tree_ui, charakter_ui, questlog_ui, dialog_ui, einstellungen_ui]:
+		f.close()
+	minimap.set_big(false)
+
+
+func set_inventory_open(open: bool) -> void:
+	menue_oeffnen("inventar", open)
 
 
 func set_skill_tree_open(open: bool) -> void:
-	if player == null:
-		return
-	crafting_ui.close()
-	faerber_ui.close()
-	ausruestung_ui.close()
-	inventory_ui.close()
-	charakter_ui.close()
-	questlog_ui.close()
-	dialog_ui.close()
-	if open:
-		skill_tree_ui.open(player)
-	else:
-		skill_tree_ui.close()
-	_apply_ui_mode()
+	menue_oeffnen("waffenrang", open)
 
 
 func set_character_open(open: bool) -> void:
-	if player == null:
-		return
-	crafting_ui.close()
-	faerber_ui.close()
-	ausruestung_ui.close()
-	inventory_ui.close()
-	skill_tree_ui.close()
-	questlog_ui.close()
-	dialog_ui.close()
-	if open:
-		charakter_ui.open(player)
-	else:
-		charakter_ui.close()
-		questlog_ui.close()
-		dialog_ui.close()
-	_apply_ui_mode()
+	menue_oeffnen("charakter", open)
 
 
 func set_questlog_open(open: bool) -> void:
-	if player == null:
-		return
-	close_all_windows()
-	if open:
-		questlog_ui.open(player)
-	_apply_ui_mode()
+	menue_oeffnen("quests", open)
 
 
 func _gespraech_oeffnen(npc_id: String) -> void:
@@ -421,42 +438,26 @@ func _update_quest_anzeige() -> void:
 
 
 func open_station(station_id: String) -> void:
-	inventory_ui.close()
-	skill_tree_ui.close()
-	charakter_ui.close()
-	questlog_ui.close()
-	dialog_ui.close()
+	_alles_zu()
 	if station_id == "schrank":
-		crafting_ui.close()
-		faerber_ui.close()
 		ausruestung_ui.open(player)
 	elif station_id == "dyer":
-		crafting_ui.close()
-		ausruestung_ui.close()
 		faerber_ui.open(player)
 	else:
-		faerber_ui.close()
-		ausruestung_ui.close()
 		crafting_ui.open(player, station_id)
+	menue_leiste.zeigen("")
 	_apply_ui_mode()
 
 
 func close_all_windows() -> void:
-	inventory_ui.close()
-	crafting_ui.close()
-	faerber_ui.close()
-	ausruestung_ui.close()
-	skill_tree_ui.close()
-	charakter_ui.close()
-	questlog_ui.close()
-	dialog_ui.close()
-	minimap.set_big(false)
+	_alles_zu()
+	menue_leiste.zeigen("")
 	_apply_ui_mode()
 
 
 func _any_window_open() -> bool:
 	return inventory_ui.visible or crafting_ui.visible or faerber_ui.visible or ausruestung_ui.visible or skill_tree_ui.visible or charakter_ui.visible \
-		or questlog_ui.visible or dialog_ui.visible or minimap.big
+		or questlog_ui.visible or dialog_ui.visible or einstellungen_ui.visible or minimap.big
 
 
 ## Wird von main.gd aufgerufen, wenn eine Welt mit Übersichtskarte geladen ist.
@@ -467,16 +468,7 @@ func setup_minimap(main_node, texture: Texture2D, world_size: float, marker_node
 func set_world_map_open(open: bool) -> void:
 	if not minimap.visible:
 		return
-	inventory_ui.close()
-	crafting_ui.close()
-	faerber_ui.close()
-	ausruestung_ui.close()
-	skill_tree_ui.close()
-	charakter_ui.close()
-	questlog_ui.close()
-	dialog_ui.close()
-	minimap.set_big(open)
-	_apply_ui_mode()
+	menue_oeffnen("karte", open)
 
 
 func _apply_ui_mode() -> void:
@@ -515,6 +507,7 @@ func charakter_erstellung_oeffnen(neu: bool) -> void:
 	pause_menu.close()
 	get_tree().paused = true
 	charakter_erstellung = CharakterErstellungScript.new()
+	charakter_erstellung.theme = UiStil.thema()
 	charakter_erstellung.aussehen = player.aussehen.duplicate(true)
 	charakter_erstellung.abbrechen_erlaubt = not neu
 	charakter_erstellung.fertig.connect(func(a: Dictionary) -> void:
@@ -537,14 +530,8 @@ func _charakter_erstellung_schliessen() -> void:
 
 func set_paused(paused: bool) -> void:
 	if paused:
-		inventory_ui.close()
-		crafting_ui.close()
-		faerber_ui.close()
-		ausruestung_ui.close()
-		skill_tree_ui.close()
-		charakter_ui.close()
-		questlog_ui.close()
-		dialog_ui.close()
+		_alles_zu()
+		menue_leiste.zeigen("")
 		pause_menu.open()
 	else:
 		pause_menu.close()
@@ -570,6 +557,8 @@ func _input(event: InputEvent) -> void:
 		# Esc: erst offene Fenster schließen, sonst Pausenmenü öffnen/schließen
 		if _any_window_open():
 			close_all_windows()
+		elif pause_menu.visible and pause_menu.unterfenster_schliessen():
+			pass # erst Spielstandliste/Einstellungen im Pausenmenü schließen
 		else:
 			set_paused(not pause_menu.visible)
 		get_viewport().set_input_as_handled()
@@ -619,6 +608,9 @@ func _fehler_geschlossen() -> void:
 
 func _process(delta: float) -> void:
 	fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+	kompass.visible = not menue_leiste.visible # Kompass liegt sonst unter der Menüleiste
+	minimap.modulate.a = 1.0 if (minimap.big or not _any_window_open()) else 0.0
+	help_panel.modulate.a = 0.0 if menue_leiste.visible else 1.0
 	if message_timer > 0.0:
 		message_timer -= delta
 		message_label.modulate.a = clampf(message_timer / 0.4, 0.0, 1.0)

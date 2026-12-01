@@ -31,7 +31,7 @@ func _ready() -> void:
 	zurueck.text = "Zurück"
 	zurueck.custom_minimum_size = Vector2(160, 40)
 	zurueck.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	zurueck.pressed.connect(_schliessen)
+	zurueck.pressed.connect(schliessen)
 	box.add_child(zurueck)
 	aktualisieren()
 
@@ -116,7 +116,7 @@ func _zeile(platz: int) -> Control:
 	return feld
 
 
-func _schliessen() -> void:
+func schliessen() -> void:
 	geschlossen.emit()
 	queue_free()
 
@@ -124,4 +124,4 @@ func _schliessen() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		_schliessen()
+		schliessen()

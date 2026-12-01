@@ -142,6 +142,9 @@ func _ready() -> void:
 		if FileAccess.file_exists(map_path):
 			var map_texture := ImageTexture.create_from_image(Image.load_from_file(map_path))
 			hud.setup_minimap(self, map_texture, world_size, get_tree().get_nodes_in_group("welt_marker"))
+	else:
+		# Testwiese: einfache gemalte Karte, damit Karte (M) und Minimap auch hier gehen
+		hud.setup_minimap(self, _testkarte(400.0), 400.0, [])
 
 	for camp in camps:
 		var home: Vector3 = area.position + _g(camp["pos"])
@@ -561,3 +564,27 @@ func _add_campfire(local: Vector3) -> void:
 	light.omni_range = 7.0
 	light.position = pos + Vector3(0, 1.0, 0)
 	area.add_child(light)
+
+
+## Übersichtsbild der flachen Testwiese (Norden oben, Mitte = Weltursprung): Wiese, Teich, Dorfplatz, Lager.
+func _testkarte(groesse: float) -> ImageTexture:
+	var n := 512
+	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
+	var rauschen := FastNoiseLite.new()
+	rauschen.frequency = 0.02
+	var teich := area.position + POND_CENTER
+	var dorf := area.position + VILLAGE_CENTER
+	for y in n:
+		for x in n:
+			var w := Vector2((x + 0.5) / n - 0.5, (y + 0.5) / n - 0.5) * groesse
+			var r := rauschen.get_noise_2d(x, y)
+			var c := Color(0.33, 0.46, 0.25).lerp(Color(0.42, 0.52, 0.3), r * 0.5 + 0.5)
+			if w.distance_to(Vector2(dorf.x, dorf.z)) < VILLAGE_RADIUS + 2.0:
+				c = Color(0.62, 0.55, 0.42)
+			if w.distance_to(Vector2(teich.x, teich.z)) < POND_RADIUS:
+				c = Color(0.2, 0.36, 0.55)
+			if absf(w.x) > AREA_SIZE / 2.0 or absf(w.y) > AREA_SIZE / 2.0:
+				c = c.darkened(0.35)
+			img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
+

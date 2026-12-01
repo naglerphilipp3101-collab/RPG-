@@ -5,6 +5,7 @@ extends Control
 signal geschlossen
 
 var eingebettet := false
+var bleibt := false # im Spiel: Fenster wird nur versteckt (open/close), sonst beim Schließen entfernt
 var _seiten: Array[Control] = []
 var _warte_auf_taste := "" # Aktion, die gerade neu belegt wird
 var _tasten_knoepfe: Dictionary = {} # Aktion -> Button
@@ -63,9 +64,22 @@ func _seite_zeigen(i: int) -> void:
 
 func schliessen() -> void:
 	Einstellungen.speichern()
+	_warte_auf_taste = ""
 	geschlossen.emit()
-	if not eingebettet:
+	if bleibt:
+		visible = false
+	elif not eingebettet:
 		queue_free()
+
+
+func open(_p = null) -> void:
+	_tasten_beschriften()
+	visible = true
+
+
+func close() -> void:
+	if visible:
+		schliessen()
 
 
 ## Wird beim Verlassen der eingebetteten Seite aufgerufen.
@@ -269,6 +283,6 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not eingebettet and event.is_action_pressed("ui_cancel"):
+	if not eingebettet and not bleibt and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		schliessen()

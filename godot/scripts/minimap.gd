@@ -31,6 +31,7 @@ var big_center := Vector2.ZERO
 var _drag_from := Vector2.ZERO
 var _dragging := false
 var _drag_moved := false
+var _rahmen: StyleBox = UiStil.fenster()
 
 
 func _ready() -> void:
@@ -118,7 +119,9 @@ func _draw_mini() -> void:
 	var tex_per_m := float(texture.get_width()) / world_size
 	var src_size := Vector2.ONE * SIZE * mpp * tex_per_m
 	var src := Rect2(_tex_px(p) - src_size / 2.0, src_size)
-	draw_rect(rect.grow(3.0), Color(0.75, 0.62, 0.35))
+	draw_rect(rect.grow(4.0), Color(0, 0, 0, 0.9))
+	draw_rect(rect.grow(3.0), UiStil.SILBER_DUNKEL)
+	draw_rect(rect.grow(2.0), UiStil.SILBER, false, 1.5)
 	draw_rect(rect, Color(0.1, 0.2, 0.32))
 	draw_texture_rect_region(texture, rect, src)
 	_draw_roads(rect, func(w: Vector2) -> Vector2: return center + (w - p) / mpp, 1.0, Rect2(p - Vector2.ONE * SIZE * mpp / 2.0, Vector2.ONE * SIZE * mpp))
@@ -132,6 +135,13 @@ func _draw_mini() -> void:
 		if m["typ"] == "stadt" and mpp <= 4.0:
 			_label(center + d + Vector2(8, 4), m["name"], 11, style[0])
 	_draw_werkstaetten(func(w: Vector2) -> Vector2: return center + (w - p) / mpp, 1.0 / mpp, rect.grow(-4.0))
+	for mk in player.karten_markierungen:
+		var md: Vector2 = (Vector2(mk[0], mk[1]) - p) / mpp
+		_markierung(center + md.clamp(-Vector2.ONE * (SIZE / 2.0 - 8.0), Vector2.ONE * (SIZE / 2.0 - 8.0)), 0.8, "")
+	var qz = _quest_ziel()
+	if qz != null:
+		var qd: Vector2 = (qz - p) / mpp
+		_quest_symbol(center + qd.clamp(-Vector2.ONE * (SIZE / 2.0 - 10.0), Vector2.ONE * (SIZE / 2.0 - 10.0)), 0.8)
 	_draw_player(center, 9.0)
 	# Himmelsrichtung, Zoom und Position
 	_label(Vector2(center.x - 4, rect.position.y + 13), "N", 13, Color.WHITE)
@@ -144,8 +154,9 @@ func _draw_mini() -> void:
 
 func _big_rect() -> Rect2:
 	var view := get_viewport_rect().size
-	var s := minf(view.x, view.y) * 0.9
-	return Rect2((view - Vector2(s, s)) / 2.0, Vector2(s, s))
+	var oben := 64.0 + 40.0 # Menüleiste + Rahmen
+	var s := minf(view.x - 420.0, view.y - oben - 70.0)
+	return Rect2(Vector2((view.x - s) / 2.0 - 120.0, oben + (view.y - oben - 70.0 - s) / 2.0), Vector2(s, s))
 
 
 ## Bildschirmpixel pro Weltmeter auf der großen Karte
@@ -169,9 +180,12 @@ func _clamp_center() -> void:
 
 func _draw_big() -> void:
 	var view := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, view), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(Vector2.ZERO, view), Color(0.0, 0.0, 0.01, 0.7))
 	var rect := _big_rect()
-	draw_rect(rect.grow(3.0), Color(0.75, 0.62, 0.35))
+	# Rahmen im Menüstil um Karte und Legende
+	var aussen := Rect2(rect.position - Vector2(30, 30), rect.size + Vector2(60 + 260, 60 + 34))
+	_rahmen.draw(get_canvas_item(), aussen)
+	draw_rect(rect.grow(2.0), Color(0, 0, 0, 0.9))
 	# sichtbarer Ausschnitt des Übersichtsbilds
 	var half := Vector2.ONE * world_size / (2.0 * big_zoom)
 	draw_texture_rect_region(texture, rect, Rect2(_tex_px(big_center - half), _tex_px(big_center + half) - _tex_px(big_center - half)))
@@ -192,14 +206,24 @@ func _draw_big() -> void:
 	var p := _big_to_screen(Vector2(player.global_position.x, player.global_position.z))
 	if rect.has_point(p):
 		_draw_player(p, 11.0)
+	for i in player.karten_markierungen.size():
+		var mk: Array = player.karten_markierungen[i]
+		var mp := _big_to_screen(Vector2(mk[0], mk[1]))
+		if rect.grow(-4.0).has_point(mp):
+			_markierung(mp, 1.3, str(i + 1))
+	var ziel = _quest_ziel()
+	if ziel != null:
+		var qp := _big_to_screen(ziel)
+		if rect.grow(-4.0).has_point(qp):
+			_quest_symbol(qp, 1.3)
+			_label(qp + Vector2(16, 5), _quest_titel(), 14, UiStil.AKZENT)
 	_draw_scale_bar(rect)
-	var hint := "M: schließen  ·  Mausrad: zoomen  ·  Ziehen: verschieben"
+	var hint := "Mausrad: zoomen  ·  Ziehen: verschieben  ·  Rechtsklick: Markierung setzen/entfernen"
 	if player.debug_fly:
 		hint += "  ·  Klick: dorthin springen"
-	else:
-		hint += "  ·  im Debug-Flug (F3): Klick = springen"
-	_label(Vector2(rect.position.x, rect.end.y + 22.0), hint, 14, Color(1.0, 0.9, 0.65))
-	_label(Vector2(rect.end.x - 60.0, rect.end.y + 22.0), "%s×" % String.num(big_zoom, 1), 14, Color(1.0, 0.9, 0.65))
+	_label(Vector2(rect.position.x, rect.end.y + 24.0), hint, 14, UiStil.TEXT_SCHWACH)
+	_label(Vector2(rect.end.x - 60.0, rect.end.y + 24.0), "%s×" % String.num(big_zoom, 1), 14, UiStil.SILBER)
+	_legende(Vector2(rect.end.x + 30.0, rect.position.y))
 
 
 ## Werkstätten: liegen sie auf dem Bildschirm dicht beieinander, ein Amboss-Marker „Werkstätten“,
@@ -273,6 +297,81 @@ func _draw_player(pos: Vector2, size: float) -> void:
 	draw_polyline(pts, Color(0, 0, 0), 1.5)
 
 
+## Rechte Spalte der großen Karte: Legende, verfolgte Quest, eigene Markierungen.
+func _legende(pos: Vector2) -> void:
+	draw_string(UiStil.schrift_titel(), pos + Vector2(0, 26), "Legende", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UiStil.TITEL)
+	var y := pos.y + 58.0
+	var eintraege := [["stadt", "Stadt"], ["dorf", "Dorf"], ["dungeon", "Dungeon"], ["poi", "Ort von Interesse"], ["mine", "Mine"]]
+	for e in eintraege:
+		var style: Array = MARKER_STYLE[e[0]]
+		draw_circle(Vector2(pos.x + 10, y - 5), style[1], style[0])
+		draw_arc(Vector2(pos.x + 10, y - 5), style[1], 0, TAU, 12, Color(0, 0, 0, 0.7), 1.0)
+		_label(Vector2(pos.x + 28, y), e[1], 14, UiStil.TEXT)
+		y += 26.0
+	_werkstatt_symbol(Vector2(pos.x + 10, y - 5), 6.0)
+	_label(Vector2(pos.x + 28, y), "Werkstätten", 14, UiStil.TEXT)
+	y += 26.0
+	_quest_symbol(Vector2(pos.x + 10, y - 5), 0.8)
+	_label(Vector2(pos.x + 28, y), "Ziel der verfolgten Quest", 14, UiStil.TEXT)
+	y += 26.0
+	_markierung(Vector2(pos.x + 10, y - 5), 0.8, "")
+	_label(Vector2(pos.x + 28, y), "Eigene Markierung", 14, UiStil.TEXT)
+	y += 40.0
+	draw_string(UiStil.schrift_titel(), Vector2(pos.x, y), "Verfolgte Quest", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, UiStil.SILBER)
+	y += 24.0
+	var titel := _quest_titel()
+	_label(Vector2(pos.x, y), titel if titel != "" else "keine (im Questtagebuch J wählen)", 14, UiStil.AKZENT if titel != "" else UiStil.TEXT_SCHWACH)
+	if _quest_ziel() != null:
+		y += 20.0
+		var p := Vector2(player.global_position.x, player.global_position.z)
+		_label(Vector2(pos.x, y), "%d m entfernt" % roundi(p.distance_to(_quest_ziel())), 13, UiStil.TEXT_SCHWACH)
+	y += 36.0
+	draw_string(UiStil.schrift_titel(), Vector2(pos.x, y), "Markierungen", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, UiStil.SILBER)
+	y += 24.0
+	if player.karten_markierungen.is_empty():
+		_label(Vector2(pos.x, y), "Rechtsklick auf die Karte", 13, UiStil.TEXT_SCHWACH)
+	var sp := Vector2(player.global_position.x, player.global_position.z)
+	for i in player.karten_markierungen.size():
+		var mk: Array = player.karten_markierungen[i]
+		_label(Vector2(pos.x, y), "%d.  %d m entfernt" % [i + 1, roundi(sp.distance_to(Vector2(mk[0], mk[1])))], 13, UiStil.TEXT)
+		y += 19.0
+
+
+## Ziel der verfolgten Quest als Weltpunkt (x, z) oder null.
+func _quest_ziel():
+	var welt = get_tree().get_first_node_in_group("quest_welt") if is_inside_tree() else null
+	if welt == null or not welt.has_method("ziel_position"):
+		return null
+	var z = welt.ziel_position()
+	if z == null:
+		return null
+	return Vector2(Vector3(z).x, Vector3(z).z)
+
+
+func _quest_titel() -> String:
+	if player == null or player.quests == null or player.quests.verfolgt == "":
+		return ""
+	return String(Game.quests.get(player.quests.verfolgt, {}).get("titel", ""))
+
+
+func _quest_symbol(pos: Vector2, s: float) -> void:
+	var p := PackedVector2Array([pos + Vector2(0, -11) * s, pos + Vector2(8, 0) * s, pos + Vector2(0, 11) * s, pos + Vector2(-8, 0) * s])
+	draw_colored_polygon(p, Color(0, 0, 0, 0.8))
+	var q := PackedVector2Array([pos + Vector2(0, -8.5) * s, pos + Vector2(6, 0) * s, pos + Vector2(0, 8.5) * s, pos + Vector2(-6, 0) * s])
+	draw_colored_polygon(q, UiStil.AKZENT)
+	draw_circle(pos, 2.2 * s, Color(1, 1, 1, 0.9))
+
+
+## Eigene Markierung: Silbernadel mit Nummer
+func _markierung(pos: Vector2, s: float, nr: String) -> void:
+	draw_line(pos + Vector2(1, 1), pos + Vector2(1, -14 * s), Color(0, 0, 0, 0.8), 3.0)
+	draw_line(pos, pos + Vector2(0, -14 * s), UiStil.SILBER, 2.0)
+	draw_circle(pos + Vector2(0, -16 * s), 6.5 * s, Color(0, 0, 0, 0.85))
+	draw_circle(pos + Vector2(0, -16 * s), 5.0 * s, UiStil.SILBER_HELL)
+	if nr != "":
+		draw_string(font, pos + Vector2(-3.5 * s, -12.5 * s), nr, HORIZONTAL_ALIGNMENT_LEFT, -1, int(10 * s), Color(0.05, 0.05, 0.08))
+
+
 func _label(pos: Vector2, text: String, size: int, color: Color) -> void:
 	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0, 0, 0, 0.85))
 	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
@@ -308,6 +407,9 @@ func _gui_input(event: InputEvent) -> void:
 		_drag_from = mb.position
 		return
 	_dragging = false
+	if not _drag_moved and mb.button_index == MOUSE_BUTTON_RIGHT and _big_rect().has_point(mb.position):
+		_markierung_umschalten(_big_to_world(mb.position))
+		return
 	# Loslassen ohne Ziehen = Klick: im Debug-Flug dorthin springen
 	if _drag_moved or mb.button_index != MOUSE_BUTTON_LEFT or not player.debug_fly:
 		return
@@ -321,3 +423,16 @@ func _gui_input(event: InputEvent) -> void:
 		ground = 0.0 if is_nan(h) else maxf(h, 0.0)
 	player.teleport(Vector3(world.x, ground + 40.0, world.y))
 	player.message.emit("Gesprungen nach X %d  Z %d" % [roundi(world.x), roundi(world.y)])
+
+
+## Rechtsklick: nahe Markierung entfernen, sonst eine neue setzen (höchstens 9).
+func _markierung_umschalten(welt: Vector2) -> void:
+	var fang := 14.0 / _big_scale() # 14 Bildschirmpixel
+	for i in player.karten_markierungen.size():
+		var mk: Array = player.karten_markierungen[i]
+		if Vector2(mk[0], mk[1]).distance_to(welt) < fang:
+			player.karten_markierungen.remove_at(i)
+			return
+	if player.karten_markierungen.size() >= 9:
+		player.karten_markierungen.remove_at(0)
+	player.karten_markierungen.append([welt.x, welt.y])

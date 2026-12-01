@@ -3,7 +3,7 @@ extends Control
 
 signal wahl_angefordert(quest_id: String)
 
-const GOLD := Color(1.0, 0.85, 0.5)
+const GOLD := UiStil.TITEL
 const QuestLog := preload("res://scripts/quest_log.gd")
 
 var player = null
@@ -28,7 +28,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.5)
+	dim.color = Color(0.0, 0.0, 0.01, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var panel := PanelContainer.new()
@@ -40,13 +40,7 @@ func _ready() -> void:
 	panel.offset_right = 560
 	panel.offset_top = -330
 	panel.offset_bottom = 330
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.08, 0.1, 0.96)
-	style.border_color = Color(0.75, 0.62, 0.35)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiStil.fenster())
 	add_child(panel)
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 12)
@@ -55,7 +49,7 @@ func _ready() -> void:
 	var kopf := HBoxContainer.new()
 	kopf.add_theme_constant_override("separation", 16)
 	root.add_child(kopf)
-	kopf.add_child(_label("Questbuch", 26, GOLD))
+	kopf.add_child(_label("Questtagebuch", 26, GOLD))
 	tab_laufend = _tab("Laufend", false)
 	kopf.add_child(tab_laufend)
 	tab_erledigt = _tab("Erledigt", true)
@@ -125,6 +119,8 @@ func _ready() -> void:
 
 func _label(text: String, size: int, color: Color) -> Label:
 	var l := Label.new()
+	if size >= 20: # Überschriften in der Titelschrift
+		l.add_theme_font_override("font", UiStil.schrift_titel())
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
