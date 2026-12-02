@@ -37,7 +37,7 @@ func _ready() -> void:
 	visible = false
 
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.45)
+	dim.color = Color(0.0, 0.0, 0.01, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
@@ -50,13 +50,7 @@ func _ready() -> void:
 	panel.offset_right = 660
 	panel.offset_top = -320
 	panel.offset_bottom = 320
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.08, 0.1, 0.96)
-	style.border_color = Color(0.75, 0.62, 0.35)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiStil.fenster())
 	add_child(panel)
 
 	var root := VBoxContainer.new()
@@ -66,7 +60,7 @@ func _ready() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 16)
 	root.add_child(header)
-	title_label = _label("", 26, Color(1.0, 0.85, 0.5))
+	title_label = _label("", 26, UiStil.TITEL)
 	header.add_child(title_label)
 	level_label = _label("", 15, Color(0.85, 0.85, 0.85))
 	level_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -108,10 +102,10 @@ func _ready() -> void:
 	stats_label = _label("", 15, Color(0.75, 0.9, 1.0))
 	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.add_child(stats_label)
-	details.add_child(_label("Zutaten", 17, Color(1.0, 0.85, 0.5)))
+	details.add_child(_label("Zutaten", 17, UiStil.TITEL))
 	ingredients_box = VBoxContainer.new()
 	details.add_child(ingredients_box)
-	modifier_header = _label("", 17, Color(1.0, 0.85, 0.5))
+	modifier_header = _label("", 17, UiStil.TITEL)
 	details.add_child(modifier_header)
 	modifier_box = VBoxContainer.new()
 	modifier_box.add_theme_constant_override("separation", 6)
@@ -141,7 +135,7 @@ func _ready() -> void:
 	craft_button.add_theme_font_size_override("font_size", 18)
 	craft_button.pressed.connect(_on_craft_pressed)
 	details.add_child(craft_button)
-	result_label = _label("", 15, Color(1.0, 0.85, 0.5))
+	result_label = _label("", 15, UiStil.TITEL)
 	details.add_child(result_label)
 	_build_look(body)
 
@@ -152,7 +146,7 @@ func _build_look(body: HBoxContainer) -> void:
 	look_box.custom_minimum_size = Vector2(300, 0)
 	look_box.add_theme_constant_override("separation", 6)
 	body.add_child(look_box)
-	look_box.add_child(_label("Aussehen", 17, Color(1.0, 0.85, 0.5)))
+	look_box.add_child(_label("Aussehen", 17, UiStil.TITEL))
 	var container := SubViewportContainer.new()
 	container.custom_minimum_size = Vector2(300, 220)
 	container.stretch = true
@@ -213,6 +207,9 @@ func _look_waffe(output: String) -> String:
 
 func _show_look(output: String) -> void:
 	var waffe := _look_waffe(output)
+	# Die Spalte gibt es erst mit dem Skizzenbuch (Questreihe bei der Schmiedin, data/quests/skizzenbuch.json)
+	if not player.freischaltungen.has("skizzenbuch"):
+		waffe = ""
 	look_box.visible = waffe != ""
 	if waffe == "":
 		module = {}
@@ -246,11 +243,15 @@ func _show_look(output: String) -> void:
 		stil.item_selected.connect(func(i: int) -> void:
 			module[platz]["tier"] = i + 1
 			module[platz]["form"] = mini(int(module[platz]["form"]), WaffenModell.formen(String(def[0]), i + 1))
+			if not player.hat_blaupause(String(def[0]), i + 1, int(module[platz]["form"])):
+				module[platz]["form"] = 1
 			_show_look.call_deferred(output))
 		row.add_child(stil)
 		var form := OptionButton.new()
 		for f in range(1, WaffenModell.formen(String(def[0]), int(module[platz]["tier"])) + 1):
-			form.add_item("Form %d" % f, f)
+			var frei_form: bool = player.hat_blaupause(String(def[0]), int(module[platz]["tier"]), f)
+			form.add_item("Form %d" % f if frei_form else "Form %d (Blaupause fehlt)" % f, f)
+			form.set_item_disabled(f - 1, not frei_form)
 		form.select(int(module[platz]["form"]) - 1)
 		form.item_selected.connect(func(i: int) -> void:
 			module[platz]["form"] = i + 1
@@ -476,6 +477,8 @@ func _on_craft_pressed() -> void:
 
 func _label(text: String, size: int, color: Color) -> Label:
 	var label := Label.new()
+	if size >= 20: # Überschriften in der Titelschrift
+		label.add_theme_font_override("font", UiStil.schrift_titel())
 	label.text = text
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)

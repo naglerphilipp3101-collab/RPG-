@@ -21,7 +21,7 @@ func _ready() -> void:
 	visible = false
 
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.45)
+	dim.color = Color(0.0, 0.0, 0.01, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
@@ -34,13 +34,7 @@ func _ready() -> void:
 	panel.offset_right = 660
 	panel.offset_top = -330
 	panel.offset_bottom = 330
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.08, 0.1, 0.95)
-	style.border_color = Color(0.75, 0.62, 0.35)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiStil.fenster())
 	add_child(panel)
 
 	var columns := HBoxContainer.new()
@@ -52,7 +46,7 @@ func _ready() -> void:
 	left.custom_minimum_size = Vector2(270, 0)
 	left.add_theme_constant_override("separation", 6)
 	columns.add_child(left)
-	left.add_child(_label("Ausrüstung", 24, Color(1.0, 0.85, 0.5)))
+	left.add_child(_label("Ausrüstung", 24, UiStil.TITEL))
 	equip_box = VBoxContainer.new()
 	equip_box.add_theme_constant_override("separation", 4)
 	left.add_child(equip_box)
@@ -63,7 +57,7 @@ func _ready() -> void:
 	var middle := VBoxContainer.new()
 	middle.add_theme_constant_override("separation", 10)
 	columns.add_child(middle)
-	middle.add_child(_label("Inventar", 24, Color(1.0, 0.85, 0.5)))
+	middle.add_child(_label("Inventar", 24, UiStil.TITEL))
 	var weight_row := HBoxContainer.new()
 	weight_row.add_theme_constant_override("separation", 10)
 	middle.add_child(weight_row)
@@ -96,7 +90,7 @@ func _ready() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 6)
 	columns.add_child(right)
-	right.add_child(_label("Berufe", 24, Color(1.0, 0.85, 0.5)))
+	right.add_child(_label("Berufe", 24, UiStil.TITEL))
 	var prof_scroll := ScrollContainer.new()
 	prof_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	prof_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -140,7 +134,7 @@ func refresh() -> void:
 	weight_label.text = "Gewicht  %.1f / %.0f" % [w, inv.capacity]
 	weight_bar.value = w / inv.capacity
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.85, 0.3, 0.2) if w / inv.capacity > 0.9 else Color(0.75, 0.62, 0.35)
+	fill.bg_color = Color(0.85, 0.3, 0.2) if w / inv.capacity > 0.9 else UiStil.SILBER.darkened(0.1)
 	weight_bar.add_theme_stylebox_override("fill", fill)
 	_refresh_equipment()
 	_refresh_professions()
@@ -160,14 +154,16 @@ func _refresh_equipment() -> void:
 		if key in player.WEAPON_SLOTS and not key in player.active_weapon_slots():
 			continue # dritter Waffenplatz erst nach der Level-40-Quest
 		equip_box.add_child(_make_equip_row(key, Game.SLOT_NAMES[key]))
-	equip_box.add_child(_label("Werkzeuge", 15, Color(1.0, 0.85, 0.5)))
+	equip_box.add_child(_label("Werkzeuge", 15, UiStil.TITEL))
 	for id in Game.professions:
 		var info: Dictionary = Game.professions[id]
 		if info.get("type", "") == "gathering":
 			equip_box.add_child(_make_equip_row("tool:" + String(id), info.get("tool_name", id)))
-	stats_label.text = "Schaden ×%.2f   ·   Krit %d %%   ·   Blutung %d %%\nRüstung %d   ·   Block %d   ·   Leben %d" % [
+	var klasse := RuestungsKlasse.klasse(player)
+	stats_label.text = "Schaden ×%.2f   ·   Krit %d %%   ·   Blutung %d %%\nRüstung %d   ·   Block %d   ·   Leben %d\nRüstungsklasse: %s  ·  %s" % [
 		player.damage_mult, roundi(player.crit_chance * 100.0), roundi(player.bleed_chance * 100.0),
-		roundi(player.armor), roundi(player.block_power), roundi(player.max_health)]
+		roundi(player.armor), roundi(player.block_power), roundi(player.max_health),
+		RuestungsKlasse.text(player), RuestungsKlasse.beschreibung(klasse)]
 
 
 func _make_equip_row(key: String, slot_name: String) -> Control:
@@ -197,7 +193,7 @@ func _make_equip_row(key: String, slot_name: String) -> Control:
 func _refresh_professions() -> void:
 	_clear(professions_box)
 	for group in PROFESSION_GROUPS:
-		professions_box.add_child(_label(PROFESSION_GROUPS[group], 15, Color(1.0, 0.85, 0.5)))
+		professions_box.add_child(_label(PROFESSION_GROUPS[group], 15, UiStil.TITEL))
 		for id in Game.professions:
 			var info: Dictionary = Game.professions[id]
 			if info.get("type", "") != group:
@@ -219,7 +215,7 @@ func _refresh_professions() -> void:
 			var maxed := level >= Game.MAX_PROFESSION_LEVEL
 			bar.value = 1.0 if maxed else float(xp) / Game.xp_to_next(level)
 			row.add_child(bar)
-			row.add_child(_label("%d / %d" % [level, Game.MAX_PROFESSION_LEVEL], 13, Color(1.0, 0.85, 0.5)))
+			row.add_child(_label("%d / %d" % [level, Game.MAX_PROFESSION_LEVEL], 13, UiStil.TITEL))
 			row.tooltip_text = "Skill %d (max.)" % level if maxed else "Skill %d  ·  %d / %d EP bis zum nächsten Punkt" % [
 				level, xp, Game.xp_to_next(level)]
 			row.tooltip_text += "\nTier %s freigeschaltet" % Game.tier_name(player.profession_tier(id))
@@ -236,17 +232,17 @@ func _refresh_professions() -> void:
 
 func _slot_style(border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.13, 0.13, 0.15)
+	style.bg_color = Color(0.05, 0.05, 0.06, 0.85)
 	style.border_color = border
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(5)
+	style.set_corner_radius_all(2)
 	return style
 
 
 func _make_empty_slot() -> Control:
 	var slot := Panel.new()
 	slot.custom_minimum_size = Vector2(66, 66)
-	slot.add_theme_stylebox_override("panel", _slot_style(Color(0.22, 0.22, 0.25)))
+	slot.add_theme_stylebox_override("panel", _slot_style(Color(0.25, 0.26, 0.29)))
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return slot
 
@@ -350,6 +346,8 @@ func _on_gear_input(event: InputEvent, uid: int) -> void:
 
 func _label(text: String, size: int, color: Color) -> Label:
 	var label := Label.new()
+	if size >= 20: # Überschriften in der Titelschrift
+		label.add_theme_font_override("font", UiStil.schrift_titel())
 	label.text = text
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)

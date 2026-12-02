@@ -21,7 +21,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.45)
+	dim.color = Color(0.0, 0.0, 0.01, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
@@ -34,13 +34,7 @@ func _ready() -> void:
 	panel.offset_right = 600
 	panel.offset_top = -330
 	panel.offset_bottom = 330
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.08, 0.1, 0.96)
-	style.border_color = Color(0.75, 0.62, 0.35)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiStil.fenster())
 	add_child(panel)
 
 	var root := VBoxContainer.new()
@@ -48,7 +42,7 @@ func _ready() -> void:
 	panel.add_child(root)
 	var kopf := HBoxContainer.new()
 	root.add_child(kopf)
-	kopf.add_child(_label("Färber", 26, Color(1.0, 0.85, 0.5)))
+	kopf.add_child(_label("Färber", 26, UiStil.TITEL))
 	var platz := Control.new()
 	platz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(platz)
@@ -62,7 +56,7 @@ func _ready() -> void:
 	var links := VBoxContainer.new()
 	links.custom_minimum_size = Vector2(300, 0)
 	body.add_child(links)
-	links.add_child(_label("Waffen und Schilde", 17, Color(1.0, 0.85, 0.5)))
+	links.add_child(_label("Waffen und Schilde", 17, UiStil.TITEL))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -115,7 +109,7 @@ func _ready() -> void:
 	rechts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rechts.add_theme_constant_override("separation", 8)
 	body.add_child(rechts)
-	rechts.add_child(_label("Farben je Modul", 17, Color(1.0, 0.85, 0.5)))
+	rechts.add_child(_label("Farben je Modul", 17, UiStil.TITEL))
 	zeilen = VBoxContainer.new()
 	zeilen.add_theme_constant_override("separation", 6)
 	rechts.add_child(zeilen)
@@ -124,7 +118,7 @@ func _ready() -> void:
 	rechts.add_child(abstand)
 	var pkopf := HBoxContainer.new()
 	rechts.add_child(pkopf)
-	pkopf.add_child(_label("Gespeicherte Farben", 15, Color(1.0, 0.85, 0.5)))
+	pkopf.add_child(_label("Gespeicherte Farben", 15, UiStil.TITEL))
 	var speichern := Button.new()
 	speichern.text = "Letzte Farbe speichern"
 	speichern.pressed.connect(_farbe_speichern)
@@ -314,6 +308,8 @@ func _farbe_speichern() -> void:
 
 func _label(text: String, size: int, color: Color) -> Label:
 	var label := Label.new()
+	if size >= 20: # Überschriften in der Titelschrift
+		label.add_theme_font_override("font", UiStil.schrift_titel())
 	label.text = text
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
