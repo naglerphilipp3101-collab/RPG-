@@ -629,7 +629,7 @@ function wegeAufbauen() {
 
 // ---------- Städte planen (Planer in staedte.js) ----------
 const staedteZustand = { liste: null, zeigen: true, alt: false };
-const STADT_FARBEN = { kern: "#d9822b", amt: "#e8c547", kaufbar: "#4f8fd8", haus: "#3a4048", strasse: "#efe6d2", rand: "rgba(40,28,14,.8)" };
+const STADT_FARBEN = { kern: "#d9822b", amt: "#e8c547", kaufbar: "#4f8fd8", haus: "#3a4048", strasse: "#efe6d2", rand: "rgba(40,28,14,.8)", mauer: "#5a3a1c" };
 
 function staedteInfo() {
   const el = $("staedte-info"); if (!el) return;
@@ -680,6 +680,10 @@ function staedteZeichnen(ctx, ox, oy, z) {
       ctx.beginPath(); s.punkte.forEach((q, k) => { const [x, y] = P(q); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
     }
     if (st.platz) poly(st.platz, STADT_FARBEN.strasse, null);
+    if (st.mauer) {
+      ctx.strokeStyle = STADT_FARBEN.mauer; ctx.lineWidth = Math.max(1.5, 1.2 / ZELLE * z);
+      for (const ab of st.mauer.abschnitte) { ctx.beginPath(); ab.forEach((q, k) => { const [x, y] = P(q); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); }
+    }
     for (const g of st.gebaeude) {
       if (!g.ecken || g.ecken.length < 4) continue;
       const v = STADT_VORLAGEN[g.vorlage] || {};

@@ -9,6 +9,13 @@ const WEG := 620.0
 const JE_BILD := 4
 const GEBAEUDE_SKRIPT := "res://assets/props/gebaeude.gd"
 const VORLAGEN := "res://data/gebaeude/"
+## Ein 2-m-Stück der Stadtmauer aus Baukasten-Modulen: Wehrmauer (3 m hoch, 1 m dick, Wehrgang) mit Brüstung außen
+const MAUER_STUECK := {"format": "rpg_gebaeude", "funktion": "mauer", "teile": [
+	{"modell": "festung_holz_2m", "pos": [0, 0, 0], "dreh": [0, 0, 0]},
+	{"modell": "bruestung_holz_15_2m", "pos": [0, 3, 0], "dreh": [0, 0, 0]}]}
+## Torhaus der Holzmauer: 8 m entlang der Mauer, Durchfahrt 4 m in der Mitte
+const TORHAUS := {"format": "rpg_gebaeude", "funktion": "tor", "teile": [
+	{"modell": "torhaus_holz", "pos": [0, 0, 0], "dreh": [0, 0, 0]}]}
 
 var player: Node3D = null
 var staedte: Array = []
@@ -82,6 +89,12 @@ func stadt_bauen(st: Dictionary, sofort: bool = false) -> Node3D:
 	var liste: Array = st.get("gebaeude", []).duplicate()
 	var mitte := Vector2(float(st["x"]), float(st["z"]))
 	liste.sort_custom(func(a, b): return _rang(a, mitte) < _rang(b, mitte))
+	# Holzmauer: Stücke aus dem Export (x, z, y, dreh), nach den Gebäuden
+	var mauer: Dictionary = st.get("mauer", {})
+	for m in mauer.get("stuecke", []):
+		liste.append({"vorlage": "#mauer", "x": m[0], "z": m[1], "y": m[2], "dreh": m[3]})
+	for m in mauer.get("torhaeuser", []):
+		liste.append({"vorlage": "#tor", "x": m[0], "z": m[1], "y": m[2], "dreh": m[3]})
 	for g in liste:
 		if sofort:
 			_gebaeude_setzen(knoten, g)
@@ -102,7 +115,7 @@ func _gebaeude_setzen(stadt: Node3D, g: Dictionary) -> void:
 	if gb.is_empty():
 		return
 	var n := Node3D.new()
-	n.name = vorlage
+	n.name = vorlage.trim_prefix("#").capitalize() if vorlage.begins_with("#") else vorlage
 	stadt.add_child(n)
 	n.global_position = Vector3(float(g["x"]), float(g.get("y", 0.0)), float(g["z"]))
 	n.rotation_degrees.y = float(g.get("dreh", 0.0))
@@ -111,7 +124,7 @@ func _gebaeude_setzen(stadt: Node3D, g: Dictionary) -> void:
 	if g.get("kaufbar", 0):
 		n.set_meta("kaufbar", true)
 		n.add_to_group("kaufbare_haeuser")
-	n.add_to_group("stadt_gebaeude")
+	n.add_to_group("stadt_mauer" if vorlage.begins_with("#") else "stadt_gebaeude")
 	var mi := MeshInstance3D.new()
 	mi.mesh = gb["mesh"]
 	n.add_child(mi)
@@ -135,7 +148,7 @@ func _gebacken(vorlage: String) -> Dictionary:
 	_vorlagen[vorlage] = {}
 	if _skript == null:
 		return {}
-	var daten: Dictionary = _skript.laden(VORLAGEN + vorlage + ".json")
+	var daten: Dictionary = MAUER_STUECK if vorlage == "#mauer" else TORHAUS if vorlage == "#tor" else _skript.laden(VORLAGEN + vorlage + ".json")
 	if daten.is_empty():
 		return {}
 	var geb: Node3D = _skript.new()
