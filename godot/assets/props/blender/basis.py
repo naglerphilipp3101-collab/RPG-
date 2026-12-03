@@ -11,11 +11,11 @@ MATERIALIEN = ["holz", "holz_alt", "holz_verkohlt", "eisen", "stoff", "seil", "s
                "dielen", "glut", "glas", "asche", "weide", "obst", "ton", "stroh", "leder", "farbe_rot", "farbe_weiss",
                "teppich", "wolle_rot", "knochen", "glas_gruen", "erde",
                "brot", "brot_innen", "kaese", "kaese_innen", "wurst", "kraut_trocken", "kraut_welk", "lavendel", "knoblauch", "mehl", "karotte", "kohl", "zwiebel", "faul", "schimmel",
-               "haut", "wasser", "fahne_weiss", "fahne_blau", "fahne_schwarz", "fahne_gruen", "fahne_rot", "fahne_gelb", "fahne_gold", "papier", "erz", "fisch", "fisch_trocken"]
+               "haut", "wasser", "fahne_weiss", "fahne_blau", "fahne_schwarz", "fahne_gruen", "fahne_rot", "fahne_gelb", "fahne_gold", "papier", "erz", "fisch", "fisch_trocken", "kristall"]
 ## Kachelgrößen der Materialien ohne eigene Textur
 KACHEL_EXTRA = {"glas": (1.0, 1.0), "asche": (1.0, 1.0), "obst": (1.0, 1.0), "farbe_rot": (1.0, 1.0), "farbe_weiss": (1.0, 1.0),
                 "wolle_rot": (1.0, 1.0), "knochen": (1.0, 1.0), "glas_gruen": (1.0, 1.0), "erde": (1.0, 1.0),
-                "brot": (1.0, 1.0), "brot_innen": (1.0, 1.0), "kaese": (1.0, 1.0), "kaese_innen": (1.0, 1.0), "wurst": (1.0, 1.0), "kraut_trocken": (1.0, 1.0), "kraut_welk": (1.0, 1.0), "lavendel": (1.0, 1.0), "knoblauch": (1.0, 1.0), "mehl": (1.0, 1.0), "karotte": (1.0, 1.0), "kohl": (1.0, 1.0), "zwiebel": (1.0, 1.0), "faul": (1.0, 1.0), "schimmel": (1.0, 1.0), "haut": (1.0, 1.0), "wasser": (1.0, 1.0), "fahne_weiss": (1.0, 1.0), "fahne_blau": (1.0, 1.0), "fahne_schwarz": (1.0, 1.0), "fahne_gruen": (1.0, 1.0), "fahne_rot": (1.0, 1.0), "fahne_gelb": (1.0, 1.0), "fahne_gold": (1.0, 1.0), "papier": (1.0, 1.0), "erz": (1.0, 1.0), "fisch": (1.0, 1.0), "fisch_trocken": (1.0, 1.0)}
+                "brot": (1.0, 1.0), "brot_innen": (1.0, 1.0), "kaese": (1.0, 1.0), "kaese_innen": (1.0, 1.0), "wurst": (1.0, 1.0), "kraut_trocken": (1.0, 1.0), "kraut_welk": (1.0, 1.0), "lavendel": (1.0, 1.0), "knoblauch": (1.0, 1.0), "mehl": (1.0, 1.0), "karotte": (1.0, 1.0), "kohl": (1.0, 1.0), "zwiebel": (1.0, 1.0), "faul": (1.0, 1.0), "schimmel": (1.0, 1.0), "haut": (1.0, 1.0), "wasser": (1.0, 1.0), "fahne_weiss": (1.0, 1.0), "fahne_blau": (1.0, 1.0), "fahne_schwarz": (1.0, 1.0), "fahne_gruen": (1.0, 1.0), "fahne_rot": (1.0, 1.0), "fahne_gelb": (1.0, 1.0), "fahne_gold": (1.0, 1.0), "papier": (1.0, 1.0), "erz": (1.0, 1.0), "fisch": (1.0, 1.0), "fisch_trocken": (1.0, 1.0), "kristall": (1.0, 1.0)}
 
 
 def kachel(mat):

@@ -12,7 +12,7 @@ const KONVEX := ["kiste", "fass", "stuhl", "hocker", "tisch", "bank", "laterne",
 	"krug", "humpen", "kochtopf", "buecher", "kerzen", "grabstein", "amboss", "stuhl_brett", "stuhl_armlehne",
 	"truhe", "flaschen", "geschirr", "schaedel", "brotlaib", "kaeselaib", "mehlsack", "gemuesekorb"]
 ## Baukasten-Hölzer: bekommen Holz mit Vorrang bei Überlappung (materialien/balken.gdshader)
-const VORRANG := {"balken_2m": "_balken", "balken_1m": "_balken", "strebe_2m": "_strebe"}
+const VORRANG := {"balken_2m": "_balken", "balken_1m": "_balken", "balken_3m": "_balken", "strebe_2m": "_strebe"}
 
 ## Name des Modells ohne _kaputt, z. B. "kiste", "zelt", "wand_fenster"
 @export var modell: String = "kiste":

@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "kristall"
+transparency = 1
+albedo_color = Color(0.55, 0.45, 1.0, 0.85)
+metallic_specular = 0.9
+roughness = 0.05
+emission_enabled = true
+emission = Color(0.45, 0.3, 1.0, 1)
+emission_energy_multiplier = 2.5
+rim_enabled = true
+rim = 0.6
