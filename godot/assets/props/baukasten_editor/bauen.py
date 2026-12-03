@@ -5,7 +5,7 @@ Aufruf: python bauen.py [--artifact <datei>]
 Bettet ein: three.js (lib/three_bundle.js), alle Modelle aus ../modelle (*.glb), die Texturen aus ../texturen
 (verkleinert auf 512 px, braucht Pillow; ohne Pillow in Originalgröße) und die Vorlagen aus godot/data/gebaeude/*.json."""
 import base64
-import gzip, io, json, os, sys
+import gzip, io, re, json, os, sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 PROPS = os.path.dirname(HIER)
@@ -34,8 +34,14 @@ def bild(pfad, groesse=512):
 def daten():
     modelle = {}
     ordner = os.path.join(PROPS, "modelle")
+    # nur Teile aus dem Katalog (editor.js) und aus den Vorlagen, sonst wird die Datei zu groß
+    noetig = set(re.findall(r'\["([a-z0-9_]+)", "', lesen(os.path.join(HIER, "editor.js"))))
+    if os.path.isdir(GEBAEUDE):
+        for f in os.listdir(GEBAEUDE):
+            if f.endswith(".json"):
+                noetig |= {t["modell"] for t in json.loads(lesen(os.path.join(GEBAEUDE, f))).get("teile", [])}
     for f in sorted(os.listdir(ordner)):
-        if f.endswith(".glb"):
+        if f.endswith(".glb") and f[:-4].removesuffix("_kaputt") in noetig:
             # gzip halbiert die Größe (der Editor entpackt mit DecompressionStream)
             modelle[f[:-4]] = base64.b64encode(gzip.compress(lesen(os.path.join(ordner, f), "rb"), 9, mtime=0)).decode()
     texturen = {}
