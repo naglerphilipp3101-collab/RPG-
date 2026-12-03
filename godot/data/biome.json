@@ -1,6 +1,6 @@
 {
 	"_info": "6 Biome plus Stadt. Jedes Biom legt Bodentextur, Bäume, Büsche, Sammelpflanzen, Bodenobjekte und Bodenbewuchs fest (scripts/natur.gd, scripts/gras.gd, Weltimport). Zahlen sind Chancen je Rasterplatz (Bäume: dichte + rauschen × Waldrauschen 0–1, so entstehen Lichtungen) (Bäume 7 m, Büsche/Pflanzen/Bodenobjekte 16 m, Gras 0,55 m). Varianten überschreiben einzelne Werte ihres Bioms. Steine (16-m-Raster, gehäuft in Steinfeldern nach Rauschen): dichte, Anteil Feuerstein (nur Größe 1–2), Gewichte der 5 Größen und der 7 Formen (rund, kantig, plattig, gespalten, hoch, liegend, zerklüftet), steil = größte Hangneigung (Standard 0,8).",
-	"texturen": ["sand", "wiese", "laubboden", "nadelboden", "sumpf", "steppe", "fels", "schnee", "kies"],
+	"texturen": ["sand", "wiese", "laubboden", "nadelboden", "sumpf", "steppe", "fels", "schnee", "kies", "weg", "kopfstein", "kopfstein_moos"],
 	"generator": {
 		"_info": "Biome des Weltgenerators (biome_*.u8) -> [Biom, Variante]",
 		"0": ["strand", ""],

@@ -26,7 +26,7 @@ extends Node3D
 			m.visible = v
 
 ## Bodentexturen in der Reihenfolge von data/biome.json ("texturen"; die IDs 0–7 entsprechen den Generator-Biomen,
-## 8 ist das Kiesbett der Flüsse): Name, Kachelgröße in Metern und Farbton – einmal für die Fotoscans
+## 8 ist das Kiesbett der Flüsse, 9 Wege und Straßen, 10 Kopfstein in Städten, 11 moosiges Kopfstein in Dörfern): Name, Kachelgröße in Metern und Farbton – einmal für die Fotoscans
 ## (texturen_scan/, siehe tests/scans_umwandeln.gd), einmal für die selbst erzeugten Texturen (texturen/),
 ## die genommen werden, wenn die Scans fehlen.
 const BODEN := [
@@ -34,9 +34,12 @@ const BODEN := [
 	["laubboden", 3.0, 3.0, Color(0.7, 0.78, 0.58), Color(0.6, 0.72, 0.52)], ["nadelboden", 3.2, 3.0, Color(0.85, 0.88, 0.78), Color(0.72, 0.8, 0.64)],
 	["sumpf", 2.6, 4.0, Color(0.85, 0.92, 0.75), Color.WHITE], ["steppe", 4.0, 3.0, Color(1.0, 1.0, 0.9), Color(0.92, 0.9, 0.88)],
 	["fels", 5.4, 8.0, Color.WHITE, Color.WHITE], ["schnee", 3.0, 6.0, Color.WHITE, Color.WHITE],
-	["kies", 2.2, 2.5, Color.WHITE, Color.WHITE],
+	["kies", 2.2, 2.5, Color.WHITE, Color.WHITE], ["weg", 3.0, 3.0, Color(0.92, 0.88, 0.8), Color.WHITE],
+	["kopfstein", 2.4, 3.0, Color.WHITE, Color.WHITE], ["kopfstein_moos", 2.4, 3.0, Color.WHITE, Color.WHITE],
 ]
-const WEG_ID := 8 # in älteren Exporten des Generators: Weg-Textur (wird beim Import durch das Biom darunter ersetzt)
+## Weg-Textur in der Steuerkarte des Generators. Mit wege.json wird daraus Weg bzw. Kopfstein, ohne (ältere Exporte)
+## bekommen die Pixel den Boden des Bioms darunter.
+const WEG_ID := 8
 
 ## Platzhalter (farbige Säulen, Namen, Feldflächen) für die Marker anzeigen
 @export var marker_platzhalter: bool = true:
@@ -158,6 +161,7 @@ func importieren() -> void:
 
 	_marker_importieren()
 	_seen_importieren(mat)
+	_wege_importieren()
 	if Engine.is_editor_hint():
 		terrain.get("data").save_directory(datenordner)
 	print("Weltimport: %d x %d Pixel, %.1f m/Pixel, Höhen %.1f … %.1f m" % [n, n, mpp, meta["hoehe"]["min"], meta["hoehe"]["max"]])
@@ -183,6 +187,8 @@ func _steuerkarte_umbauen(sb: PackedByteArray, n: int, mpp: float, welt_m: float
 		if t >= 0:
 			neu[int(g)] = t
 	var werte := sb.to_int32_array()
+	var mit_wegen := FileAccess.file_exists(daten_ordner.path_join("wege.json"))
+	var weg_id := BiomRegeln.textur_id("weg") if mit_wegen else -1
 	var weg := 0
 	var geaendert := 0
 	var schritt := float(raster) / float(n)
@@ -196,7 +202,7 @@ func _steuerkarte_umbauen(sb: PackedByteArray, n: int, mpp: float, welt_m: float
 			var nb := neu[basis]
 			var na := neu[auf]
 			if basis == WEG_ID or auf == WEG_ID:
-				var unter := neu[biome[biom_zeile + mini(int(x * schritt), raster - 1)]]
+				var unter := weg_id if weg_id >= 0 else neu[biome[biom_zeile + mini(int(x * schritt), raster - 1)]]
 				if basis == WEG_ID:
 					nb = unter
 				if auf == WEG_ID:
@@ -206,11 +212,49 @@ func _steuerkarte_umbauen(sb: PackedByteArray, n: int, mpp: float, welt_m: float
 				continue
 			werte[zeile + x] = (v & ~((31 << 27) | (31 << 22))) | (nb << 27) | (na << 22)
 			geaendert += 1
+	var pflaster := _kopfstein_in_siedlungen(werte, n, mpp, welt_m) if weg_id >= 0 else 0
 	var kies := _flussbett(werte, n, mpp, welt_m)
 	var seeboden := _seeboden(werte, n, meta)
-	print("Weltimport: Böden nach Biom-Regeln, %d Pixel neu zugeordnet (%d alte Weg-Pixel), %d Pixel Kiesbett, %d Pixel Seeboden, %.1f s" % [
-		geaendert, weg, kies, seeboden, (Time.get_ticks_msec() - start) / 1000.0])
+	print("Weltimport: Böden nach Biom-Regeln, %d Pixel neu zugeordnet (%d Weg-Pixel%s, davon %d Kopfstein), %d Pixel Kiesbett, %d Pixel Seeboden, %.1f s" % [
+		geaendert, weg, "" if weg_id >= 0 else " ohne wege.json: Biom darunter", pflaster, kies, seeboden, (Time.get_ticks_msec() - start) / 1000.0])
 	return werte.to_byte_array()
+
+
+## In Städten werden Wege zu Kopfsteinpflaster, in Dörfern zu moosigem Kopfstein: im Umkreis jeder Siedlung wird die
+## Weg-Textur ersetzt (Grund- und Überlagerungstextur, die Überblendung bleibt). Gibt die Pixelzahl zurück.
+func _kopfstein_in_siedlungen(werte: PackedInt32Array, n: int, mpp: float, welt_m: float) -> int:
+	var pfad := daten_ordner.path_join("marker.json")
+	var weg_id := BiomRegeln.textur_id("weg")
+	if not FileAccess.file_exists(pfad) or weg_id < 0:
+		return 0
+	var ersetzt := 0
+	for m in JSON.parse_string(FileAccess.get_file_as_string(pfad)):
+		var typ: String = m["typ"]
+		if typ != "stadt" and typ != "dorf":
+			continue
+		var neu := BiomRegeln.textur_id("kopfstein" if typ == "stadt" else "kopfstein_moos")
+		if neu < 0:
+			continue
+		var r: float = float(m.get("radius", 60)) * (1.15 if typ == "stadt" else 0.8) / mpp
+		var cx := (float(m["x"]) + welt_m / 2.0) / mpp
+		var cy := (float(m["z"]) + welt_m / 2.0) / mpp
+		for y in range(maxi(0, int(cy - r)), mini(n, int(cy + r) + 1)):
+			for x in range(maxi(0, int(cx - r)), mini(n, int(cx + r) + 1)):
+				if (x - cx) * (x - cx) + (y - cy) * (y - cy) > r * r:
+					continue
+				var o := y * n + x
+				var v := werte[o]
+				var basis := (v >> 27) & 31
+				var auf := (v >> 22) & 31
+				if basis != weg_id and auf != weg_id:
+					continue
+				if basis == weg_id:
+					v = (v & ~(31 << 27)) | (neu << 27)
+				if auf == weg_id:
+					v = (v & ~(31 << 22)) | (neu << 22)
+				werte[o] = v
+				ersetzt += 1
+	return ersetzt
 
 
 ## Seeboden aus seen_<Raster>.u8: Kies statt Wiese oder Wald unter dem Wasser, am Rand mit Überblendung. Gibt die Pixelzahl zurück.
@@ -387,6 +431,82 @@ func _marker_importieren() -> void:
 		gruppen[typ].add_child(mk)
 		_besitzer(mk)
 		_platzhalter(mk, m)
+
+
+## Wege aus wege.json: je Strecke ein Path3D (für NPC-Routen, Wagen, Wegweiser, Karte …) unter "Wege/Strassen",
+## "Wege/Wege" bzw. "Wege/Pfade" (Gruppe "welt_wege", Metadaten typ und breite), Brücken unter "Wege/Bruecken"
+## (siehe bruecke.gd). Das Gelände unter den Wegen ist schon beim Export eingeebnet.
+func _wege_importieren() -> void:
+	var pfad := daten_ordner.path_join("wege.json")
+	var alt := get_node_or_null("Wege")
+	if alt:
+		remove_child(alt)
+		alt.free()
+	if not FileAccess.file_exists(pfad):
+		return
+	var liste: Array = JSON.parse_string(FileAccess.get_file_as_string(pfad))
+	var wurzel := Node3D.new()
+	wurzel.name = "Wege"
+	add_child(wurzel)
+	_besitzer(wurzel)
+	var gruppen := {}
+	for name_ in ["Strassen", "Wege", "Pfade", "Bruecken"]:
+		var g := Node3D.new()
+		g.name = name_
+		wurzel.add_child(g)
+		_besitzer(g)
+		gruppen[name_] = g
+	var ordner := {"strasse": "Strassen", "weg": "Wege", "pfad": "Pfade"}
+	var nr := 0
+	var gebaut: Array[Vector3] = []   # Brückenmitten – gemeinsam genutzte Brücken nur einmal bauen
+	for w in liste:
+		nr += 1
+		var typ: String = w["typ"]
+		var punkte: Array = w["punkte"]
+		var br: Array = w["bruecke"]
+		var pf := Path3D.new()
+		pf.name = "%s_%d" % [{"strasse": "Strasse", "pfad": "Pfad"}.get(typ, "Weg"), nr]
+		pf.curve = Curve3D.new()
+		for q in punkte:
+			pf.curve.add_point(Vector3(q[0], q[1] + 0.1, q[2]))
+		pf.set_meta("typ", typ)
+		pf.set_meta("breite", w["breite"])
+		pf.add_to_group("welt_wege", true)
+		gruppen[ordner.get(typ, "Wege")].add_child(pf)
+		_besitzer(pf)
+		# zusammenhängende Brückenabschnitte zu je einer Brücke (von Anfang bis Ende gerade)
+		var k := 1
+		while k < punkte.size():
+			if int(br[k]) != 1:
+				k += 1
+				continue
+			var e := k
+			while e + 1 < punkte.size() and int(br[e + 1]) == 1:
+				e += 1
+			var a := Vector3(punkte[k - 1][0], punkte[k - 1][1], punkte[k - 1][2])
+			var b := Vector3(punkte[e][0], punkte[e][1], punkte[e][2])
+			var m := (a + b) / 2.0
+			var doppelt := false
+			for g in gebaut:
+				if Vector2(g.x - m.x, g.z - m.z).length() < 8.0:
+					doppelt = true
+			if not doppelt:
+				gebaut.append(m)
+				var bruecke := Bruecke.bauen(a, b, typ, float(w["breite"]), _boden_hoehe, gebaut.size())
+				bruecke.name = "Bruecke_%d" % gebaut.size()
+				gruppen["Bruecken"].add_child(bruecke)
+				_besitzer_rekursiv(bruecke)
+			k = e + 1
+
+
+## Geländehöhe für Brückenpfeiler: aus Terrain3D, wenn es geladen ist (im Spiel), sonst aus den Höhendaten
+func _boden_hoehe(pos: Vector3) -> float:
+	var terrain = get_node_or_null("Terrain3D")
+	if terrain and terrain.get("data"):
+		var h: float = terrain.get("data").get_height(pos)
+		if not is_nan(h):
+			return h
+	return hoehe_bei(pos)
 
 
 ## Seen aus welt.json ("seen"): je See eine Wasserfläche auf Höhe seines Wasserspiegels unter "Seen".

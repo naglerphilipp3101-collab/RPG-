@@ -128,15 +128,30 @@ body.beschaeftigt button { pointer-events:none; opacity:.6; }
     <div class="hinweis">Bäume nach Biom (Nadelwald: Fichte/Kiefer, Laubwald: Eiche/Kiefer), Erze an Fels und Hängen (Tier steigt mit der Höhe), Hanf in Gruppen nahe Wasser, Beeren und Kräuter in Wiese und Wald. Rund um Städte, Dörfer und Felder bleibt alles frei.</div>
 
     <h2>Wege &amp; Straßen</h2>
-    <label class="regler"><span>Straßen max. Steigung</span><output></output><input id="p-strasse_steigung" type="range" min="6" max="20" step="1" value="12"></label>
+    <label class="regler"><span>Landstraßen max. Steigung</span><output></output><input id="p-strasse_steigung" type="range" min="6" max="20" step="1" value="12"></label>
     <label class="regler"><span>Wege max. Steigung</span><output></output><input id="p-weg_steigung" type="range" min="10" max="35" step="1" value="20"></label>
+    <label class="regler"><span>Pfade max. Steigung</span><output></output><input id="p-pfad_steigung" type="range" min="15" max="50" step="1" value="32"></label>
     <label class="regler"><span>Brücken max. Länge</span><output></output><input id="p-bruecke_max" type="range" min="20" max="200" step="5" value="120"></label>
     <label class="regler"><span>Zusätzliche Verbindungen</span><output></output><input id="p-extra" type="range" min="0" max="1" step="0.05" value="0.5"></label>
     <label class="haken"><input id="wege-ohne-berg" type="checkbox" checked> Keine Wege am Zentralberg</label>
     <div class="reihe"><button id="wege-generieren" class="haupt">Wege generieren</button><button id="wege-entfernen" style="flex:0 0 auto">Entfernen</button></div>
     <div class="hinweis" id="wege-info"></div>
     <label class="haken"><input id="wege-zeigen" type="checkbox" checked> Wege auf der Karte zeigen</label>
-    <div class="hinweis">Straßen verbinden Städte und Dörfer, Wege führen zu Minen, Dungeons und POIs. Sie meiden Steigungen, Sumpf und Felder, nutzen vorhandene Straßen mit und bekommen Brücken über Flüsse und tiefe Senken (rot). Beliebig oft neu generierbar. Beim Export wird das Gelände unter den Wegen eingeebnet.</div>
+    <div class="hinweis">Landstraßen (5 m) verbinden die Städte, Wege (3 m) führen von jedem Dorf zum nächsten Punkt des Netzes, Pfade (1,6 m) zu Minen, Dungeons und POIs. Sie meiden Steigungen, Sumpf und Felder, nutzen vorhandene Strecken mit und bekommen Brücken über Flüsse und tiefe Senken (rot). Von Hand gezogene oder bearbeitete Wege bleiben beim Neu-Generieren erhalten. Beim Export wird das Gelände unter den Wegen eingeebnet.</div>
+    <div id="wege-werkzeuge" style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-top:8px"></div>
+    <div class="reihe" style="margin-top:6px;gap:10px;font-size:12px">
+      <label><input type="radio" name="weg-neu-art" value="strasse"> Landstraße</label>
+      <label><input type="radio" name="weg-neu-art" value="weg" checked> Weg</label>
+      <label><input type="radio" name="weg-neu-art" value="pfad"> Pfad</label>
+    </div>
+    <label class="haken"><input id="weg-folgen" type="checkbox" checked> Neue Wege folgen dem Gelände</label>
+    <div id="wege-panel"></div>
+
+    <h2>Städte</h2>
+    <div class="reihe"><button id="staedte-planen" class="haupt">Städte planen</button><button id="staedte-entfernen" style="flex:0 0 auto">Entfernen</button></div>
+    <div class="hinweis" id="staedte-info"></div>
+    <label class="haken"><input id="staedte-zeigen" type="checkbox" checked> Stadtpläne auf der Karte zeigen</label>
+    <div class="hinweis">Plant jede Stadt organisch aus den Vorlagen des Gebäude-Baukastens: Marktplatz in der Mitte, darum Auktionshaus, Lager und die 7 Werkhöfe, dann Rathaus, Fraktionshaus, Gasthaus, Schrein, Wachtürme an den Toren, 4 kaufbare Häuser und Wohnhäuser entlang der Gassen. Die Landstraßen und Wege werden zu Hauptstraßen, deshalb erst die Wege generieren. Eine Stadt anklicken und „Neue Variante“ wählen, um sie anders zu planen. Beim Export werden Bauplätze und Gassen eingeebnet, die Gassen bekommen Kopfstein.</div>
 
     <h2>Nachbearbeitung</h2>
     <label class="regler"><span>Erosion (Tsd. Tropfen)</span><output></output><input id="p-erosion2" type="range" min="20" max="600" step="10" value="120"></label>

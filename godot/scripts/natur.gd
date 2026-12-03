@@ -23,6 +23,7 @@ const KACHEL := 64.0
 const FERN_KACHEL := 256.0
 const NAH_RADIUS := 110.0
 const FERN_RADIUS := 950.0
+const WEG_ABSTAND := 1.5        # Meter, die Bäume, Büsche und Pflanzen neben einem Weg frei lassen
 const NEU_ZENTRIEREN := 8.0      # Meter Bewegung, ab der der Nahbereich neu sortiert wird
 const BUDGET_US := 4000          # Zeit je Frame für neue Nah-Objekte (ein Modell braucht ~2 ms)
 
@@ -56,6 +57,7 @@ var frei: Array = []              # freie Kreise im Startgebiet [Vector2 Mitte, 
 var sperr := {}                   # Vector2i (32-m-Feld) -> Array von Flächen, die das Feld berühren:
                                   #   ["k", Mitte, Radius] frei (Mine, Dungeon, POI) · ["s", Mitte, Radius] Stadt/Dorf
                                   #   ["f", Mitte, halbe Größe, Winkel] Feld · ["w", a, b, halbe Breite] Fluss
+                                  #   ["r", a, b, halbe Breite] Weg/Straße
 var rauschen := FastNoiseLite.new()
 
 var _daten := {}                  # Vector2i (64-m-Kachel) -> Array der Einträge
@@ -86,6 +88,7 @@ func setup(main, spieler: Node3D, daten_ordner: String) -> void:
 		seen = FileAccess.get_file_as_bytes(daten_ordner.path_join(meta["seen"]["datei"]))
 	_marker_laden(daten_ordner.path_join("marker.json"))
 	_fluesse_laden(daten_ordner.path_join("fluesse.json"))
+	_wege_laden(daten_ordner.path_join("wege.json"))
 	rauschen.seed = welt_seed
 	rauschen.frequency = 1.0 / 230.0
 	rauschen.fractal_octaves = 3
@@ -123,6 +126,24 @@ func _fluesse_laden(pfad: String) -> void:
 			var b := Vector2(float(punkte[i][0]), float(punkte[i][2]))
 			var halb: float = float(punkte[i][3]) / 2.0 + 1.0
 			_sperre_eintragen(["w", a, b, halb], a.min(b) - Vector2(halb, halb), a.max(b) + Vector2(halb, halb))
+
+
+## Wege und Straßen (wege.json): kein Baum, keine Pflanze, kein Gras auf der Fahrbahn; Bäume und Büsche
+## halten etwas mehr Abstand (siehe _gesperrt). Brücken-Abschnitte zählen nicht (darunter liegt Wasser).
+func _wege_laden(pfad: String) -> void:
+	if not FileAccess.file_exists(pfad):
+		return
+	for w in JSON.parse_string(FileAccess.get_file_as_string(pfad)):
+		var punkte: Array = w["punkte"]
+		var br: Array = w["bruecke"]
+		var halb: float = float(w["breite"]) / 2.0
+		for i in range(1, punkte.size()):
+			if int(br[i]) == 1:
+				continue
+			var a := Vector2(float(punkte[i - 1][0]), float(punkte[i - 1][2]))
+			var b := Vector2(float(punkte[i][0]), float(punkte[i][2]))
+			var r := halb + WEG_ABSTAND
+			_sperre_eintragen(["r", a, b, halb], a.min(b) - Vector2(r, r), a.max(b) + Vector2(r, r))
 
 
 ## Fläche in alle 32-m-Felder eintragen, die ihr Rechteck (von … bis) berührt
@@ -184,6 +205,21 @@ func _gesperrt(x: float, z: float) -> bool:
 			"f":
 				if _in_feld(p, s, 0.0):
 					return true
+			"r":
+				if Geometry2D.get_closest_point_to_segment(p, s[1], s[2]).distance_to(p) < s[3] + WEG_ABSTAND:
+					return true
+	return false
+
+
+## Liegt der Punkt auf einer Straße / einem Weg (für das Gras; rand = Meter, die das Gras in den Weg hineinwachsen darf)?
+func _auf_weg(x: float, z: float, rand := 0.25) -> bool:
+	var feld := Vector2i(floori(x / 32.0), floori(z / 32.0))
+	if not sperr.has(feld):
+		return false
+	var p := Vector2(x, z)
+	for s in sperr[feld]:
+		if s[0] == "r" and Geometry2D.get_closest_point_to_segment(p, s[1], s[2]).distance_to(p) < s[3] - rand:
+			return true
 	return false
 
 

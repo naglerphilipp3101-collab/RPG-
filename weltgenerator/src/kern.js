@@ -547,14 +547,27 @@ function vorschlaege(H, E, N, zelle, marker, seed) {
 }
 
 // ---------- Wege & Straßen ----------
-// Ergebnis: [{ typ: "strasse"|"weg", breite, punkte: [[x, y, h], …] (Zellen, Höhe m), bruecke: [bool je Punkt-Segment] }]
-const WEG_BREITE = { strasse: 6, weg: 3 };
+// Ergebnis: [{ typ: "strasse"|"weg"|"pfad", breite, punkte: [[x, y, h], …] (Zellen, Höhe m), bruecke: [bool je Punkt-Segment] }]
+// Rangfolge: Landstraßen verbinden die Städte, Wege führen von jedem Dorf zum nächsten Punkt des Netzes,
+// Pfade von Minen, Dungeons und POIs zum Netz.
+const WEG_BREITE = { strasse: 5, weg: 3, pfad: 1.6 };
+const WEG_CODE = { strasse: 1, weg: 2, pfad: 3 };
+const WEG_STEIGUNG = { strasse: "strasse_steigung", weg: "weg_steigung", pfad: "pfad_steigung" };
+const WEG_STEIGUNG_STANDARD = { strasse_steigung: 12, weg_steigung: 20, pfad_steigung: 32 };
+const wegSteigung = (p, typ) => (p[WEG_STEIGUNG[typ]] ?? WEG_STEIGUNG_STANDARD[WEG_STEIGUNG[typ]]) / 100;
 
 // p.sperre (optional): Uint8Array je Zelle, 1 = hier keine Wege (z. B. Zentralberg); Ziele darin bekommen keinen Weg
+// p.FM (optional): Flussflächen (1 = Wasser). Nur sie bekommen Brücken; kleine Bäche (Einzugsgebiet) werden durchquert.
+// p.feste (optional): vorhandene Wege (von Hand gezogen oder bearbeitet), sie bleiben und werden mitbenutzt.
+// p.route (optional): { von: [x, y], nach: [x, y], typ } – nur diesen einen Weg suchen (Werkzeug „Weg ziehen“)
 function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
   const n = N * N, sperre = p.sperre || null;
-  const fluss = new Uint8Array(n);
-  for (let i = 0; i < n; i++) if (A[i] > schwelle && H[i] > 0) fluss[i] = 1;
+  const fluss = new Uint8Array(n), bach = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (H[i] <= 0) continue;
+    if (p.FM) { if (p.FM[i]) fluss[i] = 1; else if (A[i] > schwelle * 4) bach[i] = 1; }
+    else if (A[i] > schwelle) fluss[i] = 1;
+  }
   // Kostenfaktor je Zelle (Biom, Felder)
   const fak = new Float32Array(n);
   const BIOM_KOSTEN = [1.6, 1.0, 1.15, 1.15, 2.2, 1.0, 1.35, 1.6];
@@ -567,18 +580,23 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
       if (Math.abs(dx * c + dy * sn) <= hw && Math.abs(-dx * sn + dy * c) <= hh) fak[y * N + x] = 4;
     }
   }
-  const strasse = new Uint8Array(n);          // 1 = Straße, 2 = Weg (bereits gebaut -> billig)
+  const netz = new Uint8Array(n);             // gebaut: 1 Straße, 2 Weg, 3 Pfad (bereits gebaut -> billig)
+  const netzZellen = [];                      // Mittellinien-Zellen des Netzes (für die Suche nach dem nächsten Anschluss)
   const brueckenEnden = new Map();            // Zelle -> [andere Brückenenden]: gebaute Brücken mitbenutzen
   const g = new Float32Array(n), von = new Int32Array(n), sprung = new Uint8Array(n), zu = new Uint8Array(n);
   const heap = new Int32Array(n * 2), hf = new Float32Array(n * 2);
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [1, -2], [-1, 2], [-1, -2]];
+  // Rabatt auf vorhandenem Netz: Straßen werden gern mitbenutzt, Pfade kaum (sonst laufen Straßen über Trampelpfade)
+  const RABATT = { strasse: [1, 0.3, 0.75, 0.9], weg: [1, 0.3, 0.4, 0.8], pfad: [1, 0.3, 0.35, 0.45] };
 
-  function pfad(start, ziel, typ) {
-    const maxS = (typ === "strasse" ? p.strasse_steigung : p.weg_steigung) / 100;
+  // anNetz: Suche endet am ersten Punkt des vorhandenen Netzes (ziel dient dann nur als Richtung)
+  function pfad(start, ziel, typ, anNetz) {
+    const maxS = wegSteigung(p, typ);
     const maxL = Math.round(p.bruecke_max / zelle);
+    const rabatt = RABATT[typ];
     g.fill(Infinity); zu.fill(0);
     const zx = ziel % N, zy = (ziel / N) | 0;
-    let hs = 0;
+    let hs = 0, ende = -1;
     const push = (i, f) => {
       let k = hs++; heap[k] = i; hf[k] = f;
       while (k > 0) { const q = (k - 1) >> 1; if (hf[q] <= hf[k]) break; [heap[q], heap[k]] = [heap[k], heap[q]]; [hf[q], hf[k]] = [hf[k], hf[q]]; k = q; }
@@ -597,7 +615,7 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
       const a = pop();
       if (zu[a]) continue;
       zu[a] = 1;
-      if (a === ziel) break;
+      if (a === ziel || (anNetz && netz[a] && !sprung[a] && a !== start)) { ende = a; break; }
       if (++schritte > 12000000) return null;
       const ax = a % N, ay = (a / N) | 0, ha = H[a];
       for (let d = 0; d < 16; d++) {
@@ -620,7 +638,8 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
         let c = dist * (fak[b] + (st / maxS) ** 2 * 2.5);
         if (st > maxS) c *= 1 + 25 * (st - maxS) / maxS;
         if (fluss[b]) c += 600;                                   // Furt nur im Notfall – Brücke bevorzugt
-        if (strasse[b]) c *= strasse[b] === 1 ? 0.3 : (typ === "weg" ? 0.4 : 0.8);
+        else if (bach[b]) c += 6;                                 // Bach: Furt oder Durchlass
+        c *= rabatt[netz[b]];
         const ng = g[a] + c;
         if (ng < g[b]) { g[b] = ng; von[b] = a; sprung[b] = 0; push(b, ng + heur(b)); }
       }
@@ -649,22 +668,23 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
           if (Math.abs(H[b] - ha) > Math.max(2, len * maxS * 0.6)) continue;
           const deck = Math.min(ha, H[b]);
           if (!ueberFluss && deck - tiefMin < 5) continue;          // keine sinnlosen Brücken
-          const c = (len / zelle) * 3.2 + 30;
+          // Pfade bekommen nur kurze Stege, lange Brücken lohnen sich nur für Straßen
+          const c = (len / zelle) * (typ === "strasse" ? 3.2 : typ === "weg" ? 4.5 : 8) + (typ === "pfad" ? 80 : 30);
           const ng = g[a] + c;
           if (ng < g[b]) { g[b] = ng; von[b] = a; sprung[b] = 1; push(b, ng + heur(b)); }
         }
       }
     }
-    if (!zu[ziel]) return null;
+    if (ende < 0) return null;
     const zellen = [], br = [];
-    for (let i = ziel; i >= 0; i = von[i]) { zellen.push(i); br.push(sprung[i]); }
+    for (let i = ende; i >= 0; i = von[i]) { zellen.push(i); br.push(sprung[i]); }
     zellen.reverse(); br.reverse();
     return { zellen, br };   // br[k] = 1: Segment (k-1 -> k) ist eine Brücke
   }
 
   // Zellen als gebaut markieren (Korridor), damit spätere Wege die Strecke mitnutzen
   function markieren(zellen, br, typ) {
-    const r = typ === "strasse" ? 1 : 0;
+    const r = typ === "strasse" ? 1 : 0, code = WEG_CODE[typ];
     for (let k = 1; k < zellen.length; k++) if (br[k]) {
       const a = zellen[k - 1], b = zellen[k];
       // Brückenenden (und direkte Nachbarn) verknüpfen, damit andere Strecken einfädeln
@@ -676,75 +696,113 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
     for (let k = 0; k < zellen.length; k++) {
       if (k > 0 && br[k]) continue;
       const x = zellen[k] % N, y = (zellen[k] / N) | 0;
+      netzZellen.push(zellen[k]);
       for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
         const i = (y + dy) * N + x + dx;
-        if (!strasse[i] || (typ === "strasse")) strasse[i] = typ === "strasse" ? 1 : (strasse[i] || 2);
+        if (!netz[i] || code < netz[i]) netz[i] = code;
       }
     }
   }
+  // vorhandene Wege (Liste in Zellen-Koordinaten) ins Netz eintragen
+  function festeEintragen(w) {
+    const zellen = [], br = [];
+    for (let k = 0; k < w.punkte.length; k++) {
+      const x = Math.round(w.punkte[k][0]), y = Math.round(w.punkte[k][1]);
+      if (x < 0 || y < 0 || x >= N || y >= N) continue;
+      zellen.push(y * N + x); br.push(k > 0 && w.bruecke[k] ? 1 : 0);
+    }
+    markieren(zellen, br, w.typ);
+  }
+  // nächste Netzzelle (Luftlinie) – Richtung für die Suche „zum Netz“
+  function naechsteNetzzelle(i) {
+    const x = i % N, y = (i / N) | 0; let best = -1, bd = Infinity;
+    for (let k = 0; k < netzZellen.length; k += 2) {
+      const q = netzZellen[k], d = (q % N - x) ** 2 + (((q / N) | 0) - y) ** 2;
+      if (d < bd) { bd = d; best = q; }
+    }
+    return [best, Math.sqrt(bd)];
+  }
 
-  const idx = (m) => Math.round(m.y) * N + Math.round(m.x);
-  const siedlungen = marker.filter((m) => m.typ === "stadt" || m.typ === "dorf");
-  const ziele = marker.filter((m) => (m.typ === "mine" || m.typ === "dungeon" || m.typ === "poi") && !(sperre && sperre[idx(m)]));
-  // Verbindungen: minimaler Spannbaum über Siedlungen + Abkürzungen, wo der Umweg groß ist
+  for (const w of p.feste || []) festeEintragen(w);
+  const idx = (m) => Math.min(N - 2, Math.max(1, Math.round(m.y))) * N + Math.min(N - 2, Math.max(1, Math.round(m.x)));
+
+  // nur ein Weg (von Hand gezogen): von -> nach, fädelt nicht vorzeitig ins Netz ein
+  if (p.route) {
+    const r = pfad(idx({ x: p.route.von[0], y: p.route.von[1] }), idx({ x: p.route.nach[0], y: p.route.nach[1] }), p.route.typ, false);
+    if (!r) return [];
+    return [glaetten({ typ: p.route.typ, ...r }, H, N, zelle, p)].filter((w) => w.punkte.length > 1);
+  }
+
+  const imGesperrten = (m) => sperre && sperre[idx(m)];
+  const staedte = marker.filter((m) => m.typ === "stadt" && !imGesperrten(m));
+  const doerfer = marker.filter((m) => m.typ === "dorf" && !imGesperrten(m));
+  const ziele = marker.filter((m) => (m.typ === "mine" || m.typ === "dungeon" || m.typ === "poi") && !imGesperrten(m));
+  // ohne zwei Städte tragen die Dörfer das Straßennetz
+  const knoten = staedte.length >= 2 ? staedte : staedte.concat(doerfer);
+  const anbinden = staedte.length >= 2 ? doerfer : [];
+  // Verbindungen: minimaler Spannbaum über die Städte + Abkürzungen, wo der Umweg groß ist
   const kanten = [];
-  if (siedlungen.length > 1) {
-    const drin = [0], rest = siedlungen.map((_, k) => k).slice(1);
+  if (knoten.length > 1) {
+    const drin = [0], rest = knoten.map((_, k) => k).slice(1);
     const baum = [];
     while (rest.length) {
       let best = null;
       for (const a of drin) for (const b of rest) {
-        const d = Math.hypot(siedlungen[a].x - siedlungen[b].x, siedlungen[a].y - siedlungen[b].y);
+        const d = Math.hypot(knoten[a].x - knoten[b].x, knoten[a].y - knoten[b].y);
         if (!best || d < best[2]) best = [a, b, d];
       }
       baum.push(best); drin.push(best[1]); rest.splice(rest.indexOf(best[1]), 1);
     }
     kanten.push(...baum);
     // Graph-Abstände im Baum, um Abkürzungen zu finden
-    const S = siedlungen.length, dist = Array.from({ length: S }, () => new Array(S).fill(Infinity));
+    const S = knoten.length, dist = Array.from({ length: S }, () => new Array(S).fill(Infinity));
     for (let k = 0; k < S; k++) dist[k][k] = 0;
     for (const [a, b, d] of baum) { dist[a][b] = d; dist[b][a] = d; }
     for (let k = 0; k < S; k++) for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);
     const extra = [];
     for (let a = 0; a < S; a++) for (let b = a + 1; b < S; b++) {
-      const d = Math.hypot(siedlungen[a].x - siedlungen[b].x, siedlungen[a].y - siedlungen[b].y);
-      if (d * zelle < 1400 && dist[a][b] > d * (2.2 - p.extra)) extra.push([a, b, d]);
+      const d = Math.hypot(knoten[a].x - knoten[b].x, knoten[a].y - knoten[b].y);
+      if (d * zelle < 3000 && dist[a][b] > d * (2.2 - p.extra)) extra.push([a, b, d]);
     }
     extra.sort((u, v) => u[2] - v[2]);
     kanten.push(...extra.slice(0, Math.round(S * p.extra)));
   }
   kanten.sort((u, v) => u[2] - v[2]);
   const wege = [];
-  const gesamt = kanten.length + ziele.length;
+  const gesamt = kanten.length + anbinden.length + ziele.length;
   let fertig = 0;
   const melden = () => fortschritt && fortschritt(fertig / Math.max(1, gesamt));
   for (const [a, b] of kanten) {
-    const r = pfad(idx(siedlungen[a]), idx(siedlungen[b]), "strasse");
+    const r = pfad(idx(knoten[a]), idx(knoten[b]), "strasse", false);
     fertig++; melden();
     if (!r) continue;
     markieren(r.zellen, r.br, "strasse");
     wege.push({ typ: "strasse", ...r });
   }
-  // Wege zu Minen, Dungeons, POIs: zum nächsten Punkt des Netzes bzw. zur nächsten Siedlung
-  for (const m of ziele) {
-    const start = idx(m);
-    let ziel = -1, best = Infinity;
-    for (const s2 of siedlungen) { const d = Math.hypot(s2.x - m.x, s2.y - m.y); if (d < best) { best = d; ziel = idx(s2); } }
-    // näher gelegene Straßenzelle suchen (Ring-Suche bis 300 m)
-    const mx = Math.round(m.x), my = Math.round(m.y), R = Math.round(300 / zelle);
-    let bestS = Infinity;
-    for (let dy = -R; dy <= R; dy += 2) for (let dx = -R; dx <= R; dx += 2) {
-      const x = mx + dx, y = my + dy; if (x < 0 || y < 0 || x >= N || y >= N) continue;
-      const i = y * N + x; if (strasse[i] !== 1) continue;
-      const d = Math.hypot(dx, dy); if (d < bestS && d < best) { bestS = d; ziel = i; }
+  // Dörfer, dann Minen/Dungeons/POIs: jeweils zum nächsten Punkt des Netzes (nahe zuerst, damit sich Ketten bilden)
+  const anschliessen = (liste, typ) => {
+    const offen = liste.slice();
+    while (offen.length) {
+      let bi = 0, bd = Infinity, bz = -1;
+      offen.forEach((m, k) => { const [z, d] = naechsteNetzzelle(idx(m)); if (d < bd) { bd = d; bi = k; bz = z; } });
+      const m = offen.splice(bi, 1)[0], start = idx(m);
+      fertig++; melden();
+      // liegt schon ein Weg durch den Ort? Dann ist er angebunden
+      if (bz < 0 || bd * zelle < (m.radius || 20) * 0.4) continue;
+      let ziel = bz;
+      if (netzZellen.length === 0) {
+        let best = Infinity;
+        for (const s2 of knoten) { const d = Math.hypot(s2.x - m.x, s2.y - m.y); if (d < best && d > 0) { best = d; ziel = idx(s2); } }
+        if (ziel < 0) continue;
+      }
+      const r = pfad(start, ziel, typ, true);
+      if (!r || r.zellen.length < 2) continue;
+      markieren(r.zellen, r.br, typ);
+      wege.push({ typ, ...r });
     }
-    fertig++; melden();
-    if (ziel < 0 || ziel === start) continue;
-    const r = pfad(start, ziel, "weg");
-    if (!r) continue;
-    markieren(r.zellen, r.br, "weg");
-    wege.push({ typ: "weg", ...r });
-  }
+  };
+  anschliessen(anbinden, "weg");
+  anschliessen(ziele, "pfad");
   return wege.map((w) => glaetten(w, H, N, zelle, p)).filter((w) => w.punkte.length > 1);
 }
 
@@ -779,6 +837,12 @@ function glaetten(w, H, N, zelle, p) {
       bruecke.push(t.br && k > 0);
     }
   }
+  wegHoehenSetzen(punkte, bruecke, zelle, wegSteigung(p, w.typ));
+  return { typ: w.typ, breite: WEG_BREITE[w.typ], punkte: punkte.map((q) => q.map((v) => +v.toFixed(2))), bruecke };
+}
+
+// Höhen eines Wegs (punkte[k][2] = Geländehöhe): Brücken linear zwischen den Enden, Land geglättet + Steigung begrenzt
+function wegHoehenSetzen(punkte, bruecke, zelle, maxS) {
   // Höhen: Brücken linear zwischen den Enden, Land geglättet + Steigung begrenzt
   for (let k = 1; k < punkte.length; k++) if (bruecke[k]) {
     let e = k; while (e + 1 < punkte.length && bruecke[e + 1]) e++;
@@ -790,13 +854,12 @@ function glaetten(w, H, N, zelle, p) {
   }
   const hs = punkte.map((q) => q[2]);
   for (let it = 0; it < 3; it++) for (let k = 1; k < punkte.length - 1; k++) if (!bruecke[k] && !bruecke[k + 1]) hs[k] = (hs[k - 1] + 2 * hs[k] + hs[k + 1]) / 4;
-  const maxS = (w.typ === "strasse" ? p.strasse_steigung : p.weg_steigung) / 100 * 1.15;
+  maxS *= 1.15;
   for (let pass = 0; pass < 2; pass++) {
     for (let k = 1; k < punkte.length; k++) { const d = Math.hypot(punkte[k][0] - punkte[k - 1][0], punkte[k][1] - punkte[k - 1][1]) * zelle; hs[k] = Math.min(Math.max(hs[k], hs[k - 1] - maxS * d), hs[k - 1] + maxS * d); }
     for (let k = punkte.length - 2; k >= 0; k--) { const d = Math.hypot(punkte[k][0] - punkte[k + 1][0], punkte[k][1] - punkte[k + 1][1]) * zelle; hs[k] = Math.min(Math.max(hs[k], hs[k + 1] - maxS * d), hs[k + 1] + maxS * d); }
   }
   punkte.forEach((q, k) => (q[2] = Math.max(0.4, hs[k])));
-  return { typ: w.typ, breite: WEG_BREITE[w.typ], punkte: punkte.map((q) => q.map((v) => +v.toFixed(2))), bruecke };
 }
 
 function hoeheBilinear(H, N, x, y) {
@@ -835,7 +898,9 @@ function wegeEinarbeiten(out, M, N, wege, fortschritt, welt = N * 4) {
   let nr = 0;
   for (const w of wege) {
     if (fortschritt) fortschritt(nr++ / wege.length);
-    const hb = w.breite / 2, boe = w.typ === "strasse" ? 6 : 4;   // halbe Breite, Böschung (m bei 1 m/px)
+    // halbe Breite, Böschung (m); Pfade folgen dem Gelände und werden nur leicht eingeebnet, ihr Boden mischt sich mit dem Gras
+    const hb = w.breite / 2, boe = { strasse: 6, weg: 4, pfad: 2, gasse: 2.5 }[w.typ] || 4;
+    const ebnen = w.typ === "pfad" ? 0.55 : 1, deckung = w.typ === "pfad" ? 0.75 : 1;
     for (let k = 1; k < w.punkte.length; k++) {
       if (w.bruecke[k]) continue;
       const [x0, y0, h0] = w.punkte[k - 1], [x1, y1, h1] = w.punkte[k];
@@ -849,9 +914,9 @@ function wegeEinarbeiten(out, M, N, wege, fortschritt, welt = N * 4) {
         const d = Math.hypot(x - (ax + t * dx), y - (ay + t * dy)) * mpp;
         if (d > hb + boe) continue;
         const i = y * M + x, hz = h0 + (h1 - h0) * t;
-        const wgt = d <= hb ? 1 : 1 - smoothstep(hb, hb + boe, d);
+        const wgt = (d <= hb ? 1 : 1 - smoothstep(hb, hb + boe, d)) * ebnen;
         if (wgt > gew[i] || (wgt === gew[i] && (isNaN(ziel[i]) || hz > ziel[i]))) { gew[i] = wgt; ziel[i] = hz; }
-        const mk = d <= hb - 0.5 ? 255 : Math.round(255 * (1 - smoothstep(hb - 0.5, hb + 1.2, d)));
+        const mk = Math.round(deckung * (d <= hb - 0.5 ? 255 : 255 * (1 - smoothstep(hb - 0.5, hb + 1.2, d))));
         if (mk > maske[i]) maske[i] = mk;
       }
     }
@@ -1421,8 +1486,13 @@ if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScop
       self.postMessage({ typ: "fertig", auftrag: m.auftrag, H: r.H, SEE: r.SEE, seen: r.seen, liste: r.liste, FM: r.FM, info: r.info, A, B }, tr);
     } else if (m.auftrag === "hochskalieren") {
       const out = hochskalieren(m.H, m.N, m.M, m.seed, m.feindetail, melde("Export"), m.welt, m.nass);
-      const maske = m.wege && m.wege.length ? wegeEinarbeiten(out, m.M, m.N, m.wege, melde("Export Wege"), m.welt) : null;
-      self.postMessage({ typ: "fertig", auftrag: m.auftrag, out, maske }, maske ? [out.buffer, maske.buffer] : [out.buffer]);
+      let maske = m.wege && m.wege.length ? wegeEinarbeiten(out, m.M, m.N, m.wege, melde("Export Wege"), m.welt) : null;
+      let staedte = null;
+      if (m.staedte && m.staedte.length) { maske = maske || new Uint8Array(m.M * m.M); staedte = staedteEinarbeiten(out, m.M, m.N, m.staedte, maske, m.welt); }
+      self.postMessage({ typ: "fertig", auftrag: m.auftrag, out, maske, staedte }, maske ? [out.buffer, maske.buffer] : [out.buffer]);
+    } else if (m.auftrag === "staedte") {
+      const s = staedtePlanen(m.marker, { H: m.H, N: m.N, zelle: m.zelle, nass: m.nass, wege: m.wege, seed: m.seed }, melde("Städte"));
+      self.postMessage({ typ: "fertig", auftrag: m.auftrag, s });
     }
   };
 }

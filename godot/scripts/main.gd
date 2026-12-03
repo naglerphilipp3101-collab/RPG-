@@ -15,6 +15,7 @@ const SaveGame := preload("res://scripts/save_game.gd")
 const NaturScript := preload("res://scripts/natur.gd")
 const Wasser := preload("res://scripts/wasser.gd")
 const GrasScript := preload("res://scripts/gras.gd")
+const StaedteScript := preload("res://scripts/staedte.gd")
 const TageszeitScript := preload("res://scripts/tageszeit.gd")
 const QuestWeltScript := preload("res://scripts/quest_welt.gd")
 
@@ -120,6 +121,12 @@ func _ready() -> void:
 		natur.frei = frei.duplicate()
 		natur.frei.append([Vector2(player.position.x, player.position.z), 4.0]) # nicht im Startpunkt
 		add_child(natur)
+		# Städte aus dem Weltgenerator (staedte.json), Gebäude werden nahe beim Spieler aufgebaut
+		var staedte = StaedteScript.new()
+		staedte.name = "Staedte"
+		staedte.setup(player, ISLAND_DATA)
+		add_child(staedte)
+		staedte.marker_ausblenden()
 	if island and not args.has("--ohne-gras"): # Schalter für Leistungsvergleiche
 		var gras = GrasScript.new()
 		gras.name = "Gras"
@@ -260,6 +267,7 @@ func _build_island() -> void:
 	# Terrain3D lädt seine Regionen erst in den nächsten Frames
 	for i in 3:
 		await get_tree().process_frame
+	welt._wege_importieren() # Wegverläufe und Brücken (das Gelände unter den Wegen ist schon eingeebnet)
 	temp_camera.queue_free()
 
 

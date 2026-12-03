@@ -128,15 +128,30 @@ body.beschaeftigt button { pointer-events:none; opacity:.6; }
     <div class="hinweis">Bäume nach Biom (Nadelwald: Fichte/Kiefer, Laubwald: Eiche/Kiefer), Erze an Fels und Hängen (Tier steigt mit der Höhe), Hanf in Gruppen nahe Wasser, Beeren und Kräuter in Wiese und Wald. Rund um Städte, Dörfer und Felder bleibt alles frei.</div>
 
     <h2>Wege &amp; Straßen</h2>
-    <label class="regler"><span>Straßen max. Steigung</span><output></output><input id="p-strasse_steigung" type="range" min="6" max="20" step="1" value="12"></label>
+    <label class="regler"><span>Landstraßen max. Steigung</span><output></output><input id="p-strasse_steigung" type="range" min="6" max="20" step="1" value="12"></label>
     <label class="regler"><span>Wege max. Steigung</span><output></output><input id="p-weg_steigung" type="range" min="10" max="35" step="1" value="20"></label>
+    <label class="regler"><span>Pfade max. Steigung</span><output></output><input id="p-pfad_steigung" type="range" min="15" max="50" step="1" value="32"></label>
     <label class="regler"><span>Brücken max. Länge</span><output></output><input id="p-bruecke_max" type="range" min="20" max="200" step="5" value="120"></label>
     <label class="regler"><span>Zusätzliche Verbindungen</span><output></output><input id="p-extra" type="range" min="0" max="1" step="0.05" value="0.5"></label>
     <label class="haken"><input id="wege-ohne-berg" type="checkbox" checked> Keine Wege am Zentralberg</label>
     <div class="reihe"><button id="wege-generieren" class="haupt">Wege generieren</button><button id="wege-entfernen" style="flex:0 0 auto">Entfernen</button></div>
     <div class="hinweis" id="wege-info"></div>
     <label class="haken"><input id="wege-zeigen" type="checkbox" checked> Wege auf der Karte zeigen</label>
-    <div class="hinweis">Straßen verbinden Städte und Dörfer, Wege führen zu Minen, Dungeons und POIs. Sie meiden Steigungen, Sumpf und Felder, nutzen vorhandene Straßen mit und bekommen Brücken über Flüsse und tiefe Senken (rot). Beliebig oft neu generierbar. Beim Export wird das Gelände unter den Wegen eingeebnet.</div>
+    <div class="hinweis">Landstraßen (5 m) verbinden die Städte, Wege (3 m) führen von jedem Dorf zum nächsten Punkt des Netzes, Pfade (1,6 m) zu Minen, Dungeons und POIs. Sie meiden Steigungen, Sumpf und Felder, nutzen vorhandene Strecken mit und bekommen Brücken über Flüsse und tiefe Senken (rot). Von Hand gezogene oder bearbeitete Wege bleiben beim Neu-Generieren erhalten. Beim Export wird das Gelände unter den Wegen eingeebnet.</div>
+    <div id="wege-werkzeuge" style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-top:8px"></div>
+    <div class="reihe" style="margin-top:6px;gap:10px;font-size:12px">
+      <label><input type="radio" name="weg-neu-art" value="strasse"> Landstraße</label>
+      <label><input type="radio" name="weg-neu-art" value="weg" checked> Weg</label>
+      <label><input type="radio" name="weg-neu-art" value="pfad"> Pfad</label>
+    </div>
+    <label class="haken"><input id="weg-folgen" type="checkbox" checked> Neue Wege folgen dem Gelände</label>
+    <div id="wege-panel"></div>
+
+    <h2>Städte</h2>
+    <div class="reihe"><button id="staedte-planen" class="haupt">Städte planen</button><button id="staedte-entfernen" style="flex:0 0 auto">Entfernen</button></div>
+    <div class="hinweis" id="staedte-info"></div>
+    <label class="haken"><input id="staedte-zeigen" type="checkbox" checked> Stadtpläne auf der Karte zeigen</label>
+    <div class="hinweis">Plant jede Stadt organisch aus den Vorlagen des Gebäude-Baukastens: Marktplatz in der Mitte, darum Auktionshaus, Lager und die 7 Werkhöfe, dann Rathaus, Fraktionshaus, Gasthaus, Schrein, Wachtürme an den Toren, 4 kaufbare Häuser und Wohnhäuser entlang der Gassen. Die Landstraßen und Wege werden zu Hauptstraßen, deshalb erst die Wege generieren. Eine Stadt anklicken und „Neue Variante“ wählen, um sie anders zu planen. Beim Export werden Bauplätze und Gassen eingeebnet, die Gassen bekommen Kopfstein.</div>
 
     <h2>Nachbearbeitung</h2>
     <label class="regler"><span>Erosion (Tsd. Tropfen)</span><output></output><input id="p-erosion2" type="range" min="20" max="600" step="10" value="120"></label>
@@ -714,14 +729,27 @@ function vorschlaege(H, E, N, zelle, marker, seed) {
 }
 
 // ---------- Wege & Straßen ----------
-// Ergebnis: [{ typ: "strasse"|"weg", breite, punkte: [[x, y, h], …] (Zellen, Höhe m), bruecke: [bool je Punkt-Segment] }]
-const WEG_BREITE = { strasse: 6, weg: 3 };
+// Ergebnis: [{ typ: "strasse"|"weg"|"pfad", breite, punkte: [[x, y, h], …] (Zellen, Höhe m), bruecke: [bool je Punkt-Segment] }]
+// Rangfolge: Landstraßen verbinden die Städte, Wege führen von jedem Dorf zum nächsten Punkt des Netzes,
+// Pfade von Minen, Dungeons und POIs zum Netz.
+const WEG_BREITE = { strasse: 5, weg: 3, pfad: 1.6 };
+const WEG_CODE = { strasse: 1, weg: 2, pfad: 3 };
+const WEG_STEIGUNG = { strasse: "strasse_steigung", weg: "weg_steigung", pfad: "pfad_steigung" };
+const WEG_STEIGUNG_STANDARD = { strasse_steigung: 12, weg_steigung: 20, pfad_steigung: 32 };
+const wegSteigung = (p, typ) => (p[WEG_STEIGUNG[typ]] ?? WEG_STEIGUNG_STANDARD[WEG_STEIGUNG[typ]]) / 100;
 
 // p.sperre (optional): Uint8Array je Zelle, 1 = hier keine Wege (z. B. Zentralberg); Ziele darin bekommen keinen Weg
+// p.FM (optional): Flussflächen (1 = Wasser). Nur sie bekommen Brücken; kleine Bäche (Einzugsgebiet) werden durchquert.
+// p.feste (optional): vorhandene Wege (von Hand gezogen oder bearbeitet), sie bleiben und werden mitbenutzt.
+// p.route (optional): { von: [x, y], nach: [x, y], typ } – nur diesen einen Weg suchen (Werkzeug „Weg ziehen“)
 function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
   const n = N * N, sperre = p.sperre || null;
-  const fluss = new Uint8Array(n);
-  for (let i = 0; i < n; i++) if (A[i] > schwelle && H[i] > 0) fluss[i] = 1;
+  const fluss = new Uint8Array(n), bach = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (H[i] <= 0) continue;
+    if (p.FM) { if (p.FM[i]) fluss[i] = 1; else if (A[i] > schwelle * 4) bach[i] = 1; }
+    else if (A[i] > schwelle) fluss[i] = 1;
+  }
   // Kostenfaktor je Zelle (Biom, Felder)
   const fak = new Float32Array(n);
   const BIOM_KOSTEN = [1.6, 1.0, 1.15, 1.15, 2.2, 1.0, 1.35, 1.6];
@@ -734,18 +762,23 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
       if (Math.abs(dx * c + dy * sn) <= hw && Math.abs(-dx * sn + dy * c) <= hh) fak[y * N + x] = 4;
     }
   }
-  const strasse = new Uint8Array(n);          // 1 = Straße, 2 = Weg (bereits gebaut -> billig)
+  const netz = new Uint8Array(n);             // gebaut: 1 Straße, 2 Weg, 3 Pfad (bereits gebaut -> billig)
+  const netzZellen = [];                      // Mittellinien-Zellen des Netzes (für die Suche nach dem nächsten Anschluss)
   const brueckenEnden = new Map();            // Zelle -> [andere Brückenenden]: gebaute Brücken mitbenutzen
   const g = new Float32Array(n), von = new Int32Array(n), sprung = new Uint8Array(n), zu = new Uint8Array(n);
   const heap = new Int32Array(n * 2), hf = new Float32Array(n * 2);
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [1, -2], [-1, 2], [-1, -2]];
+  // Rabatt auf vorhandenem Netz: Straßen werden gern mitbenutzt, Pfade kaum (sonst laufen Straßen über Trampelpfade)
+  const RABATT = { strasse: [1, 0.3, 0.75, 0.9], weg: [1, 0.3, 0.4, 0.8], pfad: [1, 0.3, 0.35, 0.45] };
 
-  function pfad(start, ziel, typ) {
-    const maxS = (typ === "strasse" ? p.strasse_steigung : p.weg_steigung) / 100;
+  // anNetz: Suche endet am ersten Punkt des vorhandenen Netzes (ziel dient dann nur als Richtung)
+  function pfad(start, ziel, typ, anNetz) {
+    const maxS = wegSteigung(p, typ);
     const maxL = Math.round(p.bruecke_max / zelle);
+    const rabatt = RABATT[typ];
     g.fill(Infinity); zu.fill(0);
     const zx = ziel % N, zy = (ziel / N) | 0;
-    let hs = 0;
+    let hs = 0, ende = -1;
     const push = (i, f) => {
       let k = hs++; heap[k] = i; hf[k] = f;
       while (k > 0) { const q = (k - 1) >> 1; if (hf[q] <= hf[k]) break; [heap[q], heap[k]] = [heap[k], heap[q]]; [hf[q], hf[k]] = [hf[k], hf[q]]; k = q; }
@@ -764,7 +797,7 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
       const a = pop();
       if (zu[a]) continue;
       zu[a] = 1;
-      if (a === ziel) break;
+      if (a === ziel || (anNetz && netz[a] && !sprung[a] && a !== start)) { ende = a; break; }
       if (++schritte > 12000000) return null;
       const ax = a % N, ay = (a / N) | 0, ha = H[a];
       for (let d = 0; d < 16; d++) {
@@ -787,7 +820,8 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
         let c = dist * (fak[b] + (st / maxS) ** 2 * 2.5);
         if (st > maxS) c *= 1 + 25 * (st - maxS) / maxS;
         if (fluss[b]) c += 600;                                   // Furt nur im Notfall – Brücke bevorzugt
-        if (strasse[b]) c *= strasse[b] === 1 ? 0.3 : (typ === "weg" ? 0.4 : 0.8);
+        else if (bach[b]) c += 6;                                 // Bach: Furt oder Durchlass
+        c *= rabatt[netz[b]];
         const ng = g[a] + c;
         if (ng < g[b]) { g[b] = ng; von[b] = a; sprung[b] = 0; push(b, ng + heur(b)); }
       }
@@ -816,22 +850,23 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
           if (Math.abs(H[b] - ha) > Math.max(2, len * maxS * 0.6)) continue;
           const deck = Math.min(ha, H[b]);
           if (!ueberFluss && deck - tiefMin < 5) continue;          // keine sinnlosen Brücken
-          const c = (len / zelle) * 3.2 + 30;
+          // Pfade bekommen nur kurze Stege, lange Brücken lohnen sich nur für Straßen
+          const c = (len / zelle) * (typ === "strasse" ? 3.2 : typ === "weg" ? 4.5 : 8) + (typ === "pfad" ? 80 : 30);
           const ng = g[a] + c;
           if (ng < g[b]) { g[b] = ng; von[b] = a; sprung[b] = 1; push(b, ng + heur(b)); }
         }
       }
     }
-    if (!zu[ziel]) return null;
+    if (ende < 0) return null;
     const zellen = [], br = [];
-    for (let i = ziel; i >= 0; i = von[i]) { zellen.push(i); br.push(sprung[i]); }
+    for (let i = ende; i >= 0; i = von[i]) { zellen.push(i); br.push(sprung[i]); }
     zellen.reverse(); br.reverse();
     return { zellen, br };   // br[k] = 1: Segment (k-1 -> k) ist eine Brücke
   }
 
   // Zellen als gebaut markieren (Korridor), damit spätere Wege die Strecke mitnutzen
   function markieren(zellen, br, typ) {
-    const r = typ === "strasse" ? 1 : 0;
+    const r = typ === "strasse" ? 1 : 0, code = WEG_CODE[typ];
     for (let k = 1; k < zellen.length; k++) if (br[k]) {
       const a = zellen[k - 1], b = zellen[k];
       // Brückenenden (und direkte Nachbarn) verknüpfen, damit andere Strecken einfädeln
@@ -843,75 +878,113 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
     for (let k = 0; k < zellen.length; k++) {
       if (k > 0 && br[k]) continue;
       const x = zellen[k] % N, y = (zellen[k] / N) | 0;
+      netzZellen.push(zellen[k]);
       for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
         const i = (y + dy) * N + x + dx;
-        if (!strasse[i] || (typ === "strasse")) strasse[i] = typ === "strasse" ? 1 : (strasse[i] || 2);
+        if (!netz[i] || code < netz[i]) netz[i] = code;
       }
     }
   }
+  // vorhandene Wege (Liste in Zellen-Koordinaten) ins Netz eintragen
+  function festeEintragen(w) {
+    const zellen = [], br = [];
+    for (let k = 0; k < w.punkte.length; k++) {
+      const x = Math.round(w.punkte[k][0]), y = Math.round(w.punkte[k][1]);
+      if (x < 0 || y < 0 || x >= N || y >= N) continue;
+      zellen.push(y * N + x); br.push(k > 0 && w.bruecke[k] ? 1 : 0);
+    }
+    markieren(zellen, br, w.typ);
+  }
+  // nächste Netzzelle (Luftlinie) – Richtung für die Suche „zum Netz“
+  function naechsteNetzzelle(i) {
+    const x = i % N, y = (i / N) | 0; let best = -1, bd = Infinity;
+    for (let k = 0; k < netzZellen.length; k += 2) {
+      const q = netzZellen[k], d = (q % N - x) ** 2 + (((q / N) | 0) - y) ** 2;
+      if (d < bd) { bd = d; best = q; }
+    }
+    return [best, Math.sqrt(bd)];
+  }
 
-  const idx = (m) => Math.round(m.y) * N + Math.round(m.x);
-  const siedlungen = marker.filter((m) => m.typ === "stadt" || m.typ === "dorf");
-  const ziele = marker.filter((m) => (m.typ === "mine" || m.typ === "dungeon" || m.typ === "poi") && !(sperre && sperre[idx(m)]));
-  // Verbindungen: minimaler Spannbaum über Siedlungen + Abkürzungen, wo der Umweg groß ist
+  for (const w of p.feste || []) festeEintragen(w);
+  const idx = (m) => Math.min(N - 2, Math.max(1, Math.round(m.y))) * N + Math.min(N - 2, Math.max(1, Math.round(m.x)));
+
+  // nur ein Weg (von Hand gezogen): von -> nach, fädelt nicht vorzeitig ins Netz ein
+  if (p.route) {
+    const r = pfad(idx({ x: p.route.von[0], y: p.route.von[1] }), idx({ x: p.route.nach[0], y: p.route.nach[1] }), p.route.typ, false);
+    if (!r) return [];
+    return [glaetten({ typ: p.route.typ, ...r }, H, N, zelle, p)].filter((w) => w.punkte.length > 1);
+  }
+
+  const imGesperrten = (m) => sperre && sperre[idx(m)];
+  const staedte = marker.filter((m) => m.typ === "stadt" && !imGesperrten(m));
+  const doerfer = marker.filter((m) => m.typ === "dorf" && !imGesperrten(m));
+  const ziele = marker.filter((m) => (m.typ === "mine" || m.typ === "dungeon" || m.typ === "poi") && !imGesperrten(m));
+  // ohne zwei Städte tragen die Dörfer das Straßennetz
+  const knoten = staedte.length >= 2 ? staedte : staedte.concat(doerfer);
+  const anbinden = staedte.length >= 2 ? doerfer : [];
+  // Verbindungen: minimaler Spannbaum über die Städte + Abkürzungen, wo der Umweg groß ist
   const kanten = [];
-  if (siedlungen.length > 1) {
-    const drin = [0], rest = siedlungen.map((_, k) => k).slice(1);
+  if (knoten.length > 1) {
+    const drin = [0], rest = knoten.map((_, k) => k).slice(1);
     const baum = [];
     while (rest.length) {
       let best = null;
       for (const a of drin) for (const b of rest) {
-        const d = Math.hypot(siedlungen[a].x - siedlungen[b].x, siedlungen[a].y - siedlungen[b].y);
+        const d = Math.hypot(knoten[a].x - knoten[b].x, knoten[a].y - knoten[b].y);
         if (!best || d < best[2]) best = [a, b, d];
       }
       baum.push(best); drin.push(best[1]); rest.splice(rest.indexOf(best[1]), 1);
     }
     kanten.push(...baum);
     // Graph-Abstände im Baum, um Abkürzungen zu finden
-    const S = siedlungen.length, dist = Array.from({ length: S }, () => new Array(S).fill(Infinity));
+    const S = knoten.length, dist = Array.from({ length: S }, () => new Array(S).fill(Infinity));
     for (let k = 0; k < S; k++) dist[k][k] = 0;
     for (const [a, b, d] of baum) { dist[a][b] = d; dist[b][a] = d; }
     for (let k = 0; k < S; k++) for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);
     const extra = [];
     for (let a = 0; a < S; a++) for (let b = a + 1; b < S; b++) {
-      const d = Math.hypot(siedlungen[a].x - siedlungen[b].x, siedlungen[a].y - siedlungen[b].y);
-      if (d * zelle < 1400 && dist[a][b] > d * (2.2 - p.extra)) extra.push([a, b, d]);
+      const d = Math.hypot(knoten[a].x - knoten[b].x, knoten[a].y - knoten[b].y);
+      if (d * zelle < 3000 && dist[a][b] > d * (2.2 - p.extra)) extra.push([a, b, d]);
     }
     extra.sort((u, v) => u[2] - v[2]);
     kanten.push(...extra.slice(0, Math.round(S * p.extra)));
   }
   kanten.sort((u, v) => u[2] - v[2]);
   const wege = [];
-  const gesamt = kanten.length + ziele.length;
+  const gesamt = kanten.length + anbinden.length + ziele.length;
   let fertig = 0;
   const melden = () => fortschritt && fortschritt(fertig / Math.max(1, gesamt));
   for (const [a, b] of kanten) {
-    const r = pfad(idx(siedlungen[a]), idx(siedlungen[b]), "strasse");
+    const r = pfad(idx(knoten[a]), idx(knoten[b]), "strasse", false);
     fertig++; melden();
     if (!r) continue;
     markieren(r.zellen, r.br, "strasse");
     wege.push({ typ: "strasse", ...r });
   }
-  // Wege zu Minen, Dungeons, POIs: zum nächsten Punkt des Netzes bzw. zur nächsten Siedlung
-  for (const m of ziele) {
-    const start = idx(m);
-    let ziel = -1, best = Infinity;
-    for (const s2 of siedlungen) { const d = Math.hypot(s2.x - m.x, s2.y - m.y); if (d < best) { best = d; ziel = idx(s2); } }
-    // näher gelegene Straßenzelle suchen (Ring-Suche bis 300 m)
-    const mx = Math.round(m.x), my = Math.round(m.y), R = Math.round(300 / zelle);
-    let bestS = Infinity;
-    for (let dy = -R; dy <= R; dy += 2) for (let dx = -R; dx <= R; dx += 2) {
-      const x = mx + dx, y = my + dy; if (x < 0 || y < 0 || x >= N || y >= N) continue;
-      const i = y * N + x; if (strasse[i] !== 1) continue;
-      const d = Math.hypot(dx, dy); if (d < bestS && d < best) { bestS = d; ziel = i; }
+  // Dörfer, dann Minen/Dungeons/POIs: jeweils zum nächsten Punkt des Netzes (nahe zuerst, damit sich Ketten bilden)
+  const anschliessen = (liste, typ) => {
+    const offen = liste.slice();
+    while (offen.length) {
+      let bi = 0, bd = Infinity, bz = -1;
+      offen.forEach((m, k) => { const [z, d] = naechsteNetzzelle(idx(m)); if (d < bd) { bd = d; bi = k; bz = z; } });
+      const m = offen.splice(bi, 1)[0], start = idx(m);
+      fertig++; melden();
+      // liegt schon ein Weg durch den Ort? Dann ist er angebunden
+      if (bz < 0 || bd * zelle < (m.radius || 20) * 0.4) continue;
+      let ziel = bz;
+      if (netzZellen.length === 0) {
+        let best = Infinity;
+        for (const s2 of knoten) { const d = Math.hypot(s2.x - m.x, s2.y - m.y); if (d < best && d > 0) { best = d; ziel = idx(s2); } }
+        if (ziel < 0) continue;
+      }
+      const r = pfad(start, ziel, typ, true);
+      if (!r || r.zellen.length < 2) continue;
+      markieren(r.zellen, r.br, typ);
+      wege.push({ typ, ...r });
     }
-    fertig++; melden();
-    if (ziel < 0 || ziel === start) continue;
-    const r = pfad(start, ziel, "weg");
-    if (!r) continue;
-    markieren(r.zellen, r.br, "weg");
-    wege.push({ typ: "weg", ...r });
-  }
+  };
+  anschliessen(anbinden, "weg");
+  anschliessen(ziele, "pfad");
   return wege.map((w) => glaetten(w, H, N, zelle, p)).filter((w) => w.punkte.length > 1);
 }
 
@@ -946,6 +1019,12 @@ function glaetten(w, H, N, zelle, p) {
       bruecke.push(t.br && k > 0);
     }
   }
+  wegHoehenSetzen(punkte, bruecke, zelle, wegSteigung(p, w.typ));
+  return { typ: w.typ, breite: WEG_BREITE[w.typ], punkte: punkte.map((q) => q.map((v) => +v.toFixed(2))), bruecke };
+}
+
+// Höhen eines Wegs (punkte[k][2] = Geländehöhe): Brücken linear zwischen den Enden, Land geglättet + Steigung begrenzt
+function wegHoehenSetzen(punkte, bruecke, zelle, maxS) {
   // Höhen: Brücken linear zwischen den Enden, Land geglättet + Steigung begrenzt
   for (let k = 1; k < punkte.length; k++) if (bruecke[k]) {
     let e = k; while (e + 1 < punkte.length && bruecke[e + 1]) e++;
@@ -957,13 +1036,12 @@ function glaetten(w, H, N, zelle, p) {
   }
   const hs = punkte.map((q) => q[2]);
   for (let it = 0; it < 3; it++) for (let k = 1; k < punkte.length - 1; k++) if (!bruecke[k] && !bruecke[k + 1]) hs[k] = (hs[k - 1] + 2 * hs[k] + hs[k + 1]) / 4;
-  const maxS = (w.typ === "strasse" ? p.strasse_steigung : p.weg_steigung) / 100 * 1.15;
+  maxS *= 1.15;
   for (let pass = 0; pass < 2; pass++) {
     for (let k = 1; k < punkte.length; k++) { const d = Math.hypot(punkte[k][0] - punkte[k - 1][0], punkte[k][1] - punkte[k - 1][1]) * zelle; hs[k] = Math.min(Math.max(hs[k], hs[k - 1] - maxS * d), hs[k - 1] + maxS * d); }
     for (let k = punkte.length - 2; k >= 0; k--) { const d = Math.hypot(punkte[k][0] - punkte[k + 1][0], punkte[k][1] - punkte[k + 1][1]) * zelle; hs[k] = Math.min(Math.max(hs[k], hs[k + 1] - maxS * d), hs[k + 1] + maxS * d); }
   }
   punkte.forEach((q, k) => (q[2] = Math.max(0.4, hs[k])));
-  return { typ: w.typ, breite: WEG_BREITE[w.typ], punkte: punkte.map((q) => q.map((v) => +v.toFixed(2))), bruecke };
 }
 
 function hoeheBilinear(H, N, x, y) {
@@ -1002,7 +1080,9 @@ function wegeEinarbeiten(out, M, N, wege, fortschritt, welt = N * 4) {
   let nr = 0;
   for (const w of wege) {
     if (fortschritt) fortschritt(nr++ / wege.length);
-    const hb = w.breite / 2, boe = w.typ === "strasse" ? 6 : 4;   // halbe Breite, Böschung (m bei 1 m/px)
+    // halbe Breite, Böschung (m); Pfade folgen dem Gelände und werden nur leicht eingeebnet, ihr Boden mischt sich mit dem Gras
+    const hb = w.breite / 2, boe = { strasse: 6, weg: 4, pfad: 2, gasse: 2.5 }[w.typ] || 4;
+    const ebnen = w.typ === "pfad" ? 0.55 : 1, deckung = w.typ === "pfad" ? 0.75 : 1;
     for (let k = 1; k < w.punkte.length; k++) {
       if (w.bruecke[k]) continue;
       const [x0, y0, h0] = w.punkte[k - 1], [x1, y1, h1] = w.punkte[k];
@@ -1016,9 +1096,9 @@ function wegeEinarbeiten(out, M, N, wege, fortschritt, welt = N * 4) {
         const d = Math.hypot(x - (ax + t * dx), y - (ay + t * dy)) * mpp;
         if (d > hb + boe) continue;
         const i = y * M + x, hz = h0 + (h1 - h0) * t;
-        const wgt = d <= hb ? 1 : 1 - smoothstep(hb, hb + boe, d);
+        const wgt = (d <= hb ? 1 : 1 - smoothstep(hb, hb + boe, d)) * ebnen;
         if (wgt > gew[i] || (wgt === gew[i] && (isNaN(ziel[i]) || hz > ziel[i]))) { gew[i] = wgt; ziel[i] = hz; }
-        const mk = d <= hb - 0.5 ? 255 : Math.round(255 * (1 - smoothstep(hb - 0.5, hb + 1.2, d)));
+        const mk = Math.round(deckung * (d <= hb - 0.5 ? 255 : 255 * (1 - smoothstep(hb - 0.5, hb + 1.2, d))));
         if (mk > maske[i]) maske[i] = mk;
       }
     }
@@ -1588,10 +1668,421 @@ if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScop
       self.postMessage({ typ: "fertig", auftrag: m.auftrag, H: r.H, SEE: r.SEE, seen: r.seen, liste: r.liste, FM: r.FM, info: r.info, A, B }, tr);
     } else if (m.auftrag === "hochskalieren") {
       const out = hochskalieren(m.H, m.N, m.M, m.seed, m.feindetail, melde("Export"), m.welt, m.nass);
-      const maske = m.wege && m.wege.length ? wegeEinarbeiten(out, m.M, m.N, m.wege, melde("Export Wege"), m.welt) : null;
-      self.postMessage({ typ: "fertig", auftrag: m.auftrag, out, maske }, maske ? [out.buffer, maske.buffer] : [out.buffer]);
+      let maske = m.wege && m.wege.length ? wegeEinarbeiten(out, m.M, m.N, m.wege, melde("Export Wege"), m.welt) : null;
+      let staedte = null;
+      if (m.staedte && m.staedte.length) { maske = maske || new Uint8Array(m.M * m.M); staedte = staedteEinarbeiten(out, m.M, m.N, m.staedte, maske, m.welt); }
+      self.postMessage({ typ: "fertig", auftrag: m.auftrag, out, maske, staedte }, maske ? [out.buffer, maske.buffer] : [out.buffer]);
+    } else if (m.auftrag === "staedte") {
+      const s = staedtePlanen(m.marker, { H: m.H, N: m.N, zelle: m.zelle, nass: m.nass, wege: m.wege, seed: m.seed }, melde("Städte"));
+      self.postMessage({ typ: "fertig", auftrag: m.auftrag, s });
     }
   };
+}
+
+// ---------- Städte planen ----------
+// Organische Stadtpläne aus den Vorlagen des Gebäude-Baukastens (godot/data/gebaeude/*.json).
+// Regel von Philipp (30.11.): Werkhöfe, Stadtlager und Auktionshaus sitzen als Kern um den Marktplatz,
+// alles andere wächst organisch drumherum. Hauptstraßen sind die Landstraßen/Wege, die in die Stadt führen.
+// Alle Maße in Metern, x/z wie in Godot (Weltmitte = 0, +z = Süden). Gebäude: Ursprung = Ecke der Vorlage,
+// dreh = Grad um y (Godot rotation_degrees.y), Vorderseite der Vorlage = lokales +z zeigt zur Straße.
+
+// Grundriss je Vorlage [x0, x1, z0, z1] einschließlich Vordächern und Terrassen, gemessen an den Vorlagen
+const STADT_VORLAGEN = {
+  stadt_marktplatz: { r: [0, 12, -12, 0], name: "Markt" },
+  stadt_auktionshaus: { r: [-1, 6, -4, 1], name: "Auktionshaus", kern: 1 },
+  stadt_lager: { r: [-0.5, 4.6, -4, 0.6], name: "Lager", kern: 1 },
+  stadt_werkhof_schmiede: { r: [-0.5, 8.6, -4, 0], name: "Schmiede", kern: 1 },
+  stadt_werkhof_holz: { r: [0, 7, -4, 0], name: "Holz", kern: 1 },
+  stadt_werkhof_gerberei: { r: [0, 6, -4, 1.2], name: "Gerberei", kern: 1 },
+  stadt_werkhof_weberei: { r: [0, 6, -4, 1], name: "Weberei", kern: 1 },
+  stadt_werkhof_steinmetz: { r: [0, 7.2, -4, 0], name: "Steinmetz", kern: 1 },
+  stadt_werkhof_juwelier: { r: [0, 4.4, -4, 0.4], name: "Juwelier", kern: 1 },
+  stadt_werkhof_sanktum: { r: [-1, 4, -4, 1], name: "Sanktum", kern: 1 },
+  stadt_rathaus: { r: [0, 12, -8, 2.3], name: "Rathaus", amt: 1 },
+  stadt_fraktionshaus: { r: [0, 9.6, -8, 0.9], name: "Fraktionshaus", amt: 1 },
+  stadt_gasthaus: { r: [0, 10, -8, 2], name: "Gasthaus", amt: 1 },
+  stadt_aufgabentafel: { r: [0.8, 2.4, -2.4, -0.2], name: "Aufgaben", amt: 1 },
+  stadt_schrein: { r: [0, 5.6, -5.6, 0], name: "Schrein", amt: 1 },
+  stadt_wache: { r: [-0.8, 4.8, -4, 1.2], name: "Wache", amt: 1 },
+  stadt_wohnhaus_1: { r: [0, 8.5, -4, 0.7], name: "Wohnhaus" },
+  stadt_wohnhaus_2: { r: [0, 8.5, -4, 0.7], name: "Wohnhaus" },
+  stadt_wohnhaus_3: { r: [0, 10.5, -4, 0.7], name: "Wohnhaus" },
+  stadt_wohnhaus_4: { r: [0, 6.5, -4, 0.7], name: "Wohnhaus" },
+  stadthaus: { r: [-0.3, 4.6, -4, 0.6], name: "Haus" },
+  walmdachhaus: { r: [0, 8, -4, 1.6], name: "Haus" },
+  eckhaus: { r: [0, 8, -8, 0], name: "Haus" },
+  bauernhaus: { r: [0, 8, -4, 0.9], name: "Haus" },
+  dorf_heil_01: { r: [-1.9, 8.7, -4.8, 2], name: "Haus" },
+  dorf_heil_02: { r: [-0.7, 4.7, -4.8, 0], name: "Haus" },
+  dorf_heil_03: { r: [0, 8.7, -4.8, 0], name: "Haus" },
+  dorf_heil_04: { r: [0, 8.7, -4.8, 2], name: "Haus" },
+  dorf_heil_05: { r: [0, 10, -4.8, 1.1], name: "Haus" },
+  dorf_heil_06: { r: [-0.7, 10.7, -4.8, 0], name: "Haus" },
+  dorf_heil_07: { r: [0, 8, -4.8, 0], name: "Haus" },
+  dorf_heil_08: { r: [-0.7, 4.7, -4.8, 2], name: "Haus" },
+  dorf_heil_09: { r: [0, 8, -4.8, 0], name: "Haus" },
+  dorf_heil_10: { r: [-0.7, 8, -4.8, 0], name: "Haus" },
+  dorf_heil_11: { r: [0, 8.7, -4.8, 2], name: "Haus" },
+  dorf_heil_12: { r: [0, 8.7, -4.8, 0], name: "Haus" },
+  dorf_heil_13: { r: [0, 9.9, -4.8, 0], name: "Haus" },
+  dorf_heil_14: { r: [-1.9, 6, -4.8, 0], name: "Haus" },
+};
+// Math.hypot rechnet je nach JIT-Stufe minimal anders, das würde Pläne derselben Variante verändern
+const hyp = (a, b) => Math.sqrt(a * a + b * b);
+const STADT_KERN = ["stadt_werkhof_schmiede", "stadt_werkhof_holz", "stadt_werkhof_gerberei", "stadt_werkhof_weberei", "stadt_werkhof_steinmetz", "stadt_werkhof_juwelier", "stadt_werkhof_sanktum"];
+const STADT_FUELLER_INNEN = ["stadthaus", "stadthaus", "walmdachhaus", "eckhaus", "stadt_wohnhaus_1", "stadt_wohnhaus_2", "stadt_wohnhaus_3", "stadt_wohnhaus_4", "dorf_heil_07", "dorf_heil_09", "dorf_heil_10"];
+const STADT_FUELLER_AUSSEN = ["dorf_heil_01", "dorf_heil_02", "dorf_heil_03", "dorf_heil_04", "dorf_heil_05", "dorf_heil_06", "dorf_heil_08", "dorf_heil_11", "dorf_heil_12", "dorf_heil_13", "dorf_heil_14", "bauernhaus", "walmdachhaus", "stadthaus"];
+
+// welt = { H, N, zelle, nass (Uint8Array N*N oder null), wege (interne Liste, Zellen), seed }
+function stadtPlanen(m, welt) {
+  const { H, N, zelle } = welt, halb = N * zelle / 2;
+  const R = m.radius || 120;
+  const cx = m.x * zelle - halb, cz = m.y * zelle - halb;
+  const rnd = mulberry32(((welt.seed || 1) * 31 + Math.round(m.x) * 7919 + Math.round(m.y) * 104729 + (m.variante || 0) * 1009) >>> 0);
+  const zw = (a, b) => a + (b - a) * rnd();
+  const nz = makeNoise(((welt.seed || 1) * 17 + Math.round(m.x) * 31 + Math.round(m.y) + (m.variante || 0) * 7) >>> 0);
+  const hoehe = (x, z) => hoeheBilinear(H, N, (x + halb) / zelle, (z + halb) / zelle);
+  const nassBei = (x, z) => {
+    const i = Math.floor((z + halb) / zelle) * N + Math.floor((x + halb) / zelle);
+    return (welt.nass && welt.nass[i]) || hoehe(x, z) < 0.6;
+  };
+  // Belegungsraster 1 m um die Stadtmitte: 0 frei, 1 gesperrt, 2 Straße, 3 Platz, 4 Gebäude, 5 Abstand
+  const G = Math.ceil(2 * R + 24), g0x = cx - G / 2, g0z = cz - G / 2;
+  const B = new Uint8Array(G * G), EIG = new Int16Array(G * G).fill(-1);   // EIG = Nummer der Straße je Zelle
+  const zelleBei = (x, z) => { const i = Math.floor(x - g0x), j = Math.floor(z - g0z); return i < 0 || j < 0 || i >= G || j >= G ? -1 : j * G + i; };
+  const wertBei = (x, z) => { const k = zelleBei(x, z); return k < 0 ? 1 : B[k]; };
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const x = g0x + i + 0.5, z = g0z + j + 0.5;
+    if (hyp(x - cx, z - cz) > R) { B[j * G + i] = 1; continue; }
+    if (((i | j) & 1) === 0) {
+      const st = hyp(hoehe(x + 2, z) - hoehe(x - 2, z), hoehe(x, z + 2) - hoehe(x, z - 2)) / 4;
+      if (st > 0.4 || nassBei(x, z)) { B[j * G + i] = 1; if (i + 1 < G) B[j * G + i + 1] = 1; if (j + 1 < G) { B[(j + 1) * G + i] = 1; if (i + 1 < G) B[(j + 1) * G + i + 1] = 1; } }
+    }
+  }
+  const dMitte = (x, z) => hyp(x - cx, z - cz);
+  const strassen = [], gebaeude = [], tore = [];
+  const streifen = (a, b, hb, wert, nurFrei = true) => {
+    const minx = Math.floor(Math.min(a[0], b[0]) - hb - 1), maxx = Math.ceil(Math.max(a[0], b[0]) + hb + 1);
+    const minz = Math.floor(Math.min(a[1], b[1]) - hb - 1), maxz = Math.ceil(Math.max(a[1], b[1]) + hb + 1);
+    const dx = b[0] - a[0], dz = b[1] - a[1], LL = dx * dx + dz * dz || 1;
+    for (let z = minz; z <= maxz; z++) for (let x = minx; x <= maxx; x++) {
+      const px = x + 0.5, pz = z + 0.5;
+      let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / LL; t = Math.max(0, Math.min(1, t));
+      if (hyp(px - a[0] - t * dx, pz - a[1] - t * dz) > hb) continue;
+      const k = zelleBei(px, pz); if (k < 0) continue;
+      if (!nurFrei || B[k] === 0 || B[k] === 5) B[k] = wert;
+      if (wert === 2) EIG[k] = strassen.length;
+    }
+  };
+  const strasseEintragen = (s) => { for (let k = 1; k < s.punkte.length; k++) if (!(s.bruecke && s.bruecke[k])) streifen(s.punkte[k - 1], s.punkte[k], s.breite / 2 + 0.3, 2); strassen.push(s); };
+  const laenge = (p) => { let l = 0; for (let k = 1; k < p.length; k++) l += hyp(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]); return l; };
+  const neuAbtasten = (p, schritt) => {
+    const o = [p[0]];
+    let rest = 0;
+    for (let k = 1; k < p.length; k++) {
+      const [x0, z0] = p[k - 1], [x1, z1] = p[k], L = hyp(x1 - x0, z1 - z0);
+      let t = schritt - rest;
+      while (t <= L) { o.push([x0 + (x1 - x0) * t / L, z0 + (z1 - z0) * t / L]); t += schritt; }
+      rest = L - (t - schritt);
+    }
+    const e = p[p.length - 1]; if (hyp(e[0] - o[o.length - 1][0], e[1] - o[o.length - 1][1]) > 0.5) o.push(e);
+    return o;
+  };
+
+  // 1. Hauptstraßen: die Teile der Landstraßen und Wege innerhalb des Stadtkreises
+  for (const w of welt.wege || []) {
+    let lauf = null;
+    const fertig = () => {
+      if (lauf && lauf.punkte.length > 1 && laenge(lauf.punkte) >= 12) {
+        lauf.punkte = neuAbtasten(lauf.punkte, 2);
+        lauf.bruecke = null;
+        strasseEintragen(lauf);
+        for (const e of [lauf.punkte[0], lauf.punkte[lauf.punkte.length - 1]]) if (dMitte(e[0], e[1]) > R - 8 && !tore.some((t) => hyp(t[0] - e[0], t[1] - e[1]) < 15)) tore.push(e);
+      }
+      lauf = null;
+    };
+    for (let k = 0; k < w.punkte.length; k++) {
+      const x = w.punkte[k][0] * zelle - halb, z = w.punkte[k][1] * zelle - halb;
+      const drin = dMitte(x, z) <= R + 2 && !(w.bruecke && w.bruecke[k]);
+      if (drin) { if (!lauf) lauf = { art: "haupt", vonWeg: 1, breite: Math.max(5, (w.breite || 3) + 2), punkte: [] }; lauf.punkte.push([x, z]); }
+      else fertig();
+    }
+    fertig();
+  }
+  // Gewundener Weg von a in Richtung w (Bogenmaß), endet an Gesperrtem oder am Rand
+  const ziehen = (a, w, maxL, r, wackel = 0.35, schritt = 3) => {
+    const p = [a.slice()]; let x = a[0], z = a[1], richtung = w;
+    for (let l = 0; l < maxL; l += schritt) {
+      richtung += (rnd() - 0.5) * wackel;
+      const nx = x + Math.cos(richtung) * schritt, nzz = z + Math.sin(richtung) * schritt;
+      if (dMitte(nx, nzz) > r || wertBei(nx, nzz) === 1) break;
+      x = nx; z = nzz; p.push([x, z]);
+    }
+    return p;
+  };
+  if (!strassen.length) {
+    const w0 = rnd() * Math.PI * 2;
+    for (const w of [w0, w0 + Math.PI]) {
+      const p = ziehen([cx, cz], w, R, R - 1, 0.25, 2);
+      if (p.length > 3) { strasseEintragen({ art: "haupt", breite: 5, punkte: p }); tore.push(p[p.length - 1]); }
+    }
+  } else if (tore.length < 2) {
+    // nur ein Zugang: eine zweite Hauptstraße auf die Gegenseite, damit die Stadt nicht in einer Sackgasse endet
+    const t = tore[0] || [cx + R, cz];
+    const p = ziehen([cx, cz], Math.atan2(cz - t[1], cx - t[0]), R, R - 1, 0.25, 2);
+    if (p.length > 5) strasseEintragen({ art: "haupt", breite: 5, punkte: p });
+  }
+
+  // 2. Marktplatz in der Mitte: unregelmäßiger Platz, darin die Vorlage Marktplatz
+  const platz = [];
+  { const n = 9, w0 = rnd() * Math.PI;
+    for (let k = 0; k < n; k++) { const w = w0 + k / n * Math.PI * 2 + (rnd() - 0.5) * 0.3, r = zw(15, 20); platz.push([cx + Math.cos(w) * r, cz + Math.sin(w) * r]); } }
+  const imPoly = (x, z, poly) => { let d = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) d = !d; } return d; };
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = g0x + i + 0.5, z = g0z + j + 0.5; if (B[j * G + i] !== 1 && imPoly(x, z, platz)) B[j * G + i] = 3; }
+
+  // 3. Gassen wachsen von den vorhandenen Straßen aus: senkrecht abzweigen, leicht gebogen weiterlaufen,
+  // an eine andere Straße anschließen (Schleife) oder als Sackgasse enden. Zu nah parallel an einer Straße: abbrechen.
+  // Manche Städte bekommen zuerst einen unregelmäßigen, nicht ganz geschlossenen Ring.
+  const gasseEintragen = (p, breite, art) => {
+    let stueck = [];
+    const ab = () => { if (stueck.length > 1 && laenge(stueck) >= 16) strasseEintragen({ art, breite, punkte: neuAbtasten(stueck, 2) }); stueck = []; };
+    for (const q of p) { const w = wertBei(q[0], q[1]); if (w === 1 || w === 3) ab(); else stueck.push(q); }
+    ab();
+  };
+  const stil = rnd() < 0.4 ? "ring" : "gewachsen";
+  if (stil === "ring") {
+    const r0 = R * zw(0.4, 0.55), ox = zw(-12, 12), oz = zw(-12, 12), n = Math.round(2 * Math.PI * r0 / 3), w0 = rnd() * Math.PI * 2;
+    const luecke = zw(0.12, 0.3), p = [];
+    for (let k = 0; k <= n * (1 - luecke); k++) {
+      const w = w0 + k / n * Math.PI * 2, r = r0 * (1 + 0.28 * nz.fbm(Math.cos(w) * 1.1 + 3, Math.sin(w) * 1.1 + 3, 3));
+      p.push([cx + ox + Math.cos(w) * r, cz + oz + Math.sin(w) * r]);
+    }
+    gasseEintragen(p, 4, "ring");
+  }
+  const fremdeStrasse = (x, z, r, ausser) => {
+    const i0 = Math.floor(x - g0x), j0 = Math.floor(z - g0z), rr = Math.ceil(r);
+    for (let dj = -rr; dj <= rr; dj += 1) for (let di = -rr; di <= rr; di += 1) {
+      if (di * di + dj * dj > r * r) continue;
+      const i = i0 + di, j = j0 + dj; if (i < 0 || j < 0 || i >= G || j >= G) continue;
+      const e = EIG[j * G + i]; if (e >= 0 && e !== ausser) return e;
+    }
+    return -1;
+  };
+  const wachsen = (ziel, breite, art, startArten, maxL) => {
+    let gewachsen = 0;
+    for (let v = 0; v < ziel * 25 && gewachsen < ziel; v++) {
+      const quellen = strassen.map((q, k) => [q, k]).filter(([q]) => startArten.includes(q.art));
+      if (!quellen.length) break;
+      const [s, sk] = quellen[Math.floor(rnd() * quellen.length)];
+      if (s.punkte.length < 6) continue;
+      const i = 2 + Math.floor(rnd() * (s.punkte.length - 4)), P = s.punkte[i];
+      if (rnd() > Math.exp(-dMitte(P[0], P[1]) / (R * 0.9))) continue;   // innen öfter abzweigen
+      const t = Math.atan2(s.punkte[i + 1][1] - s.punkte[i - 1][1], s.punkte[i + 1][0] - s.punkte[i - 1][0]);
+      let w = t + (rnd() < 0.5 ? 1 : -1) * Math.PI / 2 + (rnd() - 0.5) * 0.6;
+      let x = P[0] + Math.cos(w) * (s.breite / 2 + 1), z = P[1] + Math.sin(w) * (s.breite / 2 + 1);
+      if (dMitte(x, z) < 24 || wertBei(x, z) !== 0) continue;
+      const p = [P.slice(), [x, z]], biegung = (rnd() - 0.5) * 0.08, L = zw(maxL * 0.45, maxL);
+      let l = 0, verbunden = false;
+      while (l < L) {
+        w += biegung + (rnd() - 0.5) * 0.2;
+        const nx = x + Math.cos(w) * 2, nzz = z + Math.sin(w) * 2;
+        if (dMitte(nx, nzz) > R - 3) break;
+        const wert = wertBei(nx, nzz);
+        if (wert === 1 || wert === 4) break;
+        l += 2;
+        const e = fremdeStrasse(nx, nzz, 2.5, l < 10 ? sk : -2);
+        if (e >= 0) { p.push([nx, nzz]); verbunden = true; break; }
+        if (wert === 3) break;
+        if (l >= 8 && fremdeStrasse(nx, nzz, 15, l < 20 ? sk : -2) >= 0) {
+          // Straße voraus? dann bis dorthin weiterführen, sonst (parallel) aufhören
+          let voraus = false;
+          for (let d = 2; d <= 12; d += 2) { const qx = nx + Math.cos(w) * d, qz = nzz + Math.sin(w) * d; const e2 = fremdeStrasse(qx, qz, 1.5, sk); if (e2 >= 0) { voraus = true; break; } }
+          if (!voraus) break;
+        }
+        x = nx; z = nzz; p.push([x, z]);
+      }
+      if (laenge(p) < (verbunden ? 16 : 20)) continue;
+      strasseEintragen({ art, breite, punkte: neuAbtasten(p, 2) });
+      gewachsen++;
+    }
+  };
+  const flaecheFrei = B.reduce((n, v) => n + (v === 0 ? 1 : 0), 0) / (Math.PI * R * R);
+  wachsen(Math.round(zw(12, 18) * flaecheFrei), zw(3.5, 4.5), "gasse", ["haupt", "ring"], 75);
+  wachsen(Math.round(zw(12, 18) * flaecheFrei), 3, "gasse", ["haupt", "ring", "gasse"], 60);
+  wachsen(Math.round(zw(6, 10) * flaecheFrei), 2.5, "stich", ["gasse", "ring"], 30);
+
+  // 4. Bauplätze an den Straßen: Punkte alle 2 m auf beiden Seiten, Normale zeigt von der Straße weg
+  const front = [];
+  for (const s of strassen) {
+    const p = s.punkte;
+    for (let k = 0; k < p.length; k++) {
+      const a = p[Math.max(0, k - 1)], b = p[Math.min(p.length - 1, k + 1)];
+      const L = hyp(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L;
+      for (const sg of [1, -1]) front.push({ x: p[k][0], z: p[k][1], nx: -tz * sg, nz: tx * sg, hb: s.breite / 2, art: s.art, d: dMitte(p[k][0], p[k][1]) });
+    }
+  }
+  for (let k = 0; k < platz.length; k++) {
+    const a = platz[k], b = platz[(k + 1) % platz.length], L = hyp(b[0] - a[0], b[1] - a[1]);
+    let nx = (b[1] - a[1]) / L, nzz = -(b[0] - a[0]) / L;
+    const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+    if (nx * (mx - cx) + nzz * (mz - cz) < 0) { nx = -nx; nzz = -nzz; }
+    for (let t = 1; t < L; t += 2) front.push({ x: a[0] + (b[0] - a[0]) * t / L, z: a[1] + (b[1] - a[1]) * t / L, nx, nz: nzz, hb: 0, art: "platz", d: dMitte(a[0], a[1]) });
+  }
+
+  // Gebäude auf einen Bauplatz setzen: Vorderseite zur Straße, Grundriss frei, Gelände nicht zu steil
+  const setzen = (vorlage, f, rueck, abstand, extra = {}) => {
+    const v = STADT_VORLAGEN[vorlage], [x0, x1, z0, z1] = v.r;
+    const th = Math.atan2(-f.nx, -f.nz), c = Math.cos(th), s = Math.sin(th);
+    const xa = [c, -s], za = [s, c];
+    const Fx = f.x + f.nx * (f.hb + rueck), Fz = f.z + f.nz * (f.hb + rueck);
+    const mx = (x0 + x1) / 2, Ox = Fx - xa[0] * mx - za[0] * z1, Oz = Fz - xa[1] * mx - za[1] * z1;
+    const ecke = (a, b) => [Ox + xa[0] * a + za[0] * b, Oz + xa[1] * a + za[1] * b];
+    const ecken = [ecke(x0, z0), ecke(x1, z0), ecke(x1, z1), ecke(x0, z1)];
+    const e = abstand;
+    const minx = Math.floor(Math.min(...ecken.map((q) => q[0])) - e - 1), maxx = Math.ceil(Math.max(...ecken.map((q) => q[0])) + e + 1);
+    const minz = Math.floor(Math.min(...ecken.map((q) => q[1])) - e - 1), maxz = Math.ceil(Math.max(...ecken.map((q) => q[1])) + e + 1);
+    const kern = [], rand = [];
+    for (let z = minz; z <= maxz; z++) for (let x = minx; x <= maxx; x++) {
+      const px = x + 0.5 - Ox, pz = z + 0.5 - Oz, a = px * xa[0] + pz * xa[1], b = px * za[0] + pz * za[1];
+      const k = zelleBei(x + 0.5, z + 0.5);
+      if (a >= x0 && a <= x1 && b >= z0 && b <= z1) { if (k < 0 || (B[k] !== 0 && B[k] !== 5)) return null; kern.push(k); }
+      else if (a >= x0 - e && a <= x1 + e && b >= z0 - e && b <= z1 + e) { if (k < 0) return null; if (B[k] === 4) return null; rand.push(k); }
+    }
+    if (!kern.length) return null;
+    const hs = ecken.concat([ecke(mx, (z0 + z1) / 2)]).map((q) => hoehe(q[0], q[1]));
+    if (Math.max(...hs) - Math.min(...hs) > (extra.maxGefaelle || 3.5)) return null;
+    for (const k of kern) B[k] = 4;
+    for (const k of rand) if (B[k] === 0) B[k] = 5;
+    const g = { vorlage, x: Ox, z: Oz, dreh: th * 180 / Math.PI, mitte: ecke(mx, (z0 + z1) / 2), front: [Fx, Fz], ecken, ...extra };
+    delete g.maxGefaelle;
+    gebaeude.push(g);
+    return g;
+  };
+  const besterPlatz = (vorlage, kandidaten, wertung, rueck, abstand, extra) => {
+    const liste = kandidaten.map((f) => [wertung(f), f]).filter((q) => isFinite(q[0])).sort((a, b) => a[0] - b[0]);
+    for (let k = 0; k < Math.min(liste.length, 600); k++) {
+      const g = setzen(vorlage, liste[k][1], rueck, abstand, extra);
+      if (g) return g;
+    }
+    return null;
+  };
+
+  // Markt: mittig auf dem Platz, nach der Hauptstraße ausgerichtet
+  {
+    let best = null, bd = Infinity;
+    for (const s of strassen) if (s.art === "haupt") for (let k = 1; k < s.punkte.length; k++) { const d = dMitte(...s.punkte[k]); if (d < bd) { bd = d; best = [s.punkte[k - 1], s.punkte[k]]; } }
+    const th = best ? Math.atan2(best[1][0] - best[0][0], best[1][1] - best[0][1]) : 0, c = Math.cos(th), s = Math.sin(th);
+    gebaeude.push({ vorlage: "stadt_marktplatz", x: cx - c * 6 - s * -6, z: cz + s * 6 - c * -6, dreh: th * 180 / Math.PI, mitte: [cx, cz], ecken: [], front: [cx, cz] });
+  }
+  const amPlatzOderHaupt = (maxD) => front.filter((f) => (f.art === "platz" || f.art === "haupt") && f.d < maxD);
+  // Kern: Auktionshaus und Lager zuerst, dann die Werkhöfe so nah am Markt wie möglich
+  const kernListe = ["stadt_auktionshaus", "stadt_lager", ...STADT_KERN.slice().sort(() => rnd() - 0.5)];
+  for (const v of kernListe) besterPlatz(v, amPlatzOderHaupt(75).concat(front.filter((f) => f.art === "ring" && f.d < 75)), (f) => f.d + rnd() * 6 + (f.art === "ring" ? 8 : 0), 0.6, 1.2);
+  // Rathaus mit Aufgabentafel, Fraktionshaus gegenüber, Gasthaus an der größten Straße
+  const rathaus = besterPlatz("stadt_rathaus", amPlatzOderHaupt(85), (f) => f.d + rnd() * 4, 1, 1.5);
+  if (rathaus) besterPlatz("stadt_aufgabentafel", front.filter((f) => f.d < 95), (f) => hyp(f.x - rathaus.front[0], f.z - rathaus.front[1]), 0.2, 0.3);
+  besterPlatz("stadt_fraktionshaus", amPlatzOderHaupt(90), (f) => f.d - (rathaus ? 0.7 * hyp(f.x - rathaus.mitte[0], f.z - rathaus.mitte[1]) : 0) + rnd() * 4, 1, 1.5);
+  const breiteste = Math.max(...strassen.filter((s) => s.art === "haupt").map((s) => s.breite), 0);
+  besterPlatz("stadt_gasthaus", front.filter((f) => f.art === "haupt"), (f) => Math.abs(f.d - 48) + rnd() * 8 - (f.hb * 2 >= breiteste ? 6 : 0), 1, 1.5);
+  // Wachtürme an den Toren
+  for (const t of tore) besterPlatz("stadt_wache", front.filter((f) => f.art === "haupt" && hyp(f.x - t[0], f.z - t[1]) < 30), (f) => hyp(f.x - t[0], f.z - t[1]), 0.8, 1, { maxGefaelle: 4 });
+  // Schrein: ruhige Lage an einer Gasse, weg von den Hauptstraßen
+  const hauptPunkte = strassen.filter((s) => s.art === "haupt").flatMap((s) => s.punkte.filter((_, k) => k % 4 === 0));
+  const abstandHaupt = (f) => hauptPunkte.reduce((m, q) => Math.min(m, hyp(f.x - q[0], f.z - q[1])), 1e9);
+  besterPlatz("stadt_schrein", front.filter((f) => f.art !== "haupt" && f.art !== "platz"), (f) => Math.abs(f.d - R * 0.62) * 0.5 - Math.min(40, abstandHaupt(f)) + rnd() * 6, 1, 2.5);
+  // Vier kaufbare Wohnhäuser an Gassen, verteilt über die Stadt
+  const kaufbar = [];
+  for (const v of ["stadt_wohnhaus_1", "stadt_wohnhaus_2", "stadt_wohnhaus_3", "stadt_wohnhaus_4"]) {
+    const g = besterPlatz(v, front.filter((f) => f.art !== "haupt" && f.art !== "platz" && f.d > R * 0.38 && f.d < R * 0.85 && kaufbar.every((q) => hyp(f.x - q.mitte[0], f.z - q.mitte[1]) > 35)), () => rnd(), 1.5, 2, { kaufbar: 1 });
+    if (g) kaufbar.push(g);
+  }
+  // Füllen: Wohnhäuser entlang aller Straßen, innen dicht, außen lockerer
+  const reihen = front.map((f) => [f.d + rnd() * 30, f]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
+  for (const f of reihen) {
+    const t = f.d / R;
+    if (rnd() > (t < 0.5 ? 1 : t < 0.75 ? 0.85 : 0.6)) continue;
+    const liste = t < 0.5 ? STADT_FUELLER_INNEN : (rnd() < 0.35 ? STADT_FUELLER_INNEN : STADT_FUELLER_AUSSEN);
+    const v = liste[Math.floor(rnd() * liste.length)];
+    setzen(v, f, t < 0.5 ? zw(0.4, 1) : zw(0.8, 3), t < 0.5 ? zw(0.3, 0.9) : zw(1.2, 3.2));
+  }
+
+  const r2 = (v) => Math.round(v * 100) / 100;
+  return {
+    name: m.name || "", x: r2(cx), z: r2(cz), radius: R, variante: m.variante || 0,
+    strassen: strassen.map((s) => ({ art: s.art, breite: s.breite, ...(s.vonWeg ? { vonWeg: 1 } : {}), punkte: s.punkte.map((q) => [r2(q[0]), r2(q[1])]) })),
+    platz: platz.map((q) => [r2(q[0]), r2(q[1])]),
+    gebaeude: gebaeude.map((g) => ({ vorlage: g.vorlage, x: r2(g.x), z: r2(g.z), dreh: r2(g.dreh), ...(g.kaufbar ? { kaufbar: 1 } : {}),
+      ecken: g.ecken.map((q) => [r2(q[0]), r2(q[1])]) })),
+  };
+}
+
+function staedtePlanen(marker, welt, fortschritt) {
+  const liste = marker.filter((m) => m.typ === "stadt");
+  return liste.map((m, k) => { if (fortschritt) fortschritt(k / liste.length); return stadtPlanen(m, welt); });
+}
+
+// Export: Gassen und Platz als Weg-Textur, Gelände unter Gassen, Platz und Gebäuden einebnen.
+// Trägt die Bodenhöhe jedes Gebäudes als y ein. out = Höhen M×M, maske = Weg-Maske (wird ergänzt).
+function staedteEinarbeiten(out, M, N, staedte, maske, welt) {
+  const mpp = welt / M, h = welt / 2;
+  const px = (x) => (x + h) / mpp - 0.5;            // Meter -> Pixelmitte
+  const hBei = (x, z) => { const fx = Math.max(0, Math.min(M - 1.001, px(x))), fz = Math.max(0, Math.min(M - 1.001, px(z))); const i0 = Math.floor(fx), j0 = Math.floor(fz), tx = fx - i0, tz = fz - j0, i = j0 * M + i0;
+    return out[i] * (1 - tx) * (1 - tz) + out[i + 1] * tx * (1 - tz) + out[i + M] * (1 - tx) * tz + out[i + M + 1] * tx * tz; };
+  for (const st of staedte) {
+    // Gassen (die Hauptstraßen aus dem Wegenetz sind schon eingearbeitet) als Wege mit geglätteter Geländehöhe
+    const gassen = st.strassen.filter((s) => !s.vonWeg).map((s) => {
+      let hs = s.punkte.map((q) => hBei(q[0], q[1]));
+      for (let r = 0; r < 3; r++) hs = hs.map((v, k) => (hs[Math.max(0, k - 2)] + hs[Math.max(0, k - 1)] + v + hs[Math.min(hs.length - 1, k + 1)] + hs[Math.min(hs.length - 1, k + 2)]) / 5);
+      return { typ: "gasse", breite: s.breite, punkte: s.punkte.map((q, k) => [(q[0] + h) / (welt / N), (q[1] + h) / (welt / N), hs[k]]), bruecke: s.punkte.map(() => 0) };
+    });
+    const m2 = gassen.length ? wegeEinarbeiten(out, M, N, gassen, null, welt) : null;
+    if (m2) for (let i = 0; i < m2.length; i++) if (m2[i] > maske[i]) maske[i] = m2[i];
+    // Platz: eben auf mittlere Höhe, Kopfstein
+    const poly = st.platz;
+    if (poly && poly.length > 2) {
+      const xs = poly.map((q) => q[0]), zs = poly.map((q) => q[1]);
+      const x0 = Math.floor(px(Math.min(...xs) - 5)), x1 = Math.ceil(px(Math.max(...xs) + 5)), z0 = Math.floor(px(Math.min(...zs) - 5)), z1 = Math.ceil(px(Math.max(...zs) + 5));
+      const drin = (x, z) => { let d = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) d = !d; } return d; };
+      let summe = 0, n = 0;
+      for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) { const x = (i + 0.5) * mpp - h, z = (j + 0.5) * mpp - h; if (drin(x, z)) { summe += out[j * M + i]; n++; } }
+      const ziel = n ? summe / n : 0;
+      for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) {
+        if (i < 0 || j < 0 || i >= M || j >= M) continue;
+        const x = (i + 0.5) * mpp - h, z = (j + 0.5) * mpp - h, k = j * M + i;
+        if (drin(x, z)) { out[k] = ziel; maske[k] = 255; continue; }
+        let dmin = 1e9;
+        for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) {
+          const [ax, az] = poly[b], [bx, bz] = poly[a], dx = bx - ax, dz = bz - az, LL = dx * dx + dz * dz || 1;
+          let t = ((x - ax) * dx + (z - az) * dz) / LL; t = Math.max(0, Math.min(1, t));
+          dmin = Math.min(dmin, hyp(x - ax - t * dx, z - az - t * dz));
+        }
+        if (dmin < 5) out[k] += (ziel - out[k]) * (1 - smoothstep(0, 5, dmin));
+      }
+    }
+    // Gebäude: Grundriss + 1 m eben auf die mittlere Höhe, 3 m Böschung. Die Böschung eines Nachbarn ändert keinen Bauplatz.
+    const fest = new Set();
+    for (const g of st.gebaeude) {
+      const e = g.ecken;
+      if (!e || e.length < 4) { g.y = +hBei(st.x, st.z).toFixed(2); continue; }
+      const ux = [e[1][0] - e[0][0], e[1][1] - e[0][1]], uz = [e[3][0] - e[0][0], e[3][1] - e[0][1]];
+      const lx = hyp(...ux), lz = hyp(...uz);
+      const ax = [ux[0] / lx, ux[1] / lx], az = [uz[0] / lz, uz[1] / lz];
+      const xs = e.map((q) => q[0]), zs = e.map((q) => q[1]);
+      const i0 = Math.max(0, Math.floor(px(Math.min(...xs) - 5))), i1 = Math.min(M - 1, Math.ceil(px(Math.max(...xs) + 5)));
+      const j0 = Math.max(0, Math.floor(px(Math.min(...zs) - 5))), j1 = Math.min(M - 1, Math.ceil(px(Math.max(...zs) + 5)));
+      const abst = (x, z) => { const rx = x - e[0][0], rz = z - e[0][1], a = rx * ax[0] + rz * ax[1], b = rx * az[0] + rz * az[1];
+        const da = a < 0 ? -a : a > lx ? a - lx : 0, db = b < 0 ? -b : b > lz ? b - lz : 0; return hyp(da, db); };
+      let summe = 0, n = 0;
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (abst((i + 0.5) * mpp - h, (j + 0.5) * mpp - h) === 0) { summe += out[j * M + i]; n++; }
+      const ziel = n ? summe / n : hBei((e[0][0] + e[2][0]) / 2, (e[0][1] + e[2][1]) / 2);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const d = abst((i + 0.5) * mpp - h, (j + 0.5) * mpp - h), k = j * M + i;
+        if (d === 0) { out[k] = ziel; fest.add(k); } else if (fest.has(k)) continue; else if (d <= 1) out[k] = ziel; else if (d < 4) out[k] += (ziel - out[k]) * (1 - smoothstep(1, 4, d));
+      }
+      g.y = +ziel.toFixed(2);
+    }
+  }
+  return staedte;
 }
 </script>
 <script>// ===== Weltgenerator: Rechenkern =====
@@ -2143,14 +2634,27 @@ function vorschlaege(H, E, N, zelle, marker, seed) {
 }
 
 // ---------- Wege & Straßen ----------
-// Ergebnis: [{ typ: "strasse"|"weg", breite, punkte: [[x, y, h], …] (Zellen, Höhe m), bruecke: [bool je Punkt-Segment] }]
-const WEG_BREITE = { strasse: 6, weg: 3 };
+// Ergebnis: [{ typ: "strasse"|"weg"|"pfad", breite, punkte: [[x, y, h], …] (Zellen, Höhe m), bruecke: [bool je Punkt-Segment] }]
+// Rangfolge: Landstraßen verbinden die Städte, Wege führen von jedem Dorf zum nächsten Punkt des Netzes,
+// Pfade von Minen, Dungeons und POIs zum Netz.
+const WEG_BREITE = { strasse: 5, weg: 3, pfad: 1.6 };
+const WEG_CODE = { strasse: 1, weg: 2, pfad: 3 };
+const WEG_STEIGUNG = { strasse: "strasse_steigung", weg: "weg_steigung", pfad: "pfad_steigung" };
+const WEG_STEIGUNG_STANDARD = { strasse_steigung: 12, weg_steigung: 20, pfad_steigung: 32 };
+const wegSteigung = (p, typ) => (p[WEG_STEIGUNG[typ]] ?? WEG_STEIGUNG_STANDARD[WEG_STEIGUNG[typ]]) / 100;
 
 // p.sperre (optional): Uint8Array je Zelle, 1 = hier keine Wege (z. B. Zentralberg); Ziele darin bekommen keinen Weg
+// p.FM (optional): Flussflächen (1 = Wasser). Nur sie bekommen Brücken; kleine Bäche (Einzugsgebiet) werden durchquert.
+// p.feste (optional): vorhandene Wege (von Hand gezogen oder bearbeitet), sie bleiben und werden mitbenutzt.
+// p.route (optional): { von: [x, y], nach: [x, y], typ } – nur diesen einen Weg suchen (Werkzeug „Weg ziehen“)
 function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
   const n = N * N, sperre = p.sperre || null;
-  const fluss = new Uint8Array(n);
-  for (let i = 0; i < n; i++) if (A[i] > schwelle && H[i] > 0) fluss[i] = 1;
+  const fluss = new Uint8Array(n), bach = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (H[i] <= 0) continue;
+    if (p.FM) { if (p.FM[i]) fluss[i] = 1; else if (A[i] > schwelle * 4) bach[i] = 1; }
+    else if (A[i] > schwelle) fluss[i] = 1;
+  }
   // Kostenfaktor je Zelle (Biom, Felder)
   const fak = new Float32Array(n);
   const BIOM_KOSTEN = [1.6, 1.0, 1.15, 1.15, 2.2, 1.0, 1.35, 1.6];
@@ -2163,18 +2667,23 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
       if (Math.abs(dx * c + dy * sn) <= hw && Math.abs(-dx * sn + dy * c) <= hh) fak[y * N + x] = 4;
     }
   }
-  const strasse = new Uint8Array(n);          // 1 = Straße, 2 = Weg (bereits gebaut -> billig)
+  const netz = new Uint8Array(n);             // gebaut: 1 Straße, 2 Weg, 3 Pfad (bereits gebaut -> billig)
+  const netzZellen = [];                      // Mittellinien-Zellen des Netzes (für die Suche nach dem nächsten Anschluss)
   const brueckenEnden = new Map();            // Zelle -> [andere Brückenenden]: gebaute Brücken mitbenutzen
   const g = new Float32Array(n), von = new Int32Array(n), sprung = new Uint8Array(n), zu = new Uint8Array(n);
   const heap = new Int32Array(n * 2), hf = new Float32Array(n * 2);
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [1, -2], [-1, 2], [-1, -2]];
+  // Rabatt auf vorhandenem Netz: Straßen werden gern mitbenutzt, Pfade kaum (sonst laufen Straßen über Trampelpfade)
+  const RABATT = { strasse: [1, 0.3, 0.75, 0.9], weg: [1, 0.3, 0.4, 0.8], pfad: [1, 0.3, 0.35, 0.45] };
 
-  function pfad(start, ziel, typ) {
-    const maxS = (typ === "strasse" ? p.strasse_steigung : p.weg_steigung) / 100;
+  // anNetz: Suche endet am ersten Punkt des vorhandenen Netzes (ziel dient dann nur als Richtung)
+  function pfad(start, ziel, typ, anNetz) {
+    const maxS = wegSteigung(p, typ);
     const maxL = Math.round(p.bruecke_max / zelle);
+    const rabatt = RABATT[typ];
     g.fill(Infinity); zu.fill(0);
     const zx = ziel % N, zy = (ziel / N) | 0;
-    let hs = 0;
+    let hs = 0, ende = -1;
     const push = (i, f) => {
       let k = hs++; heap[k] = i; hf[k] = f;
       while (k > 0) { const q = (k - 1) >> 1; if (hf[q] <= hf[k]) break; [heap[q], heap[k]] = [heap[k], heap[q]]; [hf[q], hf[k]] = [hf[k], hf[q]]; k = q; }
@@ -2193,7 +2702,7 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
       const a = pop();
       if (zu[a]) continue;
       zu[a] = 1;
-      if (a === ziel) break;
+      if (a === ziel || (anNetz && netz[a] && !sprung[a] && a !== start)) { ende = a; break; }
       if (++schritte > 12000000) return null;
       const ax = a % N, ay = (a / N) | 0, ha = H[a];
       for (let d = 0; d < 16; d++) {
@@ -2216,7 +2725,8 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
         let c = dist * (fak[b] + (st / maxS) ** 2 * 2.5);
         if (st > maxS) c *= 1 + 25 * (st - maxS) / maxS;
         if (fluss[b]) c += 600;                                   // Furt nur im Notfall – Brücke bevorzugt
-        if (strasse[b]) c *= strasse[b] === 1 ? 0.3 : (typ === "weg" ? 0.4 : 0.8);
+        else if (bach[b]) c += 6;                                 // Bach: Furt oder Durchlass
+        c *= rabatt[netz[b]];
         const ng = g[a] + c;
         if (ng < g[b]) { g[b] = ng; von[b] = a; sprung[b] = 0; push(b, ng + heur(b)); }
       }
@@ -2245,22 +2755,23 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
           if (Math.abs(H[b] - ha) > Math.max(2, len * maxS * 0.6)) continue;
           const deck = Math.min(ha, H[b]);
           if (!ueberFluss && deck - tiefMin < 5) continue;          // keine sinnlosen Brücken
-          const c = (len / zelle) * 3.2 + 30;
+          // Pfade bekommen nur kurze Stege, lange Brücken lohnen sich nur für Straßen
+          const c = (len / zelle) * (typ === "strasse" ? 3.2 : typ === "weg" ? 4.5 : 8) + (typ === "pfad" ? 80 : 30);
           const ng = g[a] + c;
           if (ng < g[b]) { g[b] = ng; von[b] = a; sprung[b] = 1; push(b, ng + heur(b)); }
         }
       }
     }
-    if (!zu[ziel]) return null;
+    if (ende < 0) return null;
     const zellen = [], br = [];
-    for (let i = ziel; i >= 0; i = von[i]) { zellen.push(i); br.push(sprung[i]); }
+    for (let i = ende; i >= 0; i = von[i]) { zellen.push(i); br.push(sprung[i]); }
     zellen.reverse(); br.reverse();
     return { zellen, br };   // br[k] = 1: Segment (k-1 -> k) ist eine Brücke
   }
 
   // Zellen als gebaut markieren (Korridor), damit spätere Wege die Strecke mitnutzen
   function markieren(zellen, br, typ) {
-    const r = typ === "strasse" ? 1 : 0;
+    const r = typ === "strasse" ? 1 : 0, code = WEG_CODE[typ];
     for (let k = 1; k < zellen.length; k++) if (br[k]) {
       const a = zellen[k - 1], b = zellen[k];
       // Brückenenden (und direkte Nachbarn) verknüpfen, damit andere Strecken einfädeln
@@ -2272,75 +2783,113 @@ function wegeGenerieren(H, A, E, N, zelle, marker, p, schwelle, fortschritt) {
     for (let k = 0; k < zellen.length; k++) {
       if (k > 0 && br[k]) continue;
       const x = zellen[k] % N, y = (zellen[k] / N) | 0;
+      netzZellen.push(zellen[k]);
       for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
         const i = (y + dy) * N + x + dx;
-        if (!strasse[i] || (typ === "strasse")) strasse[i] = typ === "strasse" ? 1 : (strasse[i] || 2);
+        if (!netz[i] || code < netz[i]) netz[i] = code;
       }
     }
   }
+  // vorhandene Wege (Liste in Zellen-Koordinaten) ins Netz eintragen
+  function festeEintragen(w) {
+    const zellen = [], br = [];
+    for (let k = 0; k < w.punkte.length; k++) {
+      const x = Math.round(w.punkte[k][0]), y = Math.round(w.punkte[k][1]);
+      if (x < 0 || y < 0 || x >= N || y >= N) continue;
+      zellen.push(y * N + x); br.push(k > 0 && w.bruecke[k] ? 1 : 0);
+    }
+    markieren(zellen, br, w.typ);
+  }
+  // nächste Netzzelle (Luftlinie) – Richtung für die Suche „zum Netz“
+  function naechsteNetzzelle(i) {
+    const x = i % N, y = (i / N) | 0; let best = -1, bd = Infinity;
+    for (let k = 0; k < netzZellen.length; k += 2) {
+      const q = netzZellen[k], d = (q % N - x) ** 2 + (((q / N) | 0) - y) ** 2;
+      if (d < bd) { bd = d; best = q; }
+    }
+    return [best, Math.sqrt(bd)];
+  }
 
-  const idx = (m) => Math.round(m.y) * N + Math.round(m.x);
-  const siedlungen = marker.filter((m) => m.typ === "stadt" || m.typ === "dorf");
-  const ziele = marker.filter((m) => (m.typ === "mine" || m.typ === "dungeon" || m.typ === "poi") && !(sperre && sperre[idx(m)]));
-  // Verbindungen: minimaler Spannbaum über Siedlungen + Abkürzungen, wo der Umweg groß ist
+  for (const w of p.feste || []) festeEintragen(w);
+  const idx = (m) => Math.min(N - 2, Math.max(1, Math.round(m.y))) * N + Math.min(N - 2, Math.max(1, Math.round(m.x)));
+
+  // nur ein Weg (von Hand gezogen): von -> nach, fädelt nicht vorzeitig ins Netz ein
+  if (p.route) {
+    const r = pfad(idx({ x: p.route.von[0], y: p.route.von[1] }), idx({ x: p.route.nach[0], y: p.route.nach[1] }), p.route.typ, false);
+    if (!r) return [];
+    return [glaetten({ typ: p.route.typ, ...r }, H, N, zelle, p)].filter((w) => w.punkte.length > 1);
+  }
+
+  const imGesperrten = (m) => sperre && sperre[idx(m)];
+  const staedte = marker.filter((m) => m.typ === "stadt" && !imGesperrten(m));
+  const doerfer = marker.filter((m) => m.typ === "dorf" && !imGesperrten(m));
+  const ziele = marker.filter((m) => (m.typ === "mine" || m.typ === "dungeon" || m.typ === "poi") && !imGesperrten(m));
+  // ohne zwei Städte tragen die Dörfer das Straßennetz
+  const knoten = staedte.length >= 2 ? staedte : staedte.concat(doerfer);
+  const anbinden = staedte.length >= 2 ? doerfer : [];
+  // Verbindungen: minimaler Spannbaum über die Städte + Abkürzungen, wo der Umweg groß ist
   const kanten = [];
-  if (siedlungen.length > 1) {
-    const drin = [0], rest = siedlungen.map((_, k) => k).slice(1);
+  if (knoten.length > 1) {
+    const drin = [0], rest = knoten.map((_, k) => k).slice(1);
     const baum = [];
     while (rest.length) {
       let best = null;
       for (const a of drin) for (const b of rest) {
-        const d = Math.hypot(siedlungen[a].x - siedlungen[b].x, siedlungen[a].y - siedlungen[b].y);
+        const d = Math.hypot(knoten[a].x - knoten[b].x, knoten[a].y - knoten[b].y);
         if (!best || d < best[2]) best = [a, b, d];
       }
       baum.push(best); drin.push(best[1]); rest.splice(rest.indexOf(best[1]), 1);
     }
     kanten.push(...baum);
     // Graph-Abstände im Baum, um Abkürzungen zu finden
-    const S = siedlungen.length, dist = Array.from({ length: S }, () => new Array(S).fill(Infinity));
+    const S = knoten.length, dist = Array.from({ length: S }, () => new Array(S).fill(Infinity));
     for (let k = 0; k < S; k++) dist[k][k] = 0;
     for (const [a, b, d] of baum) { dist[a][b] = d; dist[b][a] = d; }
     for (let k = 0; k < S; k++) for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);
     const extra = [];
     for (let a = 0; a < S; a++) for (let b = a + 1; b < S; b++) {
-      const d = Math.hypot(siedlungen[a].x - siedlungen[b].x, siedlungen[a].y - siedlungen[b].y);
-      if (d * zelle < 1400 && dist[a][b] > d * (2.2 - p.extra)) extra.push([a, b, d]);
+      const d = Math.hypot(knoten[a].x - knoten[b].x, knoten[a].y - knoten[b].y);
+      if (d * zelle < 3000 && dist[a][b] > d * (2.2 - p.extra)) extra.push([a, b, d]);
     }
     extra.sort((u, v) => u[2] - v[2]);
     kanten.push(...extra.slice(0, Math.round(S * p.extra)));
   }
   kanten.sort((u, v) => u[2] - v[2]);
   const wege = [];
-  const gesamt = kanten.length + ziele.length;
+  const gesamt = kanten.length + anbinden.length + ziele.length;
   let fertig = 0;
   const melden = () => fortschritt && fortschritt(fertig / Math.max(1, gesamt));
   for (const [a, b] of kanten) {
-    const r = pfad(idx(siedlungen[a]), idx(siedlungen[b]), "strasse");
+    const r = pfad(idx(knoten[a]), idx(knoten[b]), "strasse", false);
     fertig++; melden();
     if (!r) continue;
     markieren(r.zellen, r.br, "strasse");
     wege.push({ typ: "strasse", ...r });
   }
-  // Wege zu Minen, Dungeons, POIs: zum nächsten Punkt des Netzes bzw. zur nächsten Siedlung
-  for (const m of ziele) {
-    const start = idx(m);
-    let ziel = -1, best = Infinity;
-    for (const s2 of siedlungen) { const d = Math.hypot(s2.x - m.x, s2.y - m.y); if (d < best) { best = d; ziel = idx(s2); } }
-    // näher gelegene Straßenzelle suchen (Ring-Suche bis 300 m)
-    const mx = Math.round(m.x), my = Math.round(m.y), R = Math.round(300 / zelle);
-    let bestS = Infinity;
-    for (let dy = -R; dy <= R; dy += 2) for (let dx = -R; dx <= R; dx += 2) {
-      const x = mx + dx, y = my + dy; if (x < 0 || y < 0 || x >= N || y >= N) continue;
-      const i = y * N + x; if (strasse[i] !== 1) continue;
-      const d = Math.hypot(dx, dy); if (d < bestS && d < best) { bestS = d; ziel = i; }
+  // Dörfer, dann Minen/Dungeons/POIs: jeweils zum nächsten Punkt des Netzes (nahe zuerst, damit sich Ketten bilden)
+  const anschliessen = (liste, typ) => {
+    const offen = liste.slice();
+    while (offen.length) {
+      let bi = 0, bd = Infinity, bz = -1;
+      offen.forEach((m, k) => { const [z, d] = naechsteNetzzelle(idx(m)); if (d < bd) { bd = d; bi = k; bz = z; } });
+      const m = offen.splice(bi, 1)[0], start = idx(m);
+      fertig++; melden();
+      // liegt schon ein Weg durch den Ort? Dann ist er angebunden
+      if (bz < 0 || bd * zelle < (m.radius || 20) * 0.4) continue;
+      let ziel = bz;
+      if (netzZellen.length === 0) {
+        let best = Infinity;
+        for (const s2 of knoten) { const d = Math.hypot(s2.x - m.x, s2.y - m.y); if (d < best && d > 0) { best = d; ziel = idx(s2); } }
+        if (ziel < 0) continue;
+      }
+      const r = pfad(start, ziel, typ, true);
+      if (!r || r.zellen.length < 2) continue;
+      markieren(r.zellen, r.br, typ);
+      wege.push({ typ, ...r });
     }
-    fertig++; melden();
-    if (ziel < 0 || ziel === start) continue;
-    const r = pfad(start, ziel, "weg");
-    if (!r) continue;
-    markieren(r.zellen, r.br, "weg");
-    wege.push({ typ: "weg", ...r });
-  }
+  };
+  anschliessen(anbinden, "weg");
+  anschliessen(ziele, "pfad");
   return wege.map((w) => glaetten(w, H, N, zelle, p)).filter((w) => w.punkte.length > 1);
 }
 
@@ -2375,6 +2924,12 @@ function glaetten(w, H, N, zelle, p) {
       bruecke.push(t.br && k > 0);
     }
   }
+  wegHoehenSetzen(punkte, bruecke, zelle, wegSteigung(p, w.typ));
+  return { typ: w.typ, breite: WEG_BREITE[w.typ], punkte: punkte.map((q) => q.map((v) => +v.toFixed(2))), bruecke };
+}
+
+// Höhen eines Wegs (punkte[k][2] = Geländehöhe): Brücken linear zwischen den Enden, Land geglättet + Steigung begrenzt
+function wegHoehenSetzen(punkte, bruecke, zelle, maxS) {
   // Höhen: Brücken linear zwischen den Enden, Land geglättet + Steigung begrenzt
   for (let k = 1; k < punkte.length; k++) if (bruecke[k]) {
     let e = k; while (e + 1 < punkte.length && bruecke[e + 1]) e++;
@@ -2386,13 +2941,12 @@ function glaetten(w, H, N, zelle, p) {
   }
   const hs = punkte.map((q) => q[2]);
   for (let it = 0; it < 3; it++) for (let k = 1; k < punkte.length - 1; k++) if (!bruecke[k] && !bruecke[k + 1]) hs[k] = (hs[k - 1] + 2 * hs[k] + hs[k + 1]) / 4;
-  const maxS = (w.typ === "strasse" ? p.strasse_steigung : p.weg_steigung) / 100 * 1.15;
+  maxS *= 1.15;
   for (let pass = 0; pass < 2; pass++) {
     for (let k = 1; k < punkte.length; k++) { const d = Math.hypot(punkte[k][0] - punkte[k - 1][0], punkte[k][1] - punkte[k - 1][1]) * zelle; hs[k] = Math.min(Math.max(hs[k], hs[k - 1] - maxS * d), hs[k - 1] + maxS * d); }
     for (let k = punkte.length - 2; k >= 0; k--) { const d = Math.hypot(punkte[k][0] - punkte[k + 1][0], punkte[k][1] - punkte[k + 1][1]) * zelle; hs[k] = Math.min(Math.max(hs[k], hs[k + 1] - maxS * d), hs[k + 1] + maxS * d); }
   }
   punkte.forEach((q, k) => (q[2] = Math.max(0.4, hs[k])));
-  return { typ: w.typ, breite: WEG_BREITE[w.typ], punkte: punkte.map((q) => q.map((v) => +v.toFixed(2))), bruecke };
 }
 
 function hoeheBilinear(H, N, x, y) {
@@ -2431,7 +2985,9 @@ function wegeEinarbeiten(out, M, N, wege, fortschritt, welt = N * 4) {
   let nr = 0;
   for (const w of wege) {
     if (fortschritt) fortschritt(nr++ / wege.length);
-    const hb = w.breite / 2, boe = w.typ === "strasse" ? 6 : 4;   // halbe Breite, Böschung (m bei 1 m/px)
+    // halbe Breite, Böschung (m); Pfade folgen dem Gelände und werden nur leicht eingeebnet, ihr Boden mischt sich mit dem Gras
+    const hb = w.breite / 2, boe = { strasse: 6, weg: 4, pfad: 2, gasse: 2.5 }[w.typ] || 4;
+    const ebnen = w.typ === "pfad" ? 0.55 : 1, deckung = w.typ === "pfad" ? 0.75 : 1;
     for (let k = 1; k < w.punkte.length; k++) {
       if (w.bruecke[k]) continue;
       const [x0, y0, h0] = w.punkte[k - 1], [x1, y1, h1] = w.punkte[k];
@@ -2445,9 +3001,9 @@ function wegeEinarbeiten(out, M, N, wege, fortschritt, welt = N * 4) {
         const d = Math.hypot(x - (ax + t * dx), y - (ay + t * dy)) * mpp;
         if (d > hb + boe) continue;
         const i = y * M + x, hz = h0 + (h1 - h0) * t;
-        const wgt = d <= hb ? 1 : 1 - smoothstep(hb, hb + boe, d);
+        const wgt = (d <= hb ? 1 : 1 - smoothstep(hb, hb + boe, d)) * ebnen;
         if (wgt > gew[i] || (wgt === gew[i] && (isNaN(ziel[i]) || hz > ziel[i]))) { gew[i] = wgt; ziel[i] = hz; }
-        const mk = d <= hb - 0.5 ? 255 : Math.round(255 * (1 - smoothstep(hb - 0.5, hb + 1.2, d)));
+        const mk = Math.round(deckung * (d <= hb - 0.5 ? 255 : 255 * (1 - smoothstep(hb - 0.5, hb + 1.2, d))));
         if (mk > maske[i]) maske[i] = mk;
       }
     }
@@ -3017,10 +3573,421 @@ if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScop
       self.postMessage({ typ: "fertig", auftrag: m.auftrag, H: r.H, SEE: r.SEE, seen: r.seen, liste: r.liste, FM: r.FM, info: r.info, A, B }, tr);
     } else if (m.auftrag === "hochskalieren") {
       const out = hochskalieren(m.H, m.N, m.M, m.seed, m.feindetail, melde("Export"), m.welt, m.nass);
-      const maske = m.wege && m.wege.length ? wegeEinarbeiten(out, m.M, m.N, m.wege, melde("Export Wege"), m.welt) : null;
-      self.postMessage({ typ: "fertig", auftrag: m.auftrag, out, maske }, maske ? [out.buffer, maske.buffer] : [out.buffer]);
+      let maske = m.wege && m.wege.length ? wegeEinarbeiten(out, m.M, m.N, m.wege, melde("Export Wege"), m.welt) : null;
+      let staedte = null;
+      if (m.staedte && m.staedte.length) { maske = maske || new Uint8Array(m.M * m.M); staedte = staedteEinarbeiten(out, m.M, m.N, m.staedte, maske, m.welt); }
+      self.postMessage({ typ: "fertig", auftrag: m.auftrag, out, maske, staedte }, maske ? [out.buffer, maske.buffer] : [out.buffer]);
+    } else if (m.auftrag === "staedte") {
+      const s = staedtePlanen(m.marker, { H: m.H, N: m.N, zelle: m.zelle, nass: m.nass, wege: m.wege, seed: m.seed }, melde("Städte"));
+      self.postMessage({ typ: "fertig", auftrag: m.auftrag, s });
     }
   };
+}
+
+// ---------- Städte planen ----------
+// Organische Stadtpläne aus den Vorlagen des Gebäude-Baukastens (godot/data/gebaeude/*.json).
+// Regel von Philipp (30.11.): Werkhöfe, Stadtlager und Auktionshaus sitzen als Kern um den Marktplatz,
+// alles andere wächst organisch drumherum. Hauptstraßen sind die Landstraßen/Wege, die in die Stadt führen.
+// Alle Maße in Metern, x/z wie in Godot (Weltmitte = 0, +z = Süden). Gebäude: Ursprung = Ecke der Vorlage,
+// dreh = Grad um y (Godot rotation_degrees.y), Vorderseite der Vorlage = lokales +z zeigt zur Straße.
+
+// Grundriss je Vorlage [x0, x1, z0, z1] einschließlich Vordächern und Terrassen, gemessen an den Vorlagen
+const STADT_VORLAGEN = {
+  stadt_marktplatz: { r: [0, 12, -12, 0], name: "Markt" },
+  stadt_auktionshaus: { r: [-1, 6, -4, 1], name: "Auktionshaus", kern: 1 },
+  stadt_lager: { r: [-0.5, 4.6, -4, 0.6], name: "Lager", kern: 1 },
+  stadt_werkhof_schmiede: { r: [-0.5, 8.6, -4, 0], name: "Schmiede", kern: 1 },
+  stadt_werkhof_holz: { r: [0, 7, -4, 0], name: "Holz", kern: 1 },
+  stadt_werkhof_gerberei: { r: [0, 6, -4, 1.2], name: "Gerberei", kern: 1 },
+  stadt_werkhof_weberei: { r: [0, 6, -4, 1], name: "Weberei", kern: 1 },
+  stadt_werkhof_steinmetz: { r: [0, 7.2, -4, 0], name: "Steinmetz", kern: 1 },
+  stadt_werkhof_juwelier: { r: [0, 4.4, -4, 0.4], name: "Juwelier", kern: 1 },
+  stadt_werkhof_sanktum: { r: [-1, 4, -4, 1], name: "Sanktum", kern: 1 },
+  stadt_rathaus: { r: [0, 12, -8, 2.3], name: "Rathaus", amt: 1 },
+  stadt_fraktionshaus: { r: [0, 9.6, -8, 0.9], name: "Fraktionshaus", amt: 1 },
+  stadt_gasthaus: { r: [0, 10, -8, 2], name: "Gasthaus", amt: 1 },
+  stadt_aufgabentafel: { r: [0.8, 2.4, -2.4, -0.2], name: "Aufgaben", amt: 1 },
+  stadt_schrein: { r: [0, 5.6, -5.6, 0], name: "Schrein", amt: 1 },
+  stadt_wache: { r: [-0.8, 4.8, -4, 1.2], name: "Wache", amt: 1 },
+  stadt_wohnhaus_1: { r: [0, 8.5, -4, 0.7], name: "Wohnhaus" },
+  stadt_wohnhaus_2: { r: [0, 8.5, -4, 0.7], name: "Wohnhaus" },
+  stadt_wohnhaus_3: { r: [0, 10.5, -4, 0.7], name: "Wohnhaus" },
+  stadt_wohnhaus_4: { r: [0, 6.5, -4, 0.7], name: "Wohnhaus" },
+  stadthaus: { r: [-0.3, 4.6, -4, 0.6], name: "Haus" },
+  walmdachhaus: { r: [0, 8, -4, 1.6], name: "Haus" },
+  eckhaus: { r: [0, 8, -8, 0], name: "Haus" },
+  bauernhaus: { r: [0, 8, -4, 0.9], name: "Haus" },
+  dorf_heil_01: { r: [-1.9, 8.7, -4.8, 2], name: "Haus" },
+  dorf_heil_02: { r: [-0.7, 4.7, -4.8, 0], name: "Haus" },
+  dorf_heil_03: { r: [0, 8.7, -4.8, 0], name: "Haus" },
+  dorf_heil_04: { r: [0, 8.7, -4.8, 2], name: "Haus" },
+  dorf_heil_05: { r: [0, 10, -4.8, 1.1], name: "Haus" },
+  dorf_heil_06: { r: [-0.7, 10.7, -4.8, 0], name: "Haus" },
+  dorf_heil_07: { r: [0, 8, -4.8, 0], name: "Haus" },
+  dorf_heil_08: { r: [-0.7, 4.7, -4.8, 2], name: "Haus" },
+  dorf_heil_09: { r: [0, 8, -4.8, 0], name: "Haus" },
+  dorf_heil_10: { r: [-0.7, 8, -4.8, 0], name: "Haus" },
+  dorf_heil_11: { r: [0, 8.7, -4.8, 2], name: "Haus" },
+  dorf_heil_12: { r: [0, 8.7, -4.8, 0], name: "Haus" },
+  dorf_heil_13: { r: [0, 9.9, -4.8, 0], name: "Haus" },
+  dorf_heil_14: { r: [-1.9, 6, -4.8, 0], name: "Haus" },
+};
+// Math.hypot rechnet je nach JIT-Stufe minimal anders, das würde Pläne derselben Variante verändern
+const hyp = (a, b) => Math.sqrt(a * a + b * b);
+const STADT_KERN = ["stadt_werkhof_schmiede", "stadt_werkhof_holz", "stadt_werkhof_gerberei", "stadt_werkhof_weberei", "stadt_werkhof_steinmetz", "stadt_werkhof_juwelier", "stadt_werkhof_sanktum"];
+const STADT_FUELLER_INNEN = ["stadthaus", "stadthaus", "walmdachhaus", "eckhaus", "stadt_wohnhaus_1", "stadt_wohnhaus_2", "stadt_wohnhaus_3", "stadt_wohnhaus_4", "dorf_heil_07", "dorf_heil_09", "dorf_heil_10"];
+const STADT_FUELLER_AUSSEN = ["dorf_heil_01", "dorf_heil_02", "dorf_heil_03", "dorf_heil_04", "dorf_heil_05", "dorf_heil_06", "dorf_heil_08", "dorf_heil_11", "dorf_heil_12", "dorf_heil_13", "dorf_heil_14", "bauernhaus", "walmdachhaus", "stadthaus"];
+
+// welt = { H, N, zelle, nass (Uint8Array N*N oder null), wege (interne Liste, Zellen), seed }
+function stadtPlanen(m, welt) {
+  const { H, N, zelle } = welt, halb = N * zelle / 2;
+  const R = m.radius || 120;
+  const cx = m.x * zelle - halb, cz = m.y * zelle - halb;
+  const rnd = mulberry32(((welt.seed || 1) * 31 + Math.round(m.x) * 7919 + Math.round(m.y) * 104729 + (m.variante || 0) * 1009) >>> 0);
+  const zw = (a, b) => a + (b - a) * rnd();
+  const nz = makeNoise(((welt.seed || 1) * 17 + Math.round(m.x) * 31 + Math.round(m.y) + (m.variante || 0) * 7) >>> 0);
+  const hoehe = (x, z) => hoeheBilinear(H, N, (x + halb) / zelle, (z + halb) / zelle);
+  const nassBei = (x, z) => {
+    const i = Math.floor((z + halb) / zelle) * N + Math.floor((x + halb) / zelle);
+    return (welt.nass && welt.nass[i]) || hoehe(x, z) < 0.6;
+  };
+  // Belegungsraster 1 m um die Stadtmitte: 0 frei, 1 gesperrt, 2 Straße, 3 Platz, 4 Gebäude, 5 Abstand
+  const G = Math.ceil(2 * R + 24), g0x = cx - G / 2, g0z = cz - G / 2;
+  const B = new Uint8Array(G * G), EIG = new Int16Array(G * G).fill(-1);   // EIG = Nummer der Straße je Zelle
+  const zelleBei = (x, z) => { const i = Math.floor(x - g0x), j = Math.floor(z - g0z); return i < 0 || j < 0 || i >= G || j >= G ? -1 : j * G + i; };
+  const wertBei = (x, z) => { const k = zelleBei(x, z); return k < 0 ? 1 : B[k]; };
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const x = g0x + i + 0.5, z = g0z + j + 0.5;
+    if (hyp(x - cx, z - cz) > R) { B[j * G + i] = 1; continue; }
+    if (((i | j) & 1) === 0) {
+      const st = hyp(hoehe(x + 2, z) - hoehe(x - 2, z), hoehe(x, z + 2) - hoehe(x, z - 2)) / 4;
+      if (st > 0.4 || nassBei(x, z)) { B[j * G + i] = 1; if (i + 1 < G) B[j * G + i + 1] = 1; if (j + 1 < G) { B[(j + 1) * G + i] = 1; if (i + 1 < G) B[(j + 1) * G + i + 1] = 1; } }
+    }
+  }
+  const dMitte = (x, z) => hyp(x - cx, z - cz);
+  const strassen = [], gebaeude = [], tore = [];
+  const streifen = (a, b, hb, wert, nurFrei = true) => {
+    const minx = Math.floor(Math.min(a[0], b[0]) - hb - 1), maxx = Math.ceil(Math.max(a[0], b[0]) + hb + 1);
+    const minz = Math.floor(Math.min(a[1], b[1]) - hb - 1), maxz = Math.ceil(Math.max(a[1], b[1]) + hb + 1);
+    const dx = b[0] - a[0], dz = b[1] - a[1], LL = dx * dx + dz * dz || 1;
+    for (let z = minz; z <= maxz; z++) for (let x = minx; x <= maxx; x++) {
+      const px = x + 0.5, pz = z + 0.5;
+      let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / LL; t = Math.max(0, Math.min(1, t));
+      if (hyp(px - a[0] - t * dx, pz - a[1] - t * dz) > hb) continue;
+      const k = zelleBei(px, pz); if (k < 0) continue;
+      if (!nurFrei || B[k] === 0 || B[k] === 5) B[k] = wert;
+      if (wert === 2) EIG[k] = strassen.length;
+    }
+  };
+  const strasseEintragen = (s) => { for (let k = 1; k < s.punkte.length; k++) if (!(s.bruecke && s.bruecke[k])) streifen(s.punkte[k - 1], s.punkte[k], s.breite / 2 + 0.3, 2); strassen.push(s); };
+  const laenge = (p) => { let l = 0; for (let k = 1; k < p.length; k++) l += hyp(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]); return l; };
+  const neuAbtasten = (p, schritt) => {
+    const o = [p[0]];
+    let rest = 0;
+    for (let k = 1; k < p.length; k++) {
+      const [x0, z0] = p[k - 1], [x1, z1] = p[k], L = hyp(x1 - x0, z1 - z0);
+      let t = schritt - rest;
+      while (t <= L) { o.push([x0 + (x1 - x0) * t / L, z0 + (z1 - z0) * t / L]); t += schritt; }
+      rest = L - (t - schritt);
+    }
+    const e = p[p.length - 1]; if (hyp(e[0] - o[o.length - 1][0], e[1] - o[o.length - 1][1]) > 0.5) o.push(e);
+    return o;
+  };
+
+  // 1. Hauptstraßen: die Teile der Landstraßen und Wege innerhalb des Stadtkreises
+  for (const w of welt.wege || []) {
+    let lauf = null;
+    const fertig = () => {
+      if (lauf && lauf.punkte.length > 1 && laenge(lauf.punkte) >= 12) {
+        lauf.punkte = neuAbtasten(lauf.punkte, 2);
+        lauf.bruecke = null;
+        strasseEintragen(lauf);
+        for (const e of [lauf.punkte[0], lauf.punkte[lauf.punkte.length - 1]]) if (dMitte(e[0], e[1]) > R - 8 && !tore.some((t) => hyp(t[0] - e[0], t[1] - e[1]) < 15)) tore.push(e);
+      }
+      lauf = null;
+    };
+    for (let k = 0; k < w.punkte.length; k++) {
+      const x = w.punkte[k][0] * zelle - halb, z = w.punkte[k][1] * zelle - halb;
+      const drin = dMitte(x, z) <= R + 2 && !(w.bruecke && w.bruecke[k]);
+      if (drin) { if (!lauf) lauf = { art: "haupt", vonWeg: 1, breite: Math.max(5, (w.breite || 3) + 2), punkte: [] }; lauf.punkte.push([x, z]); }
+      else fertig();
+    }
+    fertig();
+  }
+  // Gewundener Weg von a in Richtung w (Bogenmaß), endet an Gesperrtem oder am Rand
+  const ziehen = (a, w, maxL, r, wackel = 0.35, schritt = 3) => {
+    const p = [a.slice()]; let x = a[0], z = a[1], richtung = w;
+    for (let l = 0; l < maxL; l += schritt) {
+      richtung += (rnd() - 0.5) * wackel;
+      const nx = x + Math.cos(richtung) * schritt, nzz = z + Math.sin(richtung) * schritt;
+      if (dMitte(nx, nzz) > r || wertBei(nx, nzz) === 1) break;
+      x = nx; z = nzz; p.push([x, z]);
+    }
+    return p;
+  };
+  if (!strassen.length) {
+    const w0 = rnd() * Math.PI * 2;
+    for (const w of [w0, w0 + Math.PI]) {
+      const p = ziehen([cx, cz], w, R, R - 1, 0.25, 2);
+      if (p.length > 3) { strasseEintragen({ art: "haupt", breite: 5, punkte: p }); tore.push(p[p.length - 1]); }
+    }
+  } else if (tore.length < 2) {
+    // nur ein Zugang: eine zweite Hauptstraße auf die Gegenseite, damit die Stadt nicht in einer Sackgasse endet
+    const t = tore[0] || [cx + R, cz];
+    const p = ziehen([cx, cz], Math.atan2(cz - t[1], cx - t[0]), R, R - 1, 0.25, 2);
+    if (p.length > 5) strasseEintragen({ art: "haupt", breite: 5, punkte: p });
+  }
+
+  // 2. Marktplatz in der Mitte: unregelmäßiger Platz, darin die Vorlage Marktplatz
+  const platz = [];
+  { const n = 9, w0 = rnd() * Math.PI;
+    for (let k = 0; k < n; k++) { const w = w0 + k / n * Math.PI * 2 + (rnd() - 0.5) * 0.3, r = zw(15, 20); platz.push([cx + Math.cos(w) * r, cz + Math.sin(w) * r]); } }
+  const imPoly = (x, z, poly) => { let d = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) d = !d; } return d; };
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = g0x + i + 0.5, z = g0z + j + 0.5; if (B[j * G + i] !== 1 && imPoly(x, z, platz)) B[j * G + i] = 3; }
+
+  // 3. Gassen wachsen von den vorhandenen Straßen aus: senkrecht abzweigen, leicht gebogen weiterlaufen,
+  // an eine andere Straße anschließen (Schleife) oder als Sackgasse enden. Zu nah parallel an einer Straße: abbrechen.
+  // Manche Städte bekommen zuerst einen unregelmäßigen, nicht ganz geschlossenen Ring.
+  const gasseEintragen = (p, breite, art) => {
+    let stueck = [];
+    const ab = () => { if (stueck.length > 1 && laenge(stueck) >= 16) strasseEintragen({ art, breite, punkte: neuAbtasten(stueck, 2) }); stueck = []; };
+    for (const q of p) { const w = wertBei(q[0], q[1]); if (w === 1 || w === 3) ab(); else stueck.push(q); }
+    ab();
+  };
+  const stil = rnd() < 0.4 ? "ring" : "gewachsen";
+  if (stil === "ring") {
+    const r0 = R * zw(0.4, 0.55), ox = zw(-12, 12), oz = zw(-12, 12), n = Math.round(2 * Math.PI * r0 / 3), w0 = rnd() * Math.PI * 2;
+    const luecke = zw(0.12, 0.3), p = [];
+    for (let k = 0; k <= n * (1 - luecke); k++) {
+      const w = w0 + k / n * Math.PI * 2, r = r0 * (1 + 0.28 * nz.fbm(Math.cos(w) * 1.1 + 3, Math.sin(w) * 1.1 + 3, 3));
+      p.push([cx + ox + Math.cos(w) * r, cz + oz + Math.sin(w) * r]);
+    }
+    gasseEintragen(p, 4, "ring");
+  }
+  const fremdeStrasse = (x, z, r, ausser) => {
+    const i0 = Math.floor(x - g0x), j0 = Math.floor(z - g0z), rr = Math.ceil(r);
+    for (let dj = -rr; dj <= rr; dj += 1) for (let di = -rr; di <= rr; di += 1) {
+      if (di * di + dj * dj > r * r) continue;
+      const i = i0 + di, j = j0 + dj; if (i < 0 || j < 0 || i >= G || j >= G) continue;
+      const e = EIG[j * G + i]; if (e >= 0 && e !== ausser) return e;
+    }
+    return -1;
+  };
+  const wachsen = (ziel, breite, art, startArten, maxL) => {
+    let gewachsen = 0;
+    for (let v = 0; v < ziel * 25 && gewachsen < ziel; v++) {
+      const quellen = strassen.map((q, k) => [q, k]).filter(([q]) => startArten.includes(q.art));
+      if (!quellen.length) break;
+      const [s, sk] = quellen[Math.floor(rnd() * quellen.length)];
+      if (s.punkte.length < 6) continue;
+      const i = 2 + Math.floor(rnd() * (s.punkte.length - 4)), P = s.punkte[i];
+      if (rnd() > Math.exp(-dMitte(P[0], P[1]) / (R * 0.9))) continue;   // innen öfter abzweigen
+      const t = Math.atan2(s.punkte[i + 1][1] - s.punkte[i - 1][1], s.punkte[i + 1][0] - s.punkte[i - 1][0]);
+      let w = t + (rnd() < 0.5 ? 1 : -1) * Math.PI / 2 + (rnd() - 0.5) * 0.6;
+      let x = P[0] + Math.cos(w) * (s.breite / 2 + 1), z = P[1] + Math.sin(w) * (s.breite / 2 + 1);
+      if (dMitte(x, z) < 24 || wertBei(x, z) !== 0) continue;
+      const p = [P.slice(), [x, z]], biegung = (rnd() - 0.5) * 0.08, L = zw(maxL * 0.45, maxL);
+      let l = 0, verbunden = false;
+      while (l < L) {
+        w += biegung + (rnd() - 0.5) * 0.2;
+        const nx = x + Math.cos(w) * 2, nzz = z + Math.sin(w) * 2;
+        if (dMitte(nx, nzz) > R - 3) break;
+        const wert = wertBei(nx, nzz);
+        if (wert === 1 || wert === 4) break;
+        l += 2;
+        const e = fremdeStrasse(nx, nzz, 2.5, l < 10 ? sk : -2);
+        if (e >= 0) { p.push([nx, nzz]); verbunden = true; break; }
+        if (wert === 3) break;
+        if (l >= 8 && fremdeStrasse(nx, nzz, 15, l < 20 ? sk : -2) >= 0) {
+          // Straße voraus? dann bis dorthin weiterführen, sonst (parallel) aufhören
+          let voraus = false;
+          for (let d = 2; d <= 12; d += 2) { const qx = nx + Math.cos(w) * d, qz = nzz + Math.sin(w) * d; const e2 = fremdeStrasse(qx, qz, 1.5, sk); if (e2 >= 0) { voraus = true; break; } }
+          if (!voraus) break;
+        }
+        x = nx; z = nzz; p.push([x, z]);
+      }
+      if (laenge(p) < (verbunden ? 16 : 20)) continue;
+      strasseEintragen({ art, breite, punkte: neuAbtasten(p, 2) });
+      gewachsen++;
+    }
+  };
+  const flaecheFrei = B.reduce((n, v) => n + (v === 0 ? 1 : 0), 0) / (Math.PI * R * R);
+  wachsen(Math.round(zw(12, 18) * flaecheFrei), zw(3.5, 4.5), "gasse", ["haupt", "ring"], 75);
+  wachsen(Math.round(zw(12, 18) * flaecheFrei), 3, "gasse", ["haupt", "ring", "gasse"], 60);
+  wachsen(Math.round(zw(6, 10) * flaecheFrei), 2.5, "stich", ["gasse", "ring"], 30);
+
+  // 4. Bauplätze an den Straßen: Punkte alle 2 m auf beiden Seiten, Normale zeigt von der Straße weg
+  const front = [];
+  for (const s of strassen) {
+    const p = s.punkte;
+    for (let k = 0; k < p.length; k++) {
+      const a = p[Math.max(0, k - 1)], b = p[Math.min(p.length - 1, k + 1)];
+      const L = hyp(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L;
+      for (const sg of [1, -1]) front.push({ x: p[k][0], z: p[k][1], nx: -tz * sg, nz: tx * sg, hb: s.breite / 2, art: s.art, d: dMitte(p[k][0], p[k][1]) });
+    }
+  }
+  for (let k = 0; k < platz.length; k++) {
+    const a = platz[k], b = platz[(k + 1) % platz.length], L = hyp(b[0] - a[0], b[1] - a[1]);
+    let nx = (b[1] - a[1]) / L, nzz = -(b[0] - a[0]) / L;
+    const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+    if (nx * (mx - cx) + nzz * (mz - cz) < 0) { nx = -nx; nzz = -nzz; }
+    for (let t = 1; t < L; t += 2) front.push({ x: a[0] + (b[0] - a[0]) * t / L, z: a[1] + (b[1] - a[1]) * t / L, nx, nz: nzz, hb: 0, art: "platz", d: dMitte(a[0], a[1]) });
+  }
+
+  // Gebäude auf einen Bauplatz setzen: Vorderseite zur Straße, Grundriss frei, Gelände nicht zu steil
+  const setzen = (vorlage, f, rueck, abstand, extra = {}) => {
+    const v = STADT_VORLAGEN[vorlage], [x0, x1, z0, z1] = v.r;
+    const th = Math.atan2(-f.nx, -f.nz), c = Math.cos(th), s = Math.sin(th);
+    const xa = [c, -s], za = [s, c];
+    const Fx = f.x + f.nx * (f.hb + rueck), Fz = f.z + f.nz * (f.hb + rueck);
+    const mx = (x0 + x1) / 2, Ox = Fx - xa[0] * mx - za[0] * z1, Oz = Fz - xa[1] * mx - za[1] * z1;
+    const ecke = (a, b) => [Ox + xa[0] * a + za[0] * b, Oz + xa[1] * a + za[1] * b];
+    const ecken = [ecke(x0, z0), ecke(x1, z0), ecke(x1, z1), ecke(x0, z1)];
+    const e = abstand;
+    const minx = Math.floor(Math.min(...ecken.map((q) => q[0])) - e - 1), maxx = Math.ceil(Math.max(...ecken.map((q) => q[0])) + e + 1);
+    const minz = Math.floor(Math.min(...ecken.map((q) => q[1])) - e - 1), maxz = Math.ceil(Math.max(...ecken.map((q) => q[1])) + e + 1);
+    const kern = [], rand = [];
+    for (let z = minz; z <= maxz; z++) for (let x = minx; x <= maxx; x++) {
+      const px = x + 0.5 - Ox, pz = z + 0.5 - Oz, a = px * xa[0] + pz * xa[1], b = px * za[0] + pz * za[1];
+      const k = zelleBei(x + 0.5, z + 0.5);
+      if (a >= x0 && a <= x1 && b >= z0 && b <= z1) { if (k < 0 || (B[k] !== 0 && B[k] !== 5)) return null; kern.push(k); }
+      else if (a >= x0 - e && a <= x1 + e && b >= z0 - e && b <= z1 + e) { if (k < 0) return null; if (B[k] === 4) return null; rand.push(k); }
+    }
+    if (!kern.length) return null;
+    const hs = ecken.concat([ecke(mx, (z0 + z1) / 2)]).map((q) => hoehe(q[0], q[1]));
+    if (Math.max(...hs) - Math.min(...hs) > (extra.maxGefaelle || 3.5)) return null;
+    for (const k of kern) B[k] = 4;
+    for (const k of rand) if (B[k] === 0) B[k] = 5;
+    const g = { vorlage, x: Ox, z: Oz, dreh: th * 180 / Math.PI, mitte: ecke(mx, (z0 + z1) / 2), front: [Fx, Fz], ecken, ...extra };
+    delete g.maxGefaelle;
+    gebaeude.push(g);
+    return g;
+  };
+  const besterPlatz = (vorlage, kandidaten, wertung, rueck, abstand, extra) => {
+    const liste = kandidaten.map((f) => [wertung(f), f]).filter((q) => isFinite(q[0])).sort((a, b) => a[0] - b[0]);
+    for (let k = 0; k < Math.min(liste.length, 600); k++) {
+      const g = setzen(vorlage, liste[k][1], rueck, abstand, extra);
+      if (g) return g;
+    }
+    return null;
+  };
+
+  // Markt: mittig auf dem Platz, nach der Hauptstraße ausgerichtet
+  {
+    let best = null, bd = Infinity;
+    for (const s of strassen) if (s.art === "haupt") for (let k = 1; k < s.punkte.length; k++) { const d = dMitte(...s.punkte[k]); if (d < bd) { bd = d; best = [s.punkte[k - 1], s.punkte[k]]; } }
+    const th = best ? Math.atan2(best[1][0] - best[0][0], best[1][1] - best[0][1]) : 0, c = Math.cos(th), s = Math.sin(th);
+    gebaeude.push({ vorlage: "stadt_marktplatz", x: cx - c * 6 - s * -6, z: cz + s * 6 - c * -6, dreh: th * 180 / Math.PI, mitte: [cx, cz], ecken: [], front: [cx, cz] });
+  }
+  const amPlatzOderHaupt = (maxD) => front.filter((f) => (f.art === "platz" || f.art === "haupt") && f.d < maxD);
+  // Kern: Auktionshaus und Lager zuerst, dann die Werkhöfe so nah am Markt wie möglich
+  const kernListe = ["stadt_auktionshaus", "stadt_lager", ...STADT_KERN.slice().sort(() => rnd() - 0.5)];
+  for (const v of kernListe) besterPlatz(v, amPlatzOderHaupt(75).concat(front.filter((f) => f.art === "ring" && f.d < 75)), (f) => f.d + rnd() * 6 + (f.art === "ring" ? 8 : 0), 0.6, 1.2);
+  // Rathaus mit Aufgabentafel, Fraktionshaus gegenüber, Gasthaus an der größten Straße
+  const rathaus = besterPlatz("stadt_rathaus", amPlatzOderHaupt(85), (f) => f.d + rnd() * 4, 1, 1.5);
+  if (rathaus) besterPlatz("stadt_aufgabentafel", front.filter((f) => f.d < 95), (f) => hyp(f.x - rathaus.front[0], f.z - rathaus.front[1]), 0.2, 0.3);
+  besterPlatz("stadt_fraktionshaus", amPlatzOderHaupt(90), (f) => f.d - (rathaus ? 0.7 * hyp(f.x - rathaus.mitte[0], f.z - rathaus.mitte[1]) : 0) + rnd() * 4, 1, 1.5);
+  const breiteste = Math.max(...strassen.filter((s) => s.art === "haupt").map((s) => s.breite), 0);
+  besterPlatz("stadt_gasthaus", front.filter((f) => f.art === "haupt"), (f) => Math.abs(f.d - 48) + rnd() * 8 - (f.hb * 2 >= breiteste ? 6 : 0), 1, 1.5);
+  // Wachtürme an den Toren
+  for (const t of tore) besterPlatz("stadt_wache", front.filter((f) => f.art === "haupt" && hyp(f.x - t[0], f.z - t[1]) < 30), (f) => hyp(f.x - t[0], f.z - t[1]), 0.8, 1, { maxGefaelle: 4 });
+  // Schrein: ruhige Lage an einer Gasse, weg von den Hauptstraßen
+  const hauptPunkte = strassen.filter((s) => s.art === "haupt").flatMap((s) => s.punkte.filter((_, k) => k % 4 === 0));
+  const abstandHaupt = (f) => hauptPunkte.reduce((m, q) => Math.min(m, hyp(f.x - q[0], f.z - q[1])), 1e9);
+  besterPlatz("stadt_schrein", front.filter((f) => f.art !== "haupt" && f.art !== "platz"), (f) => Math.abs(f.d - R * 0.62) * 0.5 - Math.min(40, abstandHaupt(f)) + rnd() * 6, 1, 2.5);
+  // Vier kaufbare Wohnhäuser an Gassen, verteilt über die Stadt
+  const kaufbar = [];
+  for (const v of ["stadt_wohnhaus_1", "stadt_wohnhaus_2", "stadt_wohnhaus_3", "stadt_wohnhaus_4"]) {
+    const g = besterPlatz(v, front.filter((f) => f.art !== "haupt" && f.art !== "platz" && f.d > R * 0.38 && f.d < R * 0.85 && kaufbar.every((q) => hyp(f.x - q.mitte[0], f.z - q.mitte[1]) > 35)), () => rnd(), 1.5, 2, { kaufbar: 1 });
+    if (g) kaufbar.push(g);
+  }
+  // Füllen: Wohnhäuser entlang aller Straßen, innen dicht, außen lockerer
+  const reihen = front.map((f) => [f.d + rnd() * 30, f]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
+  for (const f of reihen) {
+    const t = f.d / R;
+    if (rnd() > (t < 0.5 ? 1 : t < 0.75 ? 0.85 : 0.6)) continue;
+    const liste = t < 0.5 ? STADT_FUELLER_INNEN : (rnd() < 0.35 ? STADT_FUELLER_INNEN : STADT_FUELLER_AUSSEN);
+    const v = liste[Math.floor(rnd() * liste.length)];
+    setzen(v, f, t < 0.5 ? zw(0.4, 1) : zw(0.8, 3), t < 0.5 ? zw(0.3, 0.9) : zw(1.2, 3.2));
+  }
+
+  const r2 = (v) => Math.round(v * 100) / 100;
+  return {
+    name: m.name || "", x: r2(cx), z: r2(cz), radius: R, variante: m.variante || 0,
+    strassen: strassen.map((s) => ({ art: s.art, breite: s.breite, ...(s.vonWeg ? { vonWeg: 1 } : {}), punkte: s.punkte.map((q) => [r2(q[0]), r2(q[1])]) })),
+    platz: platz.map((q) => [r2(q[0]), r2(q[1])]),
+    gebaeude: gebaeude.map((g) => ({ vorlage: g.vorlage, x: r2(g.x), z: r2(g.z), dreh: r2(g.dreh), ...(g.kaufbar ? { kaufbar: 1 } : {}),
+      ecken: g.ecken.map((q) => [r2(q[0]), r2(q[1])]) })),
+  };
+}
+
+function staedtePlanen(marker, welt, fortschritt) {
+  const liste = marker.filter((m) => m.typ === "stadt");
+  return liste.map((m, k) => { if (fortschritt) fortschritt(k / liste.length); return stadtPlanen(m, welt); });
+}
+
+// Export: Gassen und Platz als Weg-Textur, Gelände unter Gassen, Platz und Gebäuden einebnen.
+// Trägt die Bodenhöhe jedes Gebäudes als y ein. out = Höhen M×M, maske = Weg-Maske (wird ergänzt).
+function staedteEinarbeiten(out, M, N, staedte, maske, welt) {
+  const mpp = welt / M, h = welt / 2;
+  const px = (x) => (x + h) / mpp - 0.5;            // Meter -> Pixelmitte
+  const hBei = (x, z) => { const fx = Math.max(0, Math.min(M - 1.001, px(x))), fz = Math.max(0, Math.min(M - 1.001, px(z))); const i0 = Math.floor(fx), j0 = Math.floor(fz), tx = fx - i0, tz = fz - j0, i = j0 * M + i0;
+    return out[i] * (1 - tx) * (1 - tz) + out[i + 1] * tx * (1 - tz) + out[i + M] * (1 - tx) * tz + out[i + M + 1] * tx * tz; };
+  for (const st of staedte) {
+    // Gassen (die Hauptstraßen aus dem Wegenetz sind schon eingearbeitet) als Wege mit geglätteter Geländehöhe
+    const gassen = st.strassen.filter((s) => !s.vonWeg).map((s) => {
+      let hs = s.punkte.map((q) => hBei(q[0], q[1]));
+      for (let r = 0; r < 3; r++) hs = hs.map((v, k) => (hs[Math.max(0, k - 2)] + hs[Math.max(0, k - 1)] + v + hs[Math.min(hs.length - 1, k + 1)] + hs[Math.min(hs.length - 1, k + 2)]) / 5);
+      return { typ: "gasse", breite: s.breite, punkte: s.punkte.map((q, k) => [(q[0] + h) / (welt / N), (q[1] + h) / (welt / N), hs[k]]), bruecke: s.punkte.map(() => 0) };
+    });
+    const m2 = gassen.length ? wegeEinarbeiten(out, M, N, gassen, null, welt) : null;
+    if (m2) for (let i = 0; i < m2.length; i++) if (m2[i] > maske[i]) maske[i] = m2[i];
+    // Platz: eben auf mittlere Höhe, Kopfstein
+    const poly = st.platz;
+    if (poly && poly.length > 2) {
+      const xs = poly.map((q) => q[0]), zs = poly.map((q) => q[1]);
+      const x0 = Math.floor(px(Math.min(...xs) - 5)), x1 = Math.ceil(px(Math.max(...xs) + 5)), z0 = Math.floor(px(Math.min(...zs) - 5)), z1 = Math.ceil(px(Math.max(...zs) + 5));
+      const drin = (x, z) => { let d = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) d = !d; } return d; };
+      let summe = 0, n = 0;
+      for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) { const x = (i + 0.5) * mpp - h, z = (j + 0.5) * mpp - h; if (drin(x, z)) { summe += out[j * M + i]; n++; } }
+      const ziel = n ? summe / n : 0;
+      for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) {
+        if (i < 0 || j < 0 || i >= M || j >= M) continue;
+        const x = (i + 0.5) * mpp - h, z = (j + 0.5) * mpp - h, k = j * M + i;
+        if (drin(x, z)) { out[k] = ziel; maske[k] = 255; continue; }
+        let dmin = 1e9;
+        for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) {
+          const [ax, az] = poly[b], [bx, bz] = poly[a], dx = bx - ax, dz = bz - az, LL = dx * dx + dz * dz || 1;
+          let t = ((x - ax) * dx + (z - az) * dz) / LL; t = Math.max(0, Math.min(1, t));
+          dmin = Math.min(dmin, hyp(x - ax - t * dx, z - az - t * dz));
+        }
+        if (dmin < 5) out[k] += (ziel - out[k]) * (1 - smoothstep(0, 5, dmin));
+      }
+    }
+    // Gebäude: Grundriss + 1 m eben auf die mittlere Höhe, 3 m Böschung. Die Böschung eines Nachbarn ändert keinen Bauplatz.
+    const fest = new Set();
+    for (const g of st.gebaeude) {
+      const e = g.ecken;
+      if (!e || e.length < 4) { g.y = +hBei(st.x, st.z).toFixed(2); continue; }
+      const ux = [e[1][0] - e[0][0], e[1][1] - e[0][1]], uz = [e[3][0] - e[0][0], e[3][1] - e[0][1]];
+      const lx = hyp(...ux), lz = hyp(...uz);
+      const ax = [ux[0] / lx, ux[1] / lx], az = [uz[0] / lz, uz[1] / lz];
+      const xs = e.map((q) => q[0]), zs = e.map((q) => q[1]);
+      const i0 = Math.max(0, Math.floor(px(Math.min(...xs) - 5))), i1 = Math.min(M - 1, Math.ceil(px(Math.max(...xs) + 5)));
+      const j0 = Math.max(0, Math.floor(px(Math.min(...zs) - 5))), j1 = Math.min(M - 1, Math.ceil(px(Math.max(...zs) + 5)));
+      const abst = (x, z) => { const rx = x - e[0][0], rz = z - e[0][1], a = rx * ax[0] + rz * ax[1], b = rx * az[0] + rz * az[1];
+        const da = a < 0 ? -a : a > lx ? a - lx : 0, db = b < 0 ? -b : b > lz ? b - lz : 0; return hyp(da, db); };
+      let summe = 0, n = 0;
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (abst((i + 0.5) * mpp - h, (j + 0.5) * mpp - h) === 0) { summe += out[j * M + i]; n++; }
+      const ziel = n ? summe / n : hBei((e[0][0] + e[2][0]) / 2, (e[0][1] + e[2][1]) / 2);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const d = abst((i + 0.5) * mpp - h, (j + 0.5) * mpp - h), k = j * M + i;
+        if (d === 0) { out[k] = ziel; fest.add(k); } else if (fest.has(k)) continue; else if (d <= 1) out[k] = ziel; else if (d < 4) out[k] += (ziel - out[k]) * (1 - smoothstep(1, 4, d));
+      }
+      g.y = +ziel.toFixed(2);
+    }
+  }
+  return staedte;
 }
 </script>
 <script>// ===== Minimaler ZIP-Schreiber/-Leser (ohne externe Bibliothek) =====
@@ -3306,6 +4273,7 @@ function markerBei(cx, cy) {
 function markerGeaendert() {
   if (markerZustand.ressourcen) { markerZustand.ressourcenAlt = true; ressourcenInfo(); }
   if (wegeZustand.liste && !wegeZustand.alt) { wegeZustand.alt = true; wegeInfo(); }
+  if (staedteZustand.liste && !staedteZustand.alt) { staedteZustand.alt = true; staedteInfo(); }
   markerPanel();
   ansicht.zeichne();
 }
@@ -3313,6 +4281,7 @@ function markerGeaendert() {
 // ---------- Maus ----------
 function markerDown(cx, cy, e) {
   const w = zustand.werkzeug;
+  if (w.startsWith("marker:weg")) { wegeDown(cx, cy); return; }
   const k = markerBei(cx, cy);
   if (w === "marker:auswahl" || k >= 0) {
     markerZustand.auswahl = k;
@@ -3330,6 +4299,7 @@ function markerDown(cx, cy, e) {
   markerGeaendert();
 }
 function markerMove(cx, cy) {
+  if (wegeMove(cx, cy)) return;
   const z = markerZustand.ziehen; if (!z) return;
   const m = markerZustand.liste[z.k];
   if (z.drehen) m.winkel = Math.atan2(cy - m.y, cx - m.x);
@@ -3337,6 +4307,7 @@ function markerMove(cx, cy) {
   ansicht.zeichne();
 }
 function markerUp() {
+  wegeUp();
   if (markerZustand.ziehen) { markerZustand.ziehen = null; markerGeaendert(); }
 }
 function markerLoeschen() {
@@ -3350,6 +4321,7 @@ function markerLoeschen() {
 function markerZeichnen(ctx, ox, oy, z) {
   const P = (x, y) => [ox + x * z, oy + y * z];
   wegeZeichnen(ctx, ox, oy, z);
+  staedteZeichnen(ctx, ox, oy, z);
   // Ressourcen-Punkte
   const r = markerZustand.ressourcen;
   if (r && markerZustand.zeigen) {
@@ -3402,7 +4374,7 @@ function markerZeichnen(ctx, ox, oy, z) {
   });
   // halbtransparente Vorschau des Markers, der gesetzt wird
   const w = zustand.werkzeug;
-  if (ansicht.maus && w.startsWith("marker:") && w !== "marker:auswahl" && !markerZustand.ziehen) {
+  if (ansicht.maus && w.startsWith("marker:") && w !== "marker:auswahl" && !w.startsWith("marker:weg") && !markerZustand.ziehen) {
     const r = ctx.canvas.getBoundingClientRect(), mx = ansicht.maus[0] - r.left, my = ansicht.maus[1] - r.top;
     const [cx, cy] = ansicht.zuZelle(ansicht.maus[0], ansicht.maus[1]);
     if (markerBei(cx, cy) < 0) {
@@ -3442,9 +4414,11 @@ function markerPanel() {
       <label class="regler"><span>Länge</span><output>${m.laenge} m</output><input id="mk-laenge" type="range" min="15" max="300" step="5" value="${m.laenge}"></label>
       <label class="regler"><span>Drehung</span><output>${Math.round(m.winkel * 180 / Math.PI)}°</output><input id="mk-winkel" type="range" min="-180" max="180" step="1" value="${Math.round(m.winkel * 180 / Math.PI)}"></label>`;
   }
+  if (m.typ === "stadt" && staedteZustand.liste) html += `<div class="reihe"><button id="mk-variante">Neue Variante</button><span class="hinweis" style="align-self:center">Variante ${m.variante || 0}</span></div>`;
   html += `<div class="hinweis">Position: ${Math.round(m.x * ZELLE - N * ZELLE / 2)} / ${Math.round(m.y * ZELLE - N * ZELLE / 2)} m · Höhe ${zustand.H[Math.round(m.y) * N + Math.round(m.x)]?.toFixed(1)} m</div>`;
   el.innerHTML = html;
   $("mk-del").onclick = markerLoeschen;
+  if ($("mk-variante")) $("mk-variante").onclick = () => { m.variante = (m.variante || 0) + 1; staedtePlanenStarten(m); };
   const bind = (id, f) => { const i = $(id); if (i) i.addEventListener("input", () => { f(i); const o = i.parentElement.querySelector("output"); if (o) o.textContent = id === "mk-winkel" ? `${i.value}°` : `${i.value} m`; ansicht.zeichne(); }); if (i) i.addEventListener("change", () => markerGeaendert()); };
   bind("mk-name", (i) => (m.name = i.value));
   bind("mk-radius", (i) => (m.radius = +i.value));
@@ -3544,69 +4518,270 @@ function markerAufbauen() {
   }
   window.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
-    if ((e.key === "Delete" || e.key === "Backspace") && zustand.werkzeug.startsWith("marker")) { e.preventDefault(); markerLoeschen(); }
+    if ((e.key === "Delete" || e.key === "Backspace") && zustand.werkzeug.startsWith("marker") && !zustand.werkzeug.startsWith("marker:weg")) { e.preventDefault(); markerLoeschen(); }
   });
-  markerPanel(); ressourcenInfo(); wegeAufbauen();
+  markerPanel(); ressourcenInfo(); wegeAufbauen(); staedteAufbauen();
 }
 
 // ===== Wege & Straßen =====
-const wegeZustand = { liste: null, zeigen: true, alt: false };
+// liste: [{ typ, breite, punkte: [[x, y, h]] (Zellen, m), bruecke: [bool je Segment k-1 -> k], hand?: true }]
+// hand = von Hand gezogen oder bearbeitet: bleibt beim Neu-Generieren erhalten und wird vom Netz mitbenutzt.
+const WEG_ARTEN = {
+  strasse: { name: "Landstraße", farbe: "#e9cf96", min: 3 },
+  weg:     { name: "Weg",        farbe: "#f4ead2", min: 2 },
+  pfad:    { name: "Pfad",       farbe: "#cfe0b0", min: 1.3 },
+};
+const wegeZustand = { liste: null, zeigen: true, alt: false, auswahl: -1, ziehen: null, neu: null, neuTyp: "weg", folgen: true, rechnet: false, undo: [] };
 
 function wegeZeichnen(ctx, ox, oy, z) {
-  const w = wegeZustand.liste; if (!w || !wegeZustand.zeigen) return;
+  const w = wegeZustand.liste;
   const P = (q) => [ox + q[0] * z, oy + q[1] * z];
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  const zug = (sel, breite, farbe, nurBr) => {
-    for (const s of w) {
-      if (!sel(s)) continue;
-      ctx.strokeStyle = farbe; ctx.lineWidth = breite(s);
-      ctx.beginPath();
-      for (let k = 1; k < s.punkte.length; k++) {
-        if (nurBr !== undefined && !!s.bruecke[k] !== nurBr) continue;
-        const [x0, y0] = P(s.punkte[k - 1]), [x1, y1] = P(s.punkte[k]);
-        ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
-      }
-      ctx.stroke();
+  const linie = (s, breite, farbe, nurBr) => {
+    ctx.strokeStyle = farbe; ctx.lineWidth = breite;
+    ctx.beginPath();
+    for (let k = 1; k < s.punkte.length; k++) {
+      if (nurBr !== undefined && !!s.bruecke[k] !== nurBr) continue;
+      const [x0, y0] = P(s.punkte[k - 1]), [x1, y1] = P(s.punkte[k]);
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
     }
+    ctx.stroke();
   };
-  const bs = (s) => Math.max(s.typ === "strasse" ? 3 : 1.6, s.breite / ZELLE * z);
-  zug(() => true, (s) => bs(s) + 2.5, "rgba(40,28,14,.85)");
-  zug((s) => s.typ === "weg", bs, "#f4ead2", false);
-  zug((s) => s.typ === "strasse", bs, "#e9cf96", false);
-  zug(() => true, (s) => bs(s) + 1, "#c8432f", true);
+  const bs = (s) => Math.max((WEG_ARTEN[s.typ] || WEG_ARTEN.weg).min, s.breite / ZELLE * z);
+  if (w && wegeZustand.zeigen) {
+    for (const s of w) linie(s, bs(s) + 2.5, "rgba(40,28,14,.85)");
+    for (const typ of ["pfad", "weg", "strasse"]) for (const s of w) if (s.typ === typ) linie(s, bs(s), WEG_ARTEN[typ].farbe, false);
+    for (const s of w) linie(s, bs(s) + 1, "#c8432f", true);
+    // Auswahl: hervorheben und die Punkte zeigen, die sich ziehen lassen
+    const sel = w[wegeZustand.auswahl];
+    if (sel && zustand.werkzeug.startsWith("marker:weg")) {
+      linie(sel, bs(sel) + 6, "rgba(90,170,255,.55)");
+      linie(sel, bs(sel), WEG_ARTEN[sel.typ].farbe);
+      if (z > 0.9) {
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = "#2a6fd6"; ctx.lineWidth = 1.5;
+        const schritt = Math.max(1, Math.round(10 / z));
+        for (let k = 0; k < sel.punkte.length; k += schritt) {
+          const [px, py] = P(sel.punkte[k]); ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      }
+    }
+  }
+  // Weg, der gerade gezogen wird
+  const nw = wegeZustand.neu;
+  if (nw) {
+    if (nw.punkte.length > 1) linie(nw, bs(nw) + 4, "rgba(90,170,255,.8)"), linie(nw, bs(nw), WEG_ARTEN[nw.typ].farbe);
+    if (ansicht.maus && !wegeZustand.rechnet) {
+      const r = ctx.canvas.getBoundingClientRect(), [cx, cy] = wegFangen(...ansicht.zuZelle(ansicht.maus[0], ansicht.maus[1]));
+      const [x0, y0] = P(nw.punkte[nw.punkte.length - 1]);
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(ox + cx * z, oy + cy * z); ctx.stroke(); ctx.setLineDash([]);
+      void r;
+    }
+  }
   ctx.lineCap = "butt";
 }
 
 function wegeInfo() {
   const w = wegeZustand.liste, el = $("wege-info");
-  if (!w) { el.innerHTML = "Noch keine Wege generiert."; return; }
-  const km = { strasse: 0, weg: 0 }, brListe = [];
+  if (!w) { el.innerHTML = "Noch keine Wege generiert."; wegePanel(); return; }
+  const km = { strasse: 0, weg: 0, pfad: 0 }, brListe = [];
   for (const s of w) for (let k = 1; k < s.punkte.length; k++) {
-    if (!s.bruecke[k]) km[s.typ] += Math.hypot(s.punkte[k][0] - s.punkte[k - 1][0], s.punkte[k][1] - s.punkte[k - 1][1]) * ZELLE;
+    if (!s.bruecke[k]) km[s.typ] = (km[s.typ] || 0) + Math.hypot(s.punkte[k][0] - s.punkte[k - 1][0], s.punkte[k][1] - s.punkte[k - 1][1]) * ZELLE;
     if (s.bruecke[k] && !s.bruecke[k - 1]) {
       const m = [(s.punkte[k][0] + s.punkte[k - 1][0]) / 2, (s.punkte[k][1] + s.punkte[k - 1][1]) / 2];
       if (!brListe.some((q) => Math.hypot(q[0] - m[0], q[1] - m[1]) < 2)) brListe.push(m);   // gemeinsam genutzte Brücken nur einmal
     }
   }
-  const br = brListe.length;
-  el.innerHTML = `${(km.strasse / 1000).toFixed(1)} km Straße · ${(km.weg / 1000).toFixed(1)} km Weg · ${br} Brücken` +
+  const hand = w.filter((s) => s.hand).length;
+  el.innerHTML = `${(km.strasse / 1000).toFixed(1)} km Landstraße · ${(km.weg / 1000).toFixed(1)} km Weg · ${(km.pfad / 1000).toFixed(1)} km Pfad · ${brListe.length} Brücken` +
+    (hand ? `<br>${hand} von Hand gezogen oder bearbeitet (bleiben beim Neu-Generieren)` : "") +
     (wegeZustand.alt ? `<br><b style="color:var(--akzent)">Karte/Marker geändert – neu generieren?</b>` : "");
+  wegePanel();
 }
 
-async function wegeGenerierenStarten() {
-  if (!markerZustand.liste.some((m) => m.typ === "stadt" || m.typ === "dorf")) { status("Erst mindestens eine Stadt oder ein Dorf setzen"); return; }
-  beschaeftigt(true);
+function wegeParameter() {
   const wp = {};
-  for (const k of ["strasse_steigung", "weg_steigung", "bruecke_max", "extra"]) wp[k] = parseFloat($("p-" + k).value);
+  for (const k of ["strasse_steigung", "weg_steigung", "pfad_steigung", "bruecke_max", "extra"]) wp[k] = parseFloat($("p-" + k).value);
   // Zentralberg (Region 250) frei von Wegen halten
   if ($("wege-ohne-berg").checked && regionenZustand.REG) {
     wp.sperre = new Uint8Array(N * N);
     for (let i = 0; i < N * N; i++) if (regionenZustand.REG[i] === REGION_BERG) wp.sperre[i] = 1;
   }
+  if (zustand.FM) wp.FM = zustand.FM;
+  return wp;
+}
+
+async function wegeGenerierenStarten() {
+  if (!markerZustand.liste.some((m) => m.typ === "stadt" || m.typ === "dorf")) { status("Erst mindestens eine Stadt oder ein Dorf setzen"); return; }
+  beschaeftigt(true);
+  wegeUndoPunkt();
+  const wp = wegeParameter();
+  const feste = (wegeZustand.liste || []).filter((s) => s.hand);
+  wp.feste = feste;
   const r = await auftrag({ auftrag: "wege", H: hoeheMitSeen(), E: effektiveBiome(), N, zelle: ZELLE, marker: markerZustand.liste, wp, schwelle: FLUSS_SCHWELLE });
-  wegeZustand.liste = r.w; wegeZustand.alt = false;
+  wegeZustand.liste = feste.concat(r.w); wegeZustand.alt = false; wegeZustand.auswahl = -1;
+  if (staedteZustand.liste) { staedteZustand.alt = true; staedteInfo(); }
   ressourcenAufWegenEntfernen();
-  wegeInfo(); ansicht.zeichne(); dreiDVeraltet(); status("Wege generiert"); beschaeftigt(false);
+  wegeInfo(); ansicht.zeichne(); dreiDVeraltet(); status(`Wege generiert` + (feste.length ? ` – ${feste.length} eigene Wege behalten` : "")); beschaeftigt(false);
+}
+
+// ---------- Wege von Hand bearbeiten ----------
+function wegeUndoPunkt() {
+  wegeZustand.undo.push(wegeZustand.liste ? structuredClone(wegeZustand.liste) : null);
+  if (wegeZustand.undo.length > 30) wegeZustand.undo.shift();
+}
+function wegeRueckgaengig() {
+  if (wegeZustand.neu) { wegeZustand.neu = null; ansicht.zeichne(); return; }
+  if (!wegeZustand.undo.length) { status("Nichts zum Rückgängigmachen bei den Wegen"); return; }
+  wegeZustand.liste = wegeZustand.undo.pop(); wegeZustand.auswahl = -1;
+  wegeInfo(); ansicht.zeichne(); dreiDVeraltet(); status("Weg-Änderung rückgängig gemacht");
+}
+function wegeGeaendert() {
+  ressourcenAufWegenEntfernen();
+  if (staedteZustand.liste && !staedteZustand.alt) { staedteZustand.alt = true; staedteInfo(); }
+  wegeInfo(); ansicht.zeichne(); dreiDVeraltet();
+}
+
+// nächster Weg unter dem Zeiger (Abstand in Bildschirmpixeln): { s, k (nächster Punkt), d }
+function wegBei(cx, cy, maxPx = 9) {
+  const w = wegeZustand.liste; if (!w) return null;
+  let best = null;
+  w.forEach((s, si) => {
+    const tol = maxPx / ansicht.zoom + s.breite / ZELLE / 2;
+    for (let k = 0; k < s.punkte.length; k++) {
+      const d = Math.hypot(s.punkte[k][0] - cx, s.punkte[k][1] - cy);
+      if (d <= tol && (!best || d < best.d)) best = { s: si, k, d };
+    }
+  });
+  return best;
+}
+// Zeiger an Wegpunkte und Ortsmitten heften, damit neue Wege sauber anschließen
+function wegFangen(cx, cy) {
+  const t = wegBei(cx, cy, 12);
+  if (t) { const q = wegeZustand.liste[t.s].punkte[t.k]; return [q[0], q[1]]; }
+  for (const m of markerZustand.liste) if (m.typ !== "feld" && Math.hypot(m.x - cx, m.y - cy) * ansicht.zoom < 14) return [m.x, m.y];
+  return [cx, cy];
+}
+// Geländehöhen neu abtasten und Steigung begrenzen; Punkte auf höchstens 1 Zelle Abstand bringen (Brücken bleiben gerade)
+function wegNeuBerechnen(s) {
+  const P = [s.punkte[0]], B = [false];
+  for (let k = 1; k < s.punkte.length; k++) {
+    const a = P[P.length - 1], b = s.punkte[k], br = !!s.bruecke[k], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (!br && d < 0.35 && k < s.punkte.length - 1) continue;            // zusammengeschobene Punkte ausdünnen
+    const nn = br ? 1 : Math.max(1, Math.round(d / 1.0));
+    for (let j = 1; j <= nn; j++) { P.push([a[0] + (b[0] - a[0]) * j / nn, a[1] + (b[1] - a[1]) * j / nn, 0]); B.push(br); }
+  }
+  for (const q of P) q[2] = hoeheBilinear(zustand.H, N, q[0], q[1]);
+  wegHoehenSetzen(P, B, ZELLE, wegSteigung(wegeParameter(), s.typ));
+  s.punkte = P.map((q) => q.map((v) => +v.toFixed(2))); s.bruecke = B;
+  s.breite = WEG_BREITE[s.typ];
+}
+
+function wegeDown(cx, cy) {
+  const w = zustand.werkzeug;
+  if (w === "marker:weg-neu") { wegPunktSetzen(cx, cy); return; }
+  // Auswahl: Punkt des gewählten Wegs ziehen, sonst Weg auswählen
+  const sel = wegeZustand.liste && wegeZustand.liste[wegeZustand.auswahl];
+  const t = wegBei(cx, cy);
+  if (sel && t && t.s === wegeZustand.auswahl) {
+    wegeUndoPunkt();
+    wegeZustand.ziehen = { k: t.k, start: sel.punkte.map((q) => q.slice()), x0: cx, y0: cy };
+  } else wegeZustand.auswahl = t ? t.s : -1;
+  wegePanel(); ansicht.zeichne();
+}
+function wegeMove(cx, cy) {
+  const z = wegeZustand.ziehen; if (!z) return false;
+  const s = wegeZustand.liste[wegeZustand.auswahl];
+  const dx = cx - z.x0, dy = cy - z.y0;
+  // weicher Zug: Nachbarpunkte folgen mit Gauß-Abfall (≈ 70 m), Brücken bleiben stehen
+  const sigma = Math.max(3, 70 / ZELLE);
+  for (let j = 0; j < s.punkte.length; j++) {
+    const fest = s.bruecke[j] || s.bruecke[j + 1];
+    const g = fest ? 0 : Math.exp(-(((j - z.k) / sigma) ** 2));
+    if (g < 0.01) { s.punkte[j][0] = z.start[j][0]; s.punkte[j][1] = z.start[j][1]; continue; }
+    s.punkte[j][0] = z.start[j][0] + dx * g; s.punkte[j][1] = z.start[j][1] + dy * g;
+  }
+  ansicht.zeichne();
+  return true;
+}
+function wegeUp() {
+  if (!wegeZustand.ziehen) return;
+  const s = wegeZustand.liste[wegeZustand.auswahl];
+  wegeZustand.ziehen = null;
+  wegNeuBerechnen(s); s.hand = true;
+  wegeGeaendert(); status("Weg verschoben");
+}
+function wegLoeschen() {
+  if (!wegeZustand.liste || wegeZustand.auswahl < 0) return;
+  wegeUndoPunkt();
+  wegeZustand.liste.splice(wegeZustand.auswahl, 1); wegeZustand.auswahl = -1;
+  wegeGeaendert(); status("Weg gelöscht");
+}
+function wegArtSetzen(typ) {
+  const s = wegeZustand.liste && wegeZustand.liste[wegeZustand.auswahl]; if (!s || s.typ === typ) return;
+  wegeUndoPunkt();
+  s.typ = typ; s.hand = true; wegNeuBerechnen(s);
+  wegeGeaendert(); status(`Weg ist jetzt: ${WEG_ARTEN[typ].name}`);
+}
+
+// Weg ziehen: jeder Klick hängt ein Stück an (dem Gelände folgend oder gerade), Doppelklick/Enter beendet, Esc bricht ab
+async function wegPunktSetzen(cx, cy) {
+  if (wegeZustand.rechnet) return;
+  const [x, y] = wegFangen(cx, cy);
+  const nw = wegeZustand.neu;
+  if (!nw) { wegeZustand.neu = { typ: wegeZustand.neuTyp, breite: WEG_BREITE[wegeZustand.neuTyp], punkte: [[x, y, 0]], bruecke: [false] }; ansicht.zeichne(); return; }
+  const a = nw.punkte[nw.punkte.length - 1];
+  if (Math.hypot(x - a[0], y - a[1]) < 0.5) return;
+  let stueck = null;
+  if (wegeZustand.folgen) {
+    wegeZustand.rechnet = true; status("Weg wird berechnet …");
+    const wp = wegeParameter();
+    wp.feste = wegeZustand.liste || [];
+    wp.route = { von: [a[0], a[1]], nach: [x, y], typ: nw.typ };
+    const r = await auftrag({ auftrag: "wege", H: hoeheMitSeen(), E: effektiveBiome(), N, zelle: ZELLE, marker: markerZustand.liste, wp, schwelle: FLUSS_SCHWELLE });
+    wegeZustand.rechnet = false;
+    if (!wegeZustand.neu) return;                                   // abgebrochen
+    stueck = r.w[0] || null;
+    if (!stueck) { status("Kein Weg gefunden (Ziel im Wasser, zu steil oder gesperrt) – anderen Punkt wählen oder „folgen dem Gelände“ ausschalten"); ansicht.zeichne(); return; }
+    else { stueck.punkte[0] = [a[0], a[1], 0]; stueck.punkte[stueck.punkte.length - 1] = [x, y, 0]; status("Stück angehängt – weiter klicken, Doppelklick oder Enter beendet"); }
+  }
+  if (!stueck) stueck = { punkte: [[a[0], a[1], 0], [x, y, 0]], bruecke: [false, false] };
+  for (let k = 1; k < stueck.punkte.length; k++) { nw.punkte.push(stueck.punkte[k]); nw.bruecke.push(!!stueck.bruecke[k]); }
+  wegNeuBerechnen(nw);
+  ansicht.zeichne();
+}
+function wegFertig() {
+  const nw = wegeZustand.neu; wegeZustand.neu = null;
+  if (!nw || nw.punkte.length < 2) { ansicht.zeichne(); return; }
+  wegeUndoPunkt();
+  nw.hand = true;
+  if (!wegeZustand.liste) wegeZustand.liste = [];
+  wegeZustand.liste.push(nw); wegeZustand.auswahl = wegeZustand.liste.length - 1;
+  wegeGeaendert(); status(`${WEG_ARTEN[nw.typ].name} angelegt`);
+}
+
+function wegePanel() {
+  const el = $("wege-panel"); if (!el) return;
+  const s = wegeZustand.liste && wegeZustand.liste[wegeZustand.auswahl];
+  if (zustand.werkzeug === "marker:weg-neu") {
+    el.innerHTML = `<div class="hinweis">Klicke den Anfang und dann weitere Punkte. Jedes Stück sucht sich ${wegeZustand.folgen ? "seinen Weg durchs Gelände" : "den geraden Weg"}. Doppelklick oder Enter beendet, Esc bricht ab. Anfang und Ende rasten an Wegen und Orten ein.</div>`;
+  } else if (s) {
+    let len = 0; for (let k = 1; k < s.punkte.length; k++) len += Math.hypot(s.punkte[k][0] - s.punkte[k - 1][0], s.punkte[k][1] - s.punkte[k - 1][1]) * ZELLE;
+    el.innerHTML = `<div class="reihe"><select id="weg-art">${Object.entries(WEG_ARTEN).map(([k, a]) => `<option value="${k}"${k === s.typ ? " selected" : ""}>${a.name}</option>`).join("")}</select>` +
+      `<button id="weg-loeschen" style="flex:0 0 auto">Löschen</button></div>` +
+      `<div class="hinweis">${(len / 1000).toFixed(2)} km${s.hand ? " · von Hand" : ""}. Ziehe einen Punkt, um den Weg zu verschieben (Brücken bleiben stehen). Entf löscht, Strg+Z macht rückgängig.</div>`;
+    $("weg-art").onchange = (e) => wegArtSetzen(e.target.value);
+    $("weg-loeschen").onclick = wegLoeschen;
+  } else if (zustand.werkzeug === "marker:weg-auswahl") {
+    el.innerHTML = `<div class="hinweis">Klicke einen Weg an, um ihn zu bearbeiten.</div>`;
+  } else el.innerHTML = "";
+}
+
+function wegeCursor(cx, cy) {
+  if (zustand.werkzeug === "marker:weg-neu") return wegeZustand.rechnet ? "progress" : "crosshair";
+  if (wegeZustand.ziehen) return "grabbing";
+  const t = wegBei(cx, cy);
+  return t ? (t.s === wegeZustand.auswahl ? "grab" : "pointer") : "default";
 }
 
 // Ressourcen, die auf einer Straße/einem Weg stehen, herausnehmen (ohne neu zu verteilen)
@@ -3638,21 +4813,118 @@ function ressourcenAufWegenEntfernen() {
 // Wege in Welt-Koordinaten (Meter, Mitte 0) für Godot
 function wegeExport() {
   const h = N * ZELLE / 2;
-  return (wegeZustand.liste || []).map((s) => ({ typ: s.typ, breite: s.breite,
+  return (wegeZustand.liste || []).map((s) => ({ typ: s.typ, breite: s.breite, ...(s.hand ? { hand: 1 } : {}),
     punkte: s.punkte.map((q) => [+(q[0] * ZELLE - h).toFixed(2), +q[2].toFixed(2), +(q[1] * ZELLE - h).toFixed(2)]),
     bruecke: s.bruecke.map((b) => (b ? 1 : 0)) }));
 }
 
 function wegeAufbauen() {
   $("wege-generieren").onclick = wegeGenerierenStarten;
-  $("wege-entfernen").onclick = () => { wegeZustand.liste = null; wegeInfo(); ansicht.zeichne(); };
+  $("wege-entfernen").onclick = () => {
+    const hand = (wegeZustand.liste || []).filter((s) => s.hand).length;
+    if (hand && !confirm(`Alle Wege entfernen, auch die ${hand} von Hand gezogenen?`)) return;
+    wegeUndoPunkt(); wegeZustand.liste = null; wegeZustand.auswahl = -1; wegeInfo(); ansicht.zeichne();
+  };
   $("wege-zeigen").onchange = (e) => { wegeZustand.zeigen = e.target.checked; ansicht.zeichne(); };
-  for (const k of ["strasse_steigung", "weg_steigung", "bruecke_max", "extra"]) {
+  for (const k of ["strasse_steigung", "weg_steigung", "pfad_steigung", "bruecke_max", "extra"]) {
     const i = $("p-" + k), o = i.parentElement.querySelector("output");
     const f = () => (o.textContent = k.endsWith("steigung") ? `${i.value} %` : k === "bruecke_max" ? `${i.value} m` : i.value);
     i.addEventListener("input", f); f();
   }
+  const ww = $("wege-werkzeuge");
+  const knopf = (id, html, titel) => { const b = document.createElement("button"); b.className = "werkzeug biom"; b.dataset.w = id; b.innerHTML = html; b.title = titel; b.onclick = () => { waehle(id); wegePanel(); }; ww.appendChild(b); };
+  knopf("marker:weg-auswahl", "↖ Bearbeiten", "Weg anklicken, Punkte ziehen, Art ändern, löschen");
+  knopf("marker:weg-neu", "✎ Weg ziehen", "Neuen Weg Punkt für Punkt ziehen");
+  for (const r of document.querySelectorAll("input[name=weg-neu-art]")) r.onchange = () => { if (r.checked) wegeZustand.neuTyp = r.value; if (wegeZustand.neu) { wegeZustand.neu.typ = r.value; wegNeuBerechnen(wegeZustand.neu); ansicht.zeichne(); } };
+  $("weg-folgen").onchange = (e) => { wegeZustand.folgen = e.target.checked; wegePanel(); };
+  karte.addEventListener("dblclick", () => { if (zustand.werkzeug === "marker:weg-neu") wegFertig(); });
+  // eigene Tasten, solange ein Weg-Werkzeug aktiv ist (vor den Tasten des Geländes)
+  window.addEventListener("keydown", (e) => {
+    if (!zustand.werkzeug.startsWith("marker:weg")) return;
+    if ((e.target.tagName === "INPUT" && e.target.type !== "range" && e.target.type !== "checkbox" && e.target.type !== "radio") || e.target.tagName === "SELECT") return;
+    let fertig = true;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") wegeRueckgaengig();
+    else if (e.key === "Enter") wegFertig();
+    else if (e.key === "Escape") { wegeZustand.neu = null; ansicht.zeichne(); }
+    else if ((e.key === "Delete" || e.key === "Backspace") && zustand.werkzeug === "marker:weg-auswahl") wegLoeschen();
+    else fertig = false;
+    if (fertig) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   wegeInfo();
+}
+
+// ---------- Städte planen (Planer in staedte.js) ----------
+const staedteZustand = { liste: null, zeigen: true, alt: false };
+const STADT_FARBEN = { kern: "#d9822b", amt: "#e8c547", kaufbar: "#4f8fd8", haus: "#3a4048", strasse: "#efe6d2", rand: "rgba(40,28,14,.8)" };
+
+function staedteInfo() {
+  const el = $("staedte-info"); if (!el) return;
+  const l = staedteZustand.liste;
+  if (!l) { el.innerHTML = "Noch keine Städte geplant."; return; }
+  const haeuser = l.reduce((s, st) => s + st.gebaeude.length, 0);
+  const fehlt = l.map((st) => [st, ["stadt_rathaus", "stadt_gasthaus", "stadt_fraktionshaus", "stadt_auktionshaus", "stadt_lager", ...STADT_KERN].filter((v) => !st.gebaeude.some((g) => g.vorlage === v))]).filter((q) => q[1].length);
+  el.innerHTML = `${l.length} Städte · ${haeuser} Gebäude` +
+    (fehlt.length ? `<br>Kein Platz für: ${fehlt.map(([st, v]) => `${st.name || "?"}: ${v.map((x) => STADT_VORLAGEN[x].name).join(", ")}`).join(" · ")}` : "") +
+    (staedteZustand.alt ? `<br><b style="color:var(--akzent)">Marker oder Wege geändert – neu planen?</b>` : "");
+}
+
+function staedteWelt() {
+  const nass = new Uint8Array(N * N);
+  for (let i = 0; i < N * N; i++) nass[i] = (zustand.FM && zustand.FM[i]) || (regionenZustand.SEE && regionenZustand.SEE[i]) ? 1 : 0;
+  return { H: zustand.H.slice(), N, zelle: ZELLE, nass, wege: wegeZustand.liste || [], seed: params().seed };
+}
+
+// nur = ein Stadt-Marker (neue Variante) oder alle
+async function staedtePlanenStarten(nur) {
+  const marker = nur ? [nur] : markerZustand.liste.filter((m) => m.typ === "stadt");
+  if (!marker.length) { status("Erst mindestens eine Stadt setzen"); return; }
+  beschaeftigt(true);
+  const r = await auftrag({ auftrag: "staedte", marker, ...staedteWelt() });
+  if (nur) {
+    const alt = staedteZustand.liste || [];
+    const k = alt.findIndex((st) => Math.hypot(st.x - r.s[0].x, st.z - r.s[0].z) < 1);
+    if (k >= 0) alt[k] = r.s[0]; else alt.push(r.s[0]);
+    staedteZustand.liste = alt;
+  } else { staedteZustand.liste = r.s; staedteZustand.alt = false; }
+  staedteInfo(); markerPanel(); ansicht.zeichne();
+  status(nur ? `${nur.name || "Stadt"}: Variante ${nur.variante || 0}` : `${r.s.length} Städte geplant`);
+  beschaeftigt(false);
+}
+
+function staedteZeichnen(ctx, ox, oy, z) {
+  const l = staedteZustand.liste;
+  if (!l || !staedteZustand.zeigen || z < 0.6) return;
+  const h = N * ZELLE / 2, P = (q) => [ox + (q[0] + h) / ZELLE * z, oy + (q[1] + h) / ZELLE * z];
+  const W = ctx.canvas.width, Hh = ctx.canvas.height;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (const st of l) {
+    const [mx, my] = P([st.x, st.z]), rr = st.radius / ZELLE * z;
+    if (mx + rr < 0 || my + rr < 0 || mx - rr > W || my - rr > Hh) continue;
+    const poly = (pts, fill, stroke) => { ctx.beginPath(); pts.forEach((q, k) => { const [x, y] = P(q); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); } };
+    for (const s of st.strassen) if (!s.vonWeg) {
+      ctx.strokeStyle = STADT_FARBEN.strasse; ctx.lineWidth = Math.max(1, s.breite / ZELLE * z);
+      ctx.beginPath(); s.punkte.forEach((q, k) => { const [x, y] = P(q); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+    }
+    if (st.platz) poly(st.platz, STADT_FARBEN.strasse, null);
+    for (const g of st.gebaeude) {
+      if (!g.ecken || g.ecken.length < 4) continue;
+      const v = STADT_VORLAGEN[g.vorlage] || {};
+      poly(g.ecken, g.kaufbar ? STADT_FARBEN.kaufbar : v.kern ? STADT_FARBEN.kern : v.amt ? STADT_FARBEN.amt : STADT_FARBEN.haus, z > 2 ? STADT_FARBEN.rand : null);
+    }
+    if (z > 3) {
+      ctx.font = "11px sans-serif"; ctx.fillStyle = "#111"; ctx.textAlign = "center";
+      for (const g of st.gebaeude) { const v = STADT_VORLAGEN[g.vorlage]; if (!v || !(v.kern || v.amt) || !g.ecken.length) continue;
+        const c = P([(g.ecken[0][0] + g.ecken[2][0]) / 2, (g.ecken[0][1] + g.ecken[2][1]) / 2]); ctx.fillText(v.name, c[0], c[1] + 4); }
+    }
+  }
+  ctx.lineCap = "butt";
+}
+
+function staedteAufbauen() {
+  $("staedte-planen").onclick = () => staedtePlanenStarten(null);
+  $("staedte-entfernen").onclick = () => { staedteZustand.liste = null; staedteInfo(); markerPanel(); ansicht.zeichne(); };
+  $("staedte-zeigen").onchange = (e) => { staedteZustand.zeigen = e.target.checked; ansicht.zeichne(); };
+  staedteInfo();
 }
 </script>
 <script>// ===== Regionen: Nebeninsel, Zentralberg, Seen, Fraktionsregionen, Siedlungsvorschläge, Varianten =====
@@ -4605,7 +5877,8 @@ karte.addEventListener("pointermove", (e) => {
   const [cx, cy] = ansicht.zuZelle(e.clientX, e.clientY);
   if (strich) { strich.cx = cx; strich.cy = cy; }
   markerMove(cx, cy);
-  if (zustand.werkzeug.startsWith("marker:")) {
+  if (zustand.werkzeug.startsWith("marker:weg")) karte.style.cursor = wegeCursor(cx, cy);
+  else if (zustand.werkzeug.startsWith("marker:")) {
     // Zeiger: Hand über vorhandenem Marker (verschieben möglich), sonst Fadenkreuz zum Setzen
     karte.style.cursor = markerZustand.ziehen ? "grabbing" : markerBei(cx, cy) >= 0 ? "grab" : (zustand.werkzeug === "marker:auswahl" ? "default" : "crosshair");
   }
@@ -4733,8 +6006,8 @@ async function projektSpeichern() {
     ...(regionenZustand.SEE ? [{ name: "seen.u8", daten: regionenZustand.SEE }] : []),
     { name: "marker.json", daten: textBytes(JSON.stringify(markerZustand.liste)) },
     ...(markerZustand.ressourcen ? [{ name: "ressourcen.json", daten: textBytes(JSON.stringify(markerZustand.ressourcen)) }] : []),
-    ...(wegeZustand.liste ? [{ name: "wege.json", daten: textBytes(JSON.stringify(wegeExport())) }] : []),
     ...(wegeZustand.liste ? [{ name: "wege.json", daten: textBytes(JSON.stringify(wegeZustand.liste)) }] : []),
+    ...(staedteZustand.liste ? [{ name: "staedte.json", daten: textBytes(JSON.stringify(staedteZustand.liste)) }] : []),
     ...(flussZustand.liste ? [{ name: "fluesse.json", daten: textBytes(JSON.stringify(flussZustand.liste)) }] : []),
     ...(zustand.FM ? [{ name: "flussmaske.u8", daten: zustand.FM }] : []),
   ]), `welt_projekt_${meta.params.seed}.zip`);
@@ -4758,12 +6031,13 @@ async function projektLaden(datei) {
     markerZustand.liste = lies("marker.json") || []; markerZustand.auswahl = -1;
     markerZustand.ressourcen = lies("ressourcen.json"); markerZustand.ressourcenAlt = false;
     wegeZustand.liste = lies("wege.json"); wegeZustand.alt = false;
+    staedteZustand.liste = lies("staedte.json"); staedteZustand.alt = false;
     flussZustand.liste = lies("fluesse.json");
     zustand.FM = z["flussmaske.u8"] && z["flussmaske.u8"].length === N * N ? z["flussmaske.u8"].slice() : null;
     zustand.ueberarbeitet = !!meta.ueberarbeitet;
     regionenLaden(z["regionen.u8"], meta.regionen);
     seenLaden(z["seen.u8"], meta.seen);
-    markerPanel(); ressourcenInfo(); wegeInfo();
+    markerPanel(); ressourcenInfo(); wegeInfo(); staedteInfo();
     nachAenderung(true); status("Projekt geladen");
   } catch (err) { status("Laden fehlgeschlagen: " + err.message); }
 }
@@ -4774,7 +6048,7 @@ async function exportieren() {
   const feindetail = parseFloat($("p-feindetail").value);
   const nass = zustand.FM || regionenZustand.SEE ? new Uint8Array(N * N) : null;
   if (nass) for (let i = 0; i < N * N; i++) nass[i] = (zustand.FM && zustand.FM[i]) || (regionenZustand.SEE && regionenZustand.SEE[i]) ? 1 : 0;
-  const r = await auftrag({ auftrag: "hochskalieren", H: zustand.H.slice(), N, M, welt: WELT, seed: params().seed, feindetail, wege: wegeZustand.liste || [], nass });
+  const r = await auftrag({ auftrag: "hochskalieren", H: zustand.H.slice(), N, M, welt: WELT, seed: params().seed, feindetail, wege: wegeZustand.liste || [], nass, staedte: staedteZustand.liste ? structuredClone(staedteZustand.liste) : null });
   const E = effektiveBiome();
   const st = await auftrag({ auftrag: "steuerkarte", E: E.slice(), N, M, seed: params().seed });
   if (r.maske) wegInSteuerkarte(st.out, r.maske);
@@ -4790,7 +6064,7 @@ async function exportieren() {
     hoehe: { datei: `hoehe_${M}.r32`, format: "float32 little-endian, Meter, Zeile für Zeile von Norden (oben) nach Süden", min: mn, max: mx },
     raster: N, zelle_m: ZELLE,
     farbe: { datei: `farbe_${N}.png` },
-    wege: wegeZustand.liste ? { datei: "wege.json", format: "Liste {typ strasse|weg, breite m, punkte [[x,y,z]] in Metern (y = Fahrbahnhöhe), bruecke [0|1] je Segment (Punkt k-1 -> k)}" } : null,
+    wege: wegeZustand.liste ? { datei: "wege.json", format: "Liste {typ strasse|weg|pfad, breite m, hand 1 = von Hand, punkte [[x,y,z]] in Metern (y = Fahrbahnhöhe), bruecke [0|1] je Segment (Punkt k-1 -> k)}" } : null,
     marker: { datei: "marker.json", format: "Liste {typ, name, x, z, hoehe, radius | art/breite/laenge/winkel}; x/z in Metern, Weltmitte = 0" },
     ressourcen: markerZustand.ressourcen ? { datei: "ressourcen.json", format: "baeume [x,z,art(0 Fichte,1 Kiefer,2 Eiche),alter(0 jung,1 alt)] · buesche [x,z] · erze [x,z,tier 0-5,groesse 1-5] · pflanzen [x,z,art(0 Hanf,1 Beeren,2 Kräuter),farbe]" } : null,
     steuerung: { datei: `steuerung_${M}.r32`, format: "uint32 little-endian, Terrain3D-Steuerkarte (Basis/Overlay/Überblendung)" },
@@ -4798,6 +6072,7 @@ async function exportieren() {
     meeresspiegel: 0, params: params(), biom_params: biomParams(),
     regionen: regionenExportMeta(),
     seen: seenExportMeta(),
+    staedte: r.staedte ? { datei: "staedte.json", format: "Liste {name, x, z, radius, variante, strassen [{art haupt|ring|gasse|stich, breite, vonWeg, punkte [[x,z]]}], platz [[x,z]], gebaeude [{vorlage (godot/data/gebaeude/<vorlage>.json), x, y, z (Ursprung der Vorlage), dreh (Grad um y), kaufbar, ecken}]} in Metern" } : null,
     fluesse: flussZustand.liste ? { datei: "fluesse.json", format: "Liste {punkte [[x, Wasserspiegel, z, Breite]]} in Metern, von der Quelle flussabwärts" } : null,
   };
   herunterladen(zipErstellen([
@@ -4812,6 +6087,7 @@ async function exportieren() {
     ...(markerZustand.ressourcen ? [{ name: "ressourcen.json", daten: textBytes(JSON.stringify(markerZustand.ressourcen)) }] : []),
     ...(wegeZustand.liste ? [{ name: "wege.json", daten: textBytes(JSON.stringify(wegeExport())) }] : []),
     ...(flussZustand.liste ? [{ name: "fluesse.json", daten: textBytes(JSON.stringify(fluesseExport())) }] : []),
+    ...(r.staedte ? [{ name: "staedte.json", daten: textBytes(JSON.stringify(r.staedte)) }] : []),
     { name: "uebersicht.png", daten: await canvasPng(basis) },
   ]), "welt_export.zip");
   status(`Export fertig: ${M} × ${M}, Höhen ${mn.toFixed(1)} … ${mx.toFixed(1)} m`);
@@ -4904,13 +6180,15 @@ function aufbauen() {
   generieren();
 }
 function waehle(id) {
+  if (typeof wegeZustand !== "undefined" && wegeZustand.neu && id !== "marker:weg-neu") wegFertig();
   zustand.werkzeug = id;
   for (const b of document.querySelectorAll(".werkzeug")) b.classList.toggle("aktiv", b.dataset.w === id);
-  karte.style.cursor = id === "marker:auswahl" ? "default" : id.startsWith("marker:") ? "crosshair" : "none";
+  karte.style.cursor = id === "marker:auswahl" || id === "marker:weg-auswahl" ? "default" : id.startsWith("marker:") ? "crosshair" : "none";
+  if (typeof wegePanel === "function") { wegePanel(); if (zustand.H) ansicht.zeichne(); }
 }
 
 // für automatische Tests
-window.WELT_API = { weltgroesseSetzen, wegeZustand, wegeGenerierenStarten, markerZustand, markerNeu, vorschlaegeMachen, ressourcenVerteilenStarten, zustand, effektiveBiome, generieren, erosionAnwenden, flussbettenEinschneiden, exportieren, projektSpeichern, pinsel, waehle, tab, ansicht, N, params,
+window.WELT_API = { weltgroesseSetzen, wegeZustand, wegeGenerierenStarten, staedteZustand, staedtePlanenStarten, markerZustand, markerNeu, vorschlaegeMachen, ressourcenVerteilenStarten, zustand, effektiveBiome, generieren, erosionAnwenden, flussbettenEinschneiden, exportieren, projektSpeichern, pinsel, waehle, tab, ansicht, N, params,
   flussZustand, flussverlaeufeBerechnen, fluesseExport, projektLaden, landschaftUeberarbeitenStarten, regionenZustand, nebeninselFormen, zentralbergFormen, seeFormen, regionenBerechnen, siedlungenVorschlagen, variantenErzeugen, varianteLaden, varianten,
   strichTest(werkzeug, punkte, dt = 0.05) { waehle(werkzeug); undoPunkt(); strich = { ziel: zustand.H[Math.round(punkte[0][1]) * N + Math.round(punkte[0][0])] };
     for (const [x, y] of punkte) pinsel(x, y, dt); strich = null; nachAenderung(true); } };
