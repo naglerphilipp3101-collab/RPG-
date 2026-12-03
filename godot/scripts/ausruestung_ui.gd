@@ -17,7 +17,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.45)
+	dim.color = Color(0.0, 0.0, 0.01, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
@@ -30,13 +30,7 @@ func _ready() -> void:
 	panel.offset_right = 430
 	panel.offset_top = -200
 	panel.offset_bottom = 200
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.08, 0.1, 0.96)
-	style.border_color = Color(0.75, 0.62, 0.35)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiStil.fenster())
 	add_child(panel)
 
 	var root := VBoxContainer.new()
@@ -44,7 +38,7 @@ func _ready() -> void:
 	panel.add_child(root)
 	var kopf := HBoxContainer.new()
 	root.add_child(kopf)
-	kopf.add_child(_label("Ausrüstungsschrank", 26, Color(1.0, 0.85, 0.5)))
+	kopf.add_child(_label("Ausrüstungsschrank", 26, UiStil.TITEL))
 	var platz := Control.new()
 	platz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(platz)
@@ -91,6 +85,8 @@ func _waehlen(typ: String) -> void:
 
 func _label(text: String, size: int, color: Color) -> Label:
 	var label := Label.new()
+	if size >= 20: # Überschriften in der Titelschrift
+		label.add_theme_font_override("font", UiStil.schrift_titel())
 	label.text = text
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)

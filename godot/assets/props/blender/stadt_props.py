@@ -1,6 +1,7 @@
-"""Stadt-Props für die Pflichtgebäude (30.11., Philipp): Tafeln, Marktstand, Banner, Schrein, Brunnen und die
-Ausstattung der Werkhöfe. Jedes heil und kaputt, Boden bei z = 0, Mitte im Ursprung, Vorderseite nach -y.
-Aufruf: python stadt_props.py -- <zielordner/modelle> [--nur esse,amboss] [--vorschau <ordner>]"""
+"""Stadt-Props für die Pflichtgebäude (30.11., Philipp): Tafeln, Banner, Schrein, Kristallsockel und die
+Ausstattung der Werkhöfe. Amboss, Brunnen, Marktstand, Regal, Webstuhl und Werkbank kommen aus deko.py, dorf.py,
+taverne.py und werkstaetten.py. Jedes heil und kaputt, Boden bei z = 0, Mitte im Ursprung, Vorderseite nach -y.
+Aufruf: python stadt_props.py -- <zielordner/modelle> [--nur esse,bottich] [--vorschau <ordner>]"""
 import bpy, bmesh, math, sys, os
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -66,76 +67,6 @@ def fraktionstafel(m, kaputt):
 
 # ======================================================================== Markt
 
-def marktstand(m, kaputt):
-    """Marktstand 2 x 2 m: vier Pfosten, Verkaufstheke vorne, Stoffdach, Kisten und Körbe."""
-    b, t = 1.9, 1.7
-    h_vorne, h_hinten = 2.3, 2.0
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            h = h_vorne if sy < 0 else h_hinten
-            if kaputt and sx > 0 and sy < 0:
-                m.kantholz((sx * b / 2, sy * t / 2, 0), (sx * b / 2, sy * t / 2, 1.2), 0.09, 0.09, "holz_alt", oben=(0, -1, 0), bruch=1)
-                continue
-            m.kantholz((sx * b / 2, sy * t / 2, -0.05), (sx * b / 2, sy * t / 2, h), 0.09, 0.09, "holz_alt", oben=(0, -1, 0))
-    # Theke
-    props.bretterwand(m, b - 0.1, 0.8, 4, M((0, -t / 2 + 0.05, 0.42)), "holz", fehlt=(1,) if kaputt else ())
-    m.brett(b + 0.1, 0.45, 0.04, M((0, -t / 2 + 0.2, 0.86)), "holz" if not kaputt else "holz_alt",
-            bruch=1 if kaputt else 0)
-    # Stoffdach (zwei Bahnen gestreift durch Versatz), hängt leicht durch
-    nx, ny = 8, 6
-    def loch(i, j):
-        return kaputt and 2 <= i <= 4 and 3 <= j <= 6
-    gitter = []
-    for i in range(ny + 1):
-        v = i / ny
-        y = -t / 2 - 0.2 + (t + 0.3) * v
-        z0 = h_vorne + 0.05 + (h_hinten - h_vorne) * v
-        gitter.append([(-b / 2 - 0.1 + (b + 0.2) * j / nx, y, z0 - 0.06 * math.sin(math.pi * j / nx) * math.sin(math.pi * v))
-                       for j in range(nx + 1)])
-    m.teil(flaeche(gitter, 0.006, loch), "stoff", None)
-    # Volant vorne
-    m.teil(flaeche([[(-b / 2 - 0.1 + (b + 0.2) * j / nx, -t / 2 - 0.2, h_vorne + 0.05) for j in range(nx + 1)],
-                    [(-b / 2 - 0.1 + (b + 0.2) * j / nx, -t / 2 - 0.21, h_vorne - 0.15 - 0.03 * (j % 2)) for j in range(nx + 1)]],
-                   0.005), "stoff", None)
-    # Ware: Kisten hinten, Körbe/Säcke auf der Theke
-    for x in (-0.55, 0.35):
-        G0 = m.G; m.G = M((x, t / 2 - 0.4, 0), (0, 0, m.rnd.uniform(-10, 10))) @ M(skal=0.7)
-        props.kiste(m, kaputt and x > 0); m.G = G0
-    for x in (-0.6, 0.0, 0.55):
-        if kaputt and x == 0.0:
-            continue
-        sack = drehkoerper([(0.0, 0.0), (0.13, 0.02), (0.16, 0.12), (0.12, 0.25), (0.05, 0.3)], 10)
-        m.teil(sack, "stoff", M((x, -t / 2 + 0.2, 0.88)))
-
-
-def brunnen(m, kaputt):
-    """Ziehbrunnen: runder Steinkranz (r 0,8), zwei Stützen mit Dach, Welle mit Seil und Eimer."""
-    n = 14
-    for k in range(n):
-        if kaputt and k in (2, 3):
-            continue
-        a = 2 * math.pi * k / n
-        stein = klotz(m.rnd, 0.42, 0.25, 0.75, 0.015, 0.006, 0.4 if kaputt else 0.1)
-        m.teil(stein, "stein", M((0.72 * math.cos(a), 0.72 * math.sin(a), 0.375), (0, 0, math.degrees(a) + 90)))
-    m.teil(drehkoerper([(0.6, -0.4), (0.6, 0.35)], 16, oben_zu=False, unten_zu=False), "stein", None)
-    m.teil(drehkoerper([(0.0, 0.3), (0.6, 0.3)], 16), "wasser", None)         # Wasserspiegel
-    for s in (-1, 1):
-        if kaputt and s > 0:
-            m.kantholz((s * 0.78, 0, 0.6), (s * 0.78, 0, 1.4), 0.1, 0.1, "holz_alt", oben=(0, -1, 0), bruch=1)
-            continue
-        m.kantholz((s * 0.78, 0, 0.5), (s * 0.78, 0, 2.2), 0.1, 0.1, "holz_alt", oben=(0, -1, 0))
-    if not kaputt:
-        for s in (-1, 1):
-            m.brett(1.9, 0.75, 0.03, M((0, s * 0.3, 2.33), (s * -35, 0, 0)), "schindeln", biegen=0.0)
-        m.stab((-0.85, 0, 1.6), (0.85, 0, 1.6), 0.05, "holz_alt")
-        m.seil([(0.1, 0, 1.6), (0.1, 0, 1.0)], 0.008)
-        m.teil(drehkoerper([(0.1, 0.0), (0.12, 0.22)], 10, oben_zu=False), "holz", M((0.1, 0, 0.78)))
-        m.stab((0.85, 0, 1.6), (1.05, 0, 1.6), 0.02, "eisen"); m.stab((1.05, 0, 1.6), (1.05, -0.2, 1.6), 0.015, "eisen")
-    else:
-        m.teil(drehkoerper([(0.1, 0.0), (0.12, 0.22)], 10, oben_zu=False), "holz", M((1.1, -0.4, 0.12), (90, 0, 30)))
-
-
-# ======================================================================== Banner und Schrein
 
 def banner(m, kaputt):
     """Fahnenmast 4,5 m mit Querstange und langem Banner (Farbe der Fraktion setzt das Spiel)."""
@@ -205,19 +136,6 @@ def kristall_sockel(m, kaputt):
 
 # ======================================================================== Werkhöfe
 
-def amboss(m, kaputt):
-    """Amboss auf einem Baumstumpf."""
-    m.teil(rundholz(0.3, 0.55, 12, 1, 0.33), "holz_alt", basis.ausrichten((0, 0, 0), (0, 0, 0.55)), uv="zyl", r=0.3)
-    if kaputt:
-        m.teil(quader(0.5, 0.18, 0.2, fase=0.02), "eisen", M((0.5, -0.3, 0.1), (0, 0, 40)))
-        return
-    m.teil(quader(0.36, 0.2, 0.1, fase=0.01), "eisen", M((0, 0, 0.6)))
-    m.teil(quader(0.22, 0.14, 0.12, fase=0.01), "eisen", M((0, 0, 0.71)))
-    m.teil(quader(0.55, 0.18, 0.1, fase=0.012), "eisen", M((0.03, 0, 0.82)))
-    m.teil(drehkoerper([(0.075, 0.0), (0.0, 0.25)], 8), "eisen", M((0.3, 0, 0.82), (0, 90, 0)))
-    m.stab((-0.15, -0.25, 0.56), (0.2, -0.25, 0.6), 0.015, "holz")          # Hammer
-    m.teil(quader(0.06, 0.06, 0.1, fase=0.005), "eisen", M((0.22, -0.25, 0.6)))
-
 
 def esse(m, kaputt):
     """Schmiedeesse 1,6 x 1,2 m: gemauerter Herd mit Glut, Rauchfang und Kamin, Blasebalg seitlich."""
@@ -271,35 +189,6 @@ def schmelzofen(m, kaputt):
     m.teil(basis.brocken(m.rnd, 0.12, 0.12, 0.04, 0.2, 1), "glut" if not kaputt else "asche", M((0, -0.95, 0.12)))
 
 
-def werkbank(m, kaputt):
-    """Werkbank 2,0 x 0,8 m mit Schraubstock, Werkzeugleiste und Hobelspänen."""
-    b, t, h = 2.0, 0.8, 0.85
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            if kaputt and sx > 0 and sy < 0:
-                continue
-            m.kantholz((sx * (b / 2 - 0.1), sy * (t / 2 - 0.08), 0), (sx * (b / 2 - 0.1), sy * (t / 2 - 0.08), h - 0.08),
-                       0.08, 0.08, "holz_alt", oben=(0, -1, 0))
-        m.kantholz((sx * (b / 2 - 0.1), -t / 2 + 0.08, 0.2), (sx * (b / 2 - 0.1), t / 2 - 0.08, 0.2), 0.06, 0.06, "holz_alt",
-                   oben=(0, 0, 1))
-    for i in range(3):
-        m.brett(b, t / 3 - 0.01, 0.07, M((0, -t / 3 + i * t / 3, h - 0.035)) if not (kaputt and i == 0)
-                else M((0.2, -t / 3, h - 0.18), (8, 12, 0)), "holz", biegen=0.0, bruch=1 if kaputt and i == 0 else 0)
-    m.brett(b - 0.3, t - 0.2, 0.025, M((0, 0, 0.26)), "holz_alt", biegen=0.0)
-    if kaputt:
-        return
-    m.teil(quader(0.14, 0.18, 0.12, fase=0.01), "eisen", M((-b / 2 + 0.15, -t / 2 + 0.05, h + 0.06)))
-    m.stab((-b / 2 + 0.15, -t / 2 - 0.08, h + 0.06), (-b / 2 + 0.15, -t / 2 + 0.15, h + 0.06), 0.012, "eisen")
-    m.kantholz((-0.6, t / 2 - 0.02, h), (0.6, t / 2 - 0.02, h + 0.5), 0.12, 0.02, "holz_alt", oben=(0, -1, 0))
-    m.kantholz((-0.6, t / 2 - 0.02, h + 0.5), (0.6, t / 2 - 0.02, h + 0.5), 0.12, 0.02, "holz_alt", oben=(0, -1, 0))
-    for i in range(5):   # Werkzeuge an der Leiste
-        x = -0.45 + i * 0.22
-        m.stab((x, t / 2 - 0.05, h + 0.48), (x, t / 2 - 0.05, h + 0.2), 0.012, "holz")
-        m.teil(quader(0.05 if i % 2 else 0.02, 0.015, 0.07, fase=0.003), "eisen", M((x, t / 2 - 0.05, h + 0.17)))
-    m.teil(quader(0.35, 0.07, 0.06, fase=0.008), "holz", M((0.4, -0.1, h + 0.03)))          # Hobel
-    m.teil(quader(0.5, 0.12, 0.025), "holz", M((-0.2, 0.15, h + 0.0125), (0, 0, 10)))    # Werkstück
-
-
 def gerbrahmen(m, kaputt):
     """Gerberrahmen 1,8 x 2 m: Holzrahmen, darin eine aufgespannte Haut (Schnüre an den Rändern)."""
     b, h = 1.6, 1.8
@@ -332,32 +221,6 @@ def gerbrahmen(m, kaputt):
             z = 0.4 + (h - 0.55) * v
             for s in (-1, 1):
                 m.seil([(s * b / 2, 0, z), (s * (b / 2 - 0.14), 0, z)], 0.005, 4)
-
-
-def webstuhl(m, kaputt):
-    """Webstuhl 1,6 x 1,2 m: Rahmen, Kettfäden, Warenbaum mit gewebtem Stoff, Sitzbank."""
-    b, t, h = 1.5, 1.0, 1.7
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            hh = h if sy > 0 else 0.9
-            if kaputt and sx > 0 and sy > 0:
-                hh = 1.0
-            m.kantholz((sx * b / 2, sy * t / 2, 0), (sx * b / 2, sy * t / 2, hh), 0.08, 0.08, "holz_alt", oben=(0, -1, 0),
-                       bruch=1 if kaputt and sx > 0 and sy > 0 else 0)
-        m.kantholz((sx * b / 2, -t / 2, 0.85), (sx * b / 2, t / 2, 0.85), 0.07, 0.07, "holz_alt", oben=(0, 0, 1))
-    m.stab((-b / 2, t / 2, h - 0.1), (b / 2, t / 2, h - 0.1), 0.05, "holz")            # Kettbaum
-    m.stab((-b / 2, -t / 2 + 0.05, 0.82), (b / 2, -t / 2 + 0.05, 0.82), 0.06, "holz")   # Warenbaum
-    for i in range(24):   # Kettfäden
-        if kaputt and 8 <= i <= 15:
-            continue
-        x = -b / 2 + 0.15 + i * (b - 0.3) / 23
-        m.seil([(x, t / 2, h - 0.1), (x, 0.0, 0.95), (x, -t / 2 + 0.05, 0.88)], 0.003, 3)
-    m.teil(flaeche([[(-b / 2 + 0.15, -t / 2 + 0.05, 0.88), (b / 2 - 0.15, -t / 2 + 0.05, 0.88)],
-                    [(-b / 2 + 0.15, -0.15, 0.93), (b / 2 - 0.15, -0.15, 0.93)]], 0.004), "stoff", None)
-    m.kantholz((-b / 2 + 0.1, -0.05, 1.05), (b / 2 - 0.1, -0.05, 1.05), 0.05, 0.08, "holz", oben=(0, 0, 1))   # Lade
-    m.brett(1.0, 0.3, 0.05, M((0, -t / 2 - 0.45, 0.45)), "holz_alt")                   # Bank
-    for sx in (-1, 1):
-        m.kantholz((sx * 0.4, -t / 2 - 0.45, 0), (sx * 0.4, -t / 2 - 0.45, 0.43), 0.05, 0.25, "holz_alt", oben=(0, -1, 0))
 
 
 def bottich(m, kaputt):
@@ -410,38 +273,9 @@ def kochstelle(m, kaputt):
     m.teil(drehkoerper([(0.0, 0.0), (0.27, 0.0), (0.27, 0.02)], 14, oben_zu=False), "eisen", M((0, 0, 0.8)))
 
 
-def regal(m, kaputt):
-    """Lagerregal 2 x 0,6 x 2 m mit Kisten, Säcken und Fässchen."""
-    b, t, h = 2.0, 0.6, 2.0
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            m.kantholz((sx * (b / 2 - 0.04), sy * (t / 2 - 0.04), 0), (sx * (b / 2 - 0.04), sy * (t / 2 - 0.04), h),
-                       0.07, 0.07, "holz_alt", oben=(0, -1, 0), bruch=1 if kaputt and sx > 0 and sy < 0 else 0)
-    for i, z in enumerate((0.15, 0.75, 1.35, 1.95)):
-        if kaputt and i == 2:
-            m.brett(b * 0.6, t, 0.03, M((0.3, 0, z - 0.4), (0, 25, 0)), "holz_alt", bruch=1)
-            continue
-        m.brett(b, t, 0.03, M((0, 0, z)), "holz_alt", biegen=0.0)
-        if i == 3:
-            continue
-        for x in (-0.6, 0.0, 0.6):
-            if m.rnd.random() < (0.5 if kaputt else 0.25):
-                continue
-            art = m.rnd.choice(["kiste", "sack", "faesschen"])
-            if art == "kiste":
-                G0 = m.G; m.G = M((x, 0.02, z + 0.015), (0, 0, m.rnd.uniform(-8, 8))) @ M(skal=0.6)
-                props.kiste(m, False); m.G = G0
-            elif art == "sack":
-                m.teil(drehkoerper([(0.0, 0.0), (0.16, 0.03), (0.2, 0.15), (0.14, 0.32), (0.05, 0.38)], 10), "stoff",
-                       M((x, 0, z + 0.015)))
-            else:
-                m.teil(drehkoerper([(0.15, 0.0), (0.19, 0.2), (0.15, 0.4)], 12), "holz", M((x, 0, z + 0.015)), uv="zylz", r=0.18)
-
-
-MODELLE = {"anschlagtafel": anschlagtafel, "fraktionstafel": fraktionstafel, "marktstand": marktstand,
-           "brunnen": brunnen, "banner": banner, "schrein": schrein, "kristall_sockel": kristall_sockel,
-           "amboss": amboss, "esse": esse, "schmelzofen": schmelzofen, "werkbank": werkbank, "gerbrahmen": gerbrahmen,
-           "webstuhl": webstuhl, "bottich": bottich, "steinblock": steinblock, "kochstelle": kochstelle, "regal": regal}
+MODELLE = {"anschlagtafel": anschlagtafel, "fraktionstafel": fraktionstafel, "banner": banner, "schrein": schrein, "kristall_sockel": kristall_sockel,
+           "esse": esse, "schmelzofen": schmelzofen, "gerbrahmen": gerbrahmen,
+           "bottich": bottich, "steinblock": steinblock, "kochstelle": kochstelle}
 
 
 if __name__ == "__main__":

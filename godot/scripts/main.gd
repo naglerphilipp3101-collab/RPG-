@@ -16,6 +16,7 @@ const NaturScript := preload("res://scripts/natur.gd")
 const Wasser := preload("res://scripts/wasser.gd")
 const GrasScript := preload("res://scripts/gras.gd")
 const TageszeitScript := preload("res://scripts/tageszeit.gd")
+const QuestWeltScript := preload("res://scripts/quest_welt.gd")
 
 const ISLAND_DATA := "res://welt_daten"
 const ISLAND_TERRAIN := "res://welt_daten/terrain3d"
@@ -70,6 +71,15 @@ func _ready() -> void:
 		clear_spots.append(VILLAGE_CENTER + Vector3(cos(angle), 0, sin(angle)) * VILLAGE_RADIUS)
 	for camp in camps:
 		clear_spots.append(camp["pos"])
+	# Quest-Orte und NPCs (data/npcs.json) bleiben frei von Bäumen und Rohstoffen
+	for stelle in QuestWeltScript.freie_stellen():
+		var mitte: Vector3 = stelle[0]
+		clear_spots.append(mitte)
+		var r: float = stelle[1]
+		if r > 4.0:
+			for i in 6:
+				var angle := TAU * i / 6.0
+				clear_spots.append(mitte + Vector3(cos(angle), 0, sin(angle)) * r * 0.6)
 	if not island:
 		# Teich: mehrere Punkte, damit nichts im Wasser wächst
 		clear_spots.append(POND_CENTER)
@@ -99,6 +109,9 @@ func _ready() -> void:
 	for camp in camps:
 		var c: Vector3 = area.position + Vector3(camp["pos"])
 		frei.append([Vector2(c.x, c.z), 10.5 if camp["style"] == "lair" else 7.5])
+	for stelle in QuestWeltScript.freie_stellen():
+		var s: Vector3 = area.position + Vector3(stelle[0])
+		frei.append([Vector2(s.x, s.z), float(stelle[1])])
 	if island:
 		# Bäume, Büsche, Sammelpflanzen und Bodenobjekte nach den Biom-Regeln (rund um den Spieler nachgeladen)
 		natur = NaturScript.new()
@@ -114,6 +127,12 @@ func _ready() -> void:
 		gras.frei = frei
 		add_child(gras)
 
+	# Quests: NPCs, Quest-Orte, Quest-Gegner (vor dem HUD, damit Kompass und Anzeige sie finden)
+	var quest_welt = QuestWeltScript.new()
+	quest_welt.name = "QuestWelt"
+	quest_welt.setup(self, player)
+	add_child(quest_welt)
+
 	var hud = HudScript.new()
 	hud.name = "HUD"
 	add_child(hud)
@@ -123,6 +142,9 @@ func _ready() -> void:
 		if FileAccess.file_exists(map_path):
 			var map_texture := ImageTexture.create_from_image(Image.load_from_file(map_path))
 			hud.setup_minimap(self, map_texture, world_size, get_tree().get_nodes_in_group("welt_marker"))
+	else:
+		# Testwiese: einfache gemalte Karte, damit Karte (M) und Minimap auch hier gehen
+		hud.setup_minimap(self, _testkarte(400.0), 400.0, [])
 
 	for camp in camps:
 		var home: Vector3 = area.position + _g(camp["pos"])
@@ -133,9 +155,20 @@ func _ready() -> void:
 			enemy.position = area.position + _g(spot) + Vector3(0, 0.5, 0)
 			add_child(enemy)
 
+	# Hauptmenü über der angehaltenen Welt (nicht bei Tests, nicht nach „Laden“/„Neues Spiel“ aus dem Spiel heraus)
+	var aktion := Game.start_aktion
+	Game.start_aktion = ""
+	if not autotest and aktion == "" and not args.has("--ohne-menue") and not args.has("--fehler"):
+		aktion = await hud.hauptmenue_zeigen()
+	elif not autotest and aktion == "":
+		var neuester := SaveGame.neuester_platz()
+		if neuester > 0:
+			Game.SAVE_PATH = Game.spielstand_pfad(neuester)
 	if autotest:
 		Game.saving_enabled = false # Tests dürfen den echten Spielstand nicht anfassen
 		add_child(load("res://tests/autotest.gd").new())
+	elif aktion == "neu":
+		Game.spielzeit = 0.0
 	elif SaveGame.load_into(get_tree(), Game.SAVE_PATH):
 		hud.show_message("Spielstand geladen")
 	# Neues Spiel (oder Spielstand von vor der Charaktererstellung): erst den Charakter erstellen
@@ -531,3 +564,27 @@ func _add_campfire(local: Vector3) -> void:
 	light.omni_range = 7.0
 	light.position = pos + Vector3(0, 1.0, 0)
 	area.add_child(light)
+
+
+## Übersichtsbild der flachen Testwiese (Norden oben, Mitte = Weltursprung): Wiese, Teich, Dorfplatz, Lager.
+func _testkarte(groesse: float) -> ImageTexture:
+	var n := 512
+	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
+	var rauschen := FastNoiseLite.new()
+	rauschen.frequency = 0.02
+	var teich := area.position + POND_CENTER
+	var dorf := area.position + VILLAGE_CENTER
+	for y in n:
+		for x in n:
+			var w := Vector2((x + 0.5) / n - 0.5, (y + 0.5) / n - 0.5) * groesse
+			var r := rauschen.get_noise_2d(x, y)
+			var c := Color(0.33, 0.46, 0.25).lerp(Color(0.42, 0.52, 0.3), r * 0.5 + 0.5)
+			if w.distance_to(Vector2(dorf.x, dorf.z)) < VILLAGE_RADIUS + 2.0:
+				c = Color(0.62, 0.55, 0.42)
+			if w.distance_to(Vector2(teich.x, teich.z)) < POND_RADIUS:
+				c = Color(0.2, 0.36, 0.55)
+			if absf(w.x) > AREA_SIZE / 2.0 or absf(w.y) > AREA_SIZE / 2.0:
+				c = c.darkened(0.35)
+			img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
+
