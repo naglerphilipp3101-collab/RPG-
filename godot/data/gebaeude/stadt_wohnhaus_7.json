@@ -1,0 +1,4980 @@
+{
+ "format": "rpg_gebaeude",
+ "version": 1,
+ "name": "Wohnhaus 7 (kaufbar, L 12 x 8 m)",
+ "gruppe": "Stadt",
+ "raster": 1.0,
+ "funktion": "wohnhaus",
+ "teile": [
+  {
+   "modell": "gelaender_pfosten_mitte",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    5.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    3.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m",
+   "kaputt": false,
+   "pos": [
+    1.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    1,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_tuer",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "tuer",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    1,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    1,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_tuer",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "tuer",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    1,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    1,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x2",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    0,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    2,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    1,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    1,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    1,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    1,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    1,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    1,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x2",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    0,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    1,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    2,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    0,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    2,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    0,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    2,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    0,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    2,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    5,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    5,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    5,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    5,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_tuer",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "tuer",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    5,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    5,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    5,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    5,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    5,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    5,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    5,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    5,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    5,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    5,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    5,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    5,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    0,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    0,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    0,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    0,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    0,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    3,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    6,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    6,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    6,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    6,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "treppe_holz",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    0,
+    -7.95
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "treppe_holz",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    1,
+    -7.95
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "treppe_holz",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    2,
+    -7.95
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    4.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    6.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_dreieck",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_dreieck",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "dach_ortgang_l",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ecke_l",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ortgang_r",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ecke_r",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_zier_l",
+   "kaputt": false,
+   "pos": [
+    0.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_dreieck",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_dreieck",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "dach_ortgang_r",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ecke_r",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ortgang_l",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ecke_l",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -8.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_zier_r",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    8,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    0,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    1,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    2,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    0,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    1,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    2,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_tuer",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "tuer",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    2,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    1,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    2,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    1,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    2,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    0,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_fenster",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    1,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinwand_2x1",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    2,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    2,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    0,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    2,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    0,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    2,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    0,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    2,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    0,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "steinpfeiler_1m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    2,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    5,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    5,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    5,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    5,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    5,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    5,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    90
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    0,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    0,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    0,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    0,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    3,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    3,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    3,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    6,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    6,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    6,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    8,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    8,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    8,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    8,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -6.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    8,
+    -4.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_dreieck",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    0.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_dreieck",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    0.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    6,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    90
+   ]
+  },
+  {
+   "modell": "dach_ortgang_l",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ecke_l",
+   "kaputt": false,
+   "pos": [
+    12.0,
+    6,
+    0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ortgang_r",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ecke_r",
+   "kaputt": false,
+   "pos": [
+    8.0,
+    6,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "dach_zier_l",
+   "kaputt": false,
+   "pos": [
+    10.0,
+    8,
+    -0.0
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "bank",
+   "kaputt": false,
+   "pos": [
+    2.0,
+    0,
+    -3.3
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "fass",
+   "kaputt": false,
+   "pos": [
+    4.5,
+    0,
+    -0.6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "laterne",
+   "kaputt": false,
+   "pos": [
+    7.0,
+    0,
+    -0.4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

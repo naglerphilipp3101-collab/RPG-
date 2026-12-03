@@ -135,6 +135,9 @@ Dazu im Baukasten `balken_3m` (Ständer für 3-m-Stockwerke).
 `baukasten_editor/stadt.py` baut die Pflichtgebäude jeder Stadt als Vorlagen `data/gebaeude/stadt_*.json` (Gruppen „Stadt“ und „Stadt: Werkhof“):
 Rathaus, Gasthaus (Küche, Terrasse), Marktplatz, Auktionshaus, Fraktionshaus, Fraktions- und Aufgabentafel, Stadtlager, Schrein, Wache, 4 kaufbare Wohnhäuser
 und 7 Werkhöfe (Schmiede, Holz, Gerberei, Weberei, Steinmetz, Juwelier, Arkanes Sanktum). Stockwerke 3 m, Treppen an der Rückwand.
+Seit 3.12. sind alle Gebäude mindestens 8 × 8 m (Schmiede 10 × 8), dazu 8 Wohnhäuser (8 × 8 bis 12 × 8, drei L-förmig) und `stadt_tor_holz`:
+`torhaus_holz` (Modul in `baukasten.py`) belegt 8 m einer `festung_holz`-Mauerreihe (z 0..-1, außen +z), Türme 2 × 3 m (ragen 1 m vor und hinter die Mauer, 4,5 m hoch),
+Durchfahrt x 2..6 mit Wehrgang auf 3 m und offenen Torflügeln nach innen.
 Das Feld `funktion` (z. B. `gasthaus`, `lager`, `schrein`) sagt dem Spiel später, wofür das Gebäude da ist; Station-Props tragen `station` mit der Werkstatt-ID aus `stations.json`.
 
 Durch den Überstand reicht ein Balken an jedem Rasterpunkt genau so weit wie ein querliegender: Ecken sind ohne Stufe geschlossen.

@@ -1,7 +1,7 @@
 {
  "format": "rpg_gebaeude",
  "version": 1,
- "name": "Wohnhaus 3 (kaufbar)",
+ "name": "Wohnhaus 3 (kaufbar, 10 x 8 m)",
  "gruppe": "Stadt",
  "raster": 1.0,
  "funktion": "wohnhaus",
@@ -12,7 +12,7 @@
    "pos": [
     6,
     3,
-    -2
+    -6
    ],
    "dreh": [
     0,
@@ -26,7 +26,7 @@
    "pos": [
     6,
     3,
-    -2
+    -6
    ],
    "dreh": [
     0,
@@ -40,7 +40,7 @@
    "pos": [
     5,
     3,
-    -2
+    -6
    ],
    "dreh": [
     0,
@@ -54,7 +54,7 @@
    "pos": [
     4,
     3,
-    -2
+    -6
    ],
    "dreh": [
     0,
@@ -68,7 +68,7 @@
    "pos": [
     3,
     3,
-    -2
+    -6
    ],
    "dreh": [
     0,
@@ -82,7 +82,7 @@
    "pos": [
     2,
     3,
-    -2
+    -6
    ],
    "dreh": [
     0,
@@ -96,7 +96,7 @@
    "pos": [
     1,
     3,
-    -2
+    -6
    ],
    "dreh": [
     0,
@@ -352,7 +352,7 @@
    ],
    "dreh": [
     0,
-    180,
+    90,
     0
    ]
   },
@@ -366,7 +366,7 @@
    ],
    "dreh": [
     0,
-    180,
+    90,
     0
    ]
   },
@@ -380,6 +380,76 @@
    ],
    "dreh": [
     0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    10,
+    0,
+    -6
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    10,
+    2,
+    -6
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand",
+   "kaputt": false,
+   "pos": [
+    10,
+    0,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    0,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    10,
+    2,
+    -8
+   ],
+   "dreh": [
+    0,
     180,
     0
    ]
@@ -390,7 +460,7 @@
    "pos": [
     8,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -404,7 +474,7 @@
    "pos": [
     8,
     2,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -418,7 +488,7 @@
    "pos": [
     6,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -432,7 +502,7 @@
    "pos": [
     6,
     2,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -446,7 +516,7 @@
    "pos": [
     4,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -460,7 +530,7 @@
    "pos": [
     4,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -474,7 +544,7 @@
    "pos": [
     4,
     2,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -488,7 +558,7 @@
    "pos": [
     2,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -502,11 +572,81 @@
    "pos": [
     2,
     2,
-    -4
+    -8
    ],
    "dreh": [
     0,
     180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    -8
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    0,
+    2,
+    -8
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    -6
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    -6
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    0,
+    2,
+    -6
+   ],
+   "dreh": [
+    0,
+    270,
     0
    ]
   },
@@ -586,6 +726,34 @@
    "pos": [
     0,
     0,
+    -8
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
     -4
    ],
    "dreh": [
@@ -628,7 +796,7 @@
    "pos": [
     2,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -656,7 +824,7 @@
    "pos": [
     4,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -684,7 +852,7 @@
    "pos": [
     6,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -712,7 +880,7 @@
    "pos": [
     8,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -727,6 +895,34 @@
     8,
     0,
     0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    10,
+    0,
+    -8
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    10,
+    0,
+    -6
    ],
    "dreh": [
     0,
@@ -769,6 +965,34 @@
     10,
     0,
     0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    4,
+    0,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    8,
+    0,
+    -4
    ],
    "dreh": [
     0,
@@ -1010,7 +1234,7 @@
    ],
    "dreh": [
     0,
-    180,
+    90,
     0
    ]
   },
@@ -1024,7 +1248,7 @@
    ],
    "dreh": [
     0,
-    180,
+    90,
     0
    ]
   },
@@ -1038,6 +1262,76 @@
    ],
    "dreh": [
     0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    10,
+    3,
+    -6
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    10,
+    5,
+    -6
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand",
+   "kaputt": false,
+   "pos": [
+    10,
+    3,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    3,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    10,
+    5,
+    -8
+   ],
+   "dreh": [
+    0,
     180,
     0
    ]
@@ -1048,7 +1342,7 @@
    "pos": [
     8,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1062,7 +1356,7 @@
    "pos": [
     8,
     5,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1076,7 +1370,7 @@
    "pos": [
     6,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1090,7 +1384,7 @@
    "pos": [
     6,
     5,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1104,7 +1398,7 @@
    "pos": [
     4,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1118,7 +1412,7 @@
    "pos": [
     4,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1132,7 +1426,7 @@
    "pos": [
     4,
     5,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1146,7 +1440,7 @@
    "pos": [
     2,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1160,11 +1454,81 @@
    "pos": [
     2,
     5,
-    -4
+    -8
    ],
    "dreh": [
     0,
     180,
+    0
+   ]
+  },
+  {
+   "modell": "wand_fenster",
+   "kaputt": false,
+   "pos": [
+    0,
+    3,
+    -8
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    0,
+    5,
+    -8
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand",
+   "kaputt": false,
+   "pos": [
+    0,
+    3,
+    -6
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    3,
+    -6
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "wand_2x1",
+   "kaputt": false,
+   "pos": [
+    0,
+    5,
+    -6
+   ],
+   "dreh": [
+    0,
+    270,
     0
    ]
   },
@@ -1244,6 +1608,34 @@
    "pos": [
     0,
     3,
+    -8
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    0,
+    3,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    0,
+    3,
     -4
    ],
    "dreh": [
@@ -1286,7 +1678,7 @@
    "pos": [
     2,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1314,7 +1706,7 @@
    "pos": [
     4,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1342,7 +1734,7 @@
    "pos": [
     6,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1370,7 +1762,7 @@
    "pos": [
     8,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1385,6 +1777,34 @@
     8,
     3,
     0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    10,
+    3,
+    -8
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    10,
+    3,
+    -6
    ],
    "dreh": [
     0,
@@ -1427,6 +1847,34 @@
     10,
     3,
     0
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    4,
+    3,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "balken_3m",
+   "kaputt": false,
+   "pos": [
+    8,
+    3,
+    -4
    ],
    "dreh": [
     0,
@@ -1542,6 +1990,34 @@
    ],
    "dreh": [
     0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    0,
+    -6
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    0,
+    -8
+   ],
+   "dreh": [
+    0,
     180,
     0
    ]
@@ -1552,7 +2028,7 @@
    "pos": [
     8,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1566,7 +2042,7 @@
    "pos": [
     6,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1580,7 +2056,7 @@
    "pos": [
     4,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1594,11 +2070,39 @@
    "pos": [
     2,
     0,
-    -4
+    -8
    ],
    "dreh": [
     0,
     180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    -8
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    -6
+   ],
+   "dreh": [
+    0,
+    270,
     0
    ]
   },
@@ -1662,6 +2166,34 @@
    "modell": "boden_2x2",
    "kaputt": false,
    "pos": [
+    0,
+    0,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
     2,
     0,
     0
@@ -1679,6 +2211,34 @@
     2,
     0,
     -2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    2,
+    0,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    2,
+    0,
+    -6
    ],
    "dreh": [
     0,
@@ -1718,6 +2278,34 @@
    "modell": "boden_2x2",
    "kaputt": false,
    "pos": [
+    4,
+    0,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    4,
+    0,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
     6,
     0,
     0
@@ -1746,6 +2334,34 @@
    "modell": "boden_2x2",
    "kaputt": false,
    "pos": [
+    6,
+    0,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    6,
+    0,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
     8,
     0,
     0
@@ -1763,6 +2379,34 @@
     8,
     0,
     -2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8,
+    0,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8,
+    0,
+    -6
    ],
    "dreh": [
     0,
@@ -1878,6 +2522,34 @@
    ],
    "dreh": [
     0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    3,
+    -6
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    3,
+    -8
+   ],
+   "dreh": [
+    0,
     180,
     0
    ]
@@ -1888,7 +2560,7 @@
    "pos": [
     8,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1902,7 +2574,7 @@
    "pos": [
     6,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1916,7 +2588,7 @@
    "pos": [
     4,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -1930,11 +2602,39 @@
    "pos": [
     2,
     3,
-    -4
+    -8
    ],
    "dreh": [
     0,
     180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    3,
+    -8
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    3,
+    -6
+   ],
+   "dreh": [
+    0,
+    270,
     0
    ]
   },
@@ -1967,12 +2667,110 @@
    ]
   },
   {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    3,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    2,
+    3,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    4,
+    3,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    6,
+    3,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8,
+    3,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
    "modell": "boden_2x2",
    "kaputt": false,
    "pos": [
     0,
     3,
     0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    0,
+    3,
+    -2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    0,
+    3,
+    -4
    ],
    "dreh": [
     0,
@@ -1998,6 +2796,34 @@
    "modell": "boden_2x2",
    "kaputt": false,
    "pos": [
+    2,
+    3,
+    -2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    2,
+    3,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
     4,
     3,
     0
@@ -2012,6 +2838,34 @@
    "modell": "boden_2x2",
    "kaputt": false,
    "pos": [
+    4,
+    3,
+    -2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    4,
+    3,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
     6,
     3,
     0
@@ -2040,6 +2894,34 @@
    "modell": "boden_2x2",
    "kaputt": false,
    "pos": [
+    6,
+    3,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    6,
+    3,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
     8,
     3,
     0
@@ -2057,6 +2939,34 @@
     8,
     3,
     -2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8,
+    3,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8,
+    3,
+    -6
    ],
    "dreh": [
     0,
@@ -2172,6 +3082,34 @@
    ],
    "dreh": [
     0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    6,
+    -6
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
     180,
     0
    ]
@@ -2182,7 +3120,7 @@
    "pos": [
     8,
     6,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -2196,7 +3134,7 @@
    "pos": [
     6,
     6,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -2210,7 +3148,7 @@
    "pos": [
     4,
     6,
-    -4
+    -8
    ],
    "dreh": [
     0,
@@ -2224,11 +3162,39 @@
    "pos": [
     2,
     6,
-    -4
+    -8
    ],
    "dreh": [
     0,
     180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -6
+   ],
+   "dreh": [
+    0,
+    270,
     0
    ]
   },
@@ -2261,6 +3227,76 @@
    ]
   },
   {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    2,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    4,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    6,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
    "modell": "boden_2x2",
    "kaputt": false,
    "pos": [
@@ -2281,6 +3317,34 @@
     0,
     6,
     -2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -6
    ],
    "dreh": [
     0,
@@ -2320,6 +3384,34 @@
    "modell": "boden_2x2",
    "kaputt": false,
    "pos": [
+    2,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    2,
+    6,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
     4,
     6,
     0
@@ -2348,6 +3440,34 @@
    "modell": "boden_2x2",
    "kaputt": false,
    "pos": [
+    4,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    4,
+    6,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
     6,
     6,
     0
@@ -2365,6 +3485,34 @@
     6,
     6,
     -2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    6,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    6,
+    6,
+    -6
    ],
    "dreh": [
     0,
@@ -2393,6 +3541,34 @@
     8,
     6,
     -2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8,
+    6,
+    -6
    ],
    "dreh": [
     0,
@@ -2406,7 +3582,7 @@
    "pos": [
     0,
     0,
-    -3.95
+    -7.95
    ],
    "dreh": [
     0,
@@ -2420,7 +3596,7 @@
    "pos": [
     2,
     1,
-    -3.95
+    -7.95
    ],
    "dreh": [
     0,
@@ -2434,7 +3610,7 @@
    "pos": [
     4,
     2,
-    -3.95
+    -7.95
    ],
    "dreh": [
     0,
@@ -2485,20 +3661,6 @@
    ]
   },
   {
-   "modell": "dach_traufe",
-   "kaputt": false,
-   "pos": [
-    2,
-    6,
-    -4
-   ],
-   "dreh": [
-    0,
-    180,
-    0
-   ]
-  },
-  {
    "modell": "balken_2m",
    "kaputt": false,
    "pos": [
@@ -2556,20 +3718,6 @@
   },
   {
    "modell": "dach_2x2",
-   "kaputt": false,
-   "pos": [
-    4,
-    6,
-    -4
-   ],
-   "dreh": [
-    0,
-    180,
-    0
-   ]
-  },
-  {
-   "modell": "dach_traufe",
    "kaputt": false,
    "pos": [
     4,
@@ -2653,20 +3801,6 @@
    ]
   },
   {
-   "modell": "dach_traufe",
-   "kaputt": false,
-   "pos": [
-    6,
-    6,
-    -4
-   ],
-   "dreh": [
-    0,
-    180,
-    0
-   ]
-  },
-  {
    "modell": "balken_2m",
    "kaputt": false,
    "pos": [
@@ -2737,20 +3871,6 @@
    ]
   },
   {
-   "modell": "dach_traufe",
-   "kaputt": false,
-   "pos": [
-    8,
-    6,
-    -4
-   ],
-   "dreh": [
-    0,
-    180,
-    0
-   ]
-  },
-  {
    "modell": "balken_2m",
    "kaputt": false,
    "pos": [
@@ -2808,20 +3928,6 @@
   },
   {
    "modell": "dach_2x2",
-   "kaputt": false,
-   "pos": [
-    10,
-    6,
-    -4
-   ],
-   "dreh": [
-    0,
-    180,
-    0
-   ]
-  },
-  {
-   "modell": "dach_traufe",
    "kaputt": false,
    "pos": [
     10,
@@ -2962,20 +4068,6 @@
   },
   {
    "modell": "dach_ortgang_r",
-   "kaputt": false,
-   "pos": [
-    0,
-    6,
-    -4
-   ],
-   "dreh": [
-    0,
-    180,
-    0
-   ]
-  },
-  {
-   "modell": "dach_ecke_r",
    "kaputt": false,
    "pos": [
     0,
@@ -3115,12 +4207,600 @@
    ]
   },
   {
-   "modell": "dach_ecke_l",
+   "modell": "dach_zier_r",
+   "kaputt": false,
+   "pos": [
+    10,
+    8,
+    -2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    2,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    2,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    8,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    0,
+    8,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    2,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    4,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    4,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    2,
+    8,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    2,
+    8,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    4,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    6,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    6,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    4,
+    8,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    4,
+    8,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    6,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    8,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    8,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    6,
+    8,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    6,
+    8,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    8,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_2x2",
+   "kaputt": false,
+   "pos": [
+    10,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_traufe",
+   "kaputt": false,
+   "pos": [
+    10,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    8,
+    8,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_first",
+   "kaputt": false,
+   "pos": [
+    8,
+    8,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_dreieck",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_dreieck",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "dach_ortgang_l",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ortgang_r",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ecke_r",
+   "kaputt": false,
+   "pos": [
+    0,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_zier_l",
+   "kaputt": false,
+   "pos": [
+    0,
+    8,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "wand_dreieck",
    "kaputt": false,
    "pos": [
     10,
     6,
     -4
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "wand_dreieck",
+   "kaputt": false,
+   "pos": [
+    10,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "strebe_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "balken_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    6,
+    -6
+   ],
+   "dreh": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "modell": "dach_ortgang_r",
+   "kaputt": false,
+   "pos": [
+    10,
+    6,
+    -4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ortgang_l",
+   "kaputt": false,
+   "pos": [
+    10,
+    6,
+    -8
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "dach_ecke_l",
+   "kaputt": false,
+   "pos": [
+    10,
+    6,
+    -8
    ],
    "dreh": [
     0,
@@ -3134,11 +4814,375 @@
    "pos": [
     10,
     8,
-    -2
+    -6
    ],
    "dreh": [
     0,
     0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    2,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    4,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    6,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "boden_2x2",
+   "kaputt": false,
+   "pos": [
+    8,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_pfosten",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_pfosten",
+   "kaputt": false,
+   "pos": [
+    10,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    1,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    2,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    3,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    4,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_pfosten_mitte",
+   "kaputt": false,
+   "pos": [
+    6,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    6,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    7,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    8,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m",
+   "kaputt": false,
+   "pos": [
+    9,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    1
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m_pfosten",
+   "kaputt": false,
+   "pos": [
+    10,
+    0,
+    2
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "gelaender_1m",
+   "kaputt": false,
+   "pos": [
+    10,
+    0,
+    1
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "tisch",
+   "kaputt": false,
+   "pos": [
+    7.5,
+    0.1,
+    -2.8
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "stuhl",
+   "kaputt": false,
+   "pos": [
+    7.5,
+    0.1,
+    -2.0
+   ],
+   "dreh": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "modell": "stuhl",
+   "kaputt": false,
+   "pos": [
+    6.6,
+    0.1,
+    -2.8
+   ],
+   "dreh": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "modell": "regal",
+   "kaputt": false,
+   "pos": [
+    9.55,
+    0.1,
+    -5.0
+   ],
+   "dreh": [
+    0,
+    270,
+    0
+   ]
+  },
+  {
+   "modell": "kiste",
+   "kaputt": false,
+   "pos": [
+    9.0,
+    3.1,
+    -1.0
+   ],
+   "dreh": [
+    0,
+    10,
     0
    ]
   },

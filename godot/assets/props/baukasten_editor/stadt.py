@@ -6,7 +6,7 @@ Städte haben 3-m-Stockwerke (2-m-Wand + 1-m-Wand darüber, Ständer balken_3m) 
 entlang der Rück- bzw. Vorderwand (6 m Lauf, braucht W >= 8), das Loch darüber mit Geländer.
 Kleine Türme (Wache, Sanktum) bleiben bei 2-m-Stockwerken.
 Teile mit Spielfunktion tragen "station" (id aus stations.json bzw. lager/schrein/tafel/…), das Gebäude "funktion"."""
-import sys
+import math, sys
 from beispiele import Haus
 
 BODEN = 0.1                    # Oberkante der Böden über dem Rasterpunkt: Möbel innen stehen auf y + 0,1
@@ -64,11 +64,31 @@ def gelaender_loch(h, y, z_kante, nach_vorne):
         h.t("gelaender_1m", (1, y, z_kante), (0, 180, 0))
 
 
-def gebaeude(h, W, D, stockwerke, hs=3, dach="sattel", stein_eg=False, oy=0, ohne_treppe=False):
-    """Rechteckiges Stadtgebäude. stockwerke: Liste je Stockwerk {seite: Buchstaben}. D = 4 oder 8."""
+class Versatz:
+    """Baut in lokalen Koordinaten und legt die Teile verschoben (ox, oz) und um ry gedreht ins Haus h
+    (Godot: lokales +x -> (cos r, -sin r), lokales +z -> (sin r, cos r))."""
+    def __init__(self, h, ox, oz, ry):
+        self.h, self.ox, self.oz, self.ry = h, ox, oz, ry
+        self.teile = h.teile
+
+    def t(self, modell, pos, dreh=(0, 0, 0), kaputt=None):
+        r = math.radians(self.ry); x, y, z = pos
+        wx = self.ox + x * math.cos(r) + z * math.sin(r)
+        wz = self.oz - x * math.sin(r) + z * math.cos(r)
+        self.h.t(modell, (round(wx, 3), y, round(wz, 3)), (dreh[0], (dreh[1] + self.ry) % 360, dreh[2]), kaputt)
+
+
+def gebaeude(h, W, D, stockwerke, hs=3, dach="sattel", stein_eg=False, oy=0, ohne_treppe=False, anschluss=None,
+             dach_verlaengern=0):
+    """Rechteckiges Stadtgebäude. stockwerke: Liste je Stockwerk {seite: Buchstaben}. D = 4 oder 8.
+    anschluss: Seite ("rechts"/"links"), die an ein anderes Gebäude stößt (keine Wände, Ständer, Giebel dort).
+    dach_verlaengern: das Dach läuft an der Anschluss-Seite so viele Meter weiter (in das andere Dach hinein)."""
     n = len(stockwerke); H = n * hs + oy
     F = felder(W, D)
     E = ecken(W, D)
+    if anschluss:
+        gx = W if anschluss == "rechts" else 0
+        E = [e for e in E if e[0] != gx]
     # Treppenlöcher: Ebene -> Liste Bodenfelder (x, z)
     loecher = {}
     treppen = []
@@ -91,6 +111,8 @@ def gebaeude(h, W, D, stockwerke, hs=3, dach="sattel", stein_eg=False, oy=0, ohn
         y = s * hs + oy
         stein = stein_eg and s == 0
         for seite, liste in F.items():
+            if seite == anschluss:
+                continue
             for (x, z, r), art in zip(liste, reihen[seite]):
                 feld(h, art, x, y, z, r, hs, stein)
         for x, z in E:
@@ -106,7 +128,9 @@ def gebaeude(h, W, D, stockwerke, hs=3, dach="sattel", stein_eg=False, oy=0, ohn
     for k in range(n + 1):
         y = k * hs + oy
         if k > 0 or not stein_eg:
-            for liste in F.values():
+            for seite, liste in F.items():
+                if seite == anschluss:
+                    continue
                 for x, z, r in liste:
                     h.t("balken_2m", (x, y, z), (0, r, 0))
         if D == 8 and 0 < k:
@@ -140,7 +164,12 @@ def gebaeude(h, W, D, stockwerke, hs=3, dach="sattel", stein_eg=False, oy=0, ohn
             if hinten_aussen:
                 h.t("dach_traufe", (x + 2, H, oz - 4), (0, 180, 0))
             h.t("balken_2m", (x, H + 2, oz - 2)); h.t("dach_first", (x, H + 2, oz - 2))
+        for xv in range(W, W + dach_verlaengern, 2) if anschluss == "rechts" else range(-2, -dach_verlaengern - 2, -2):
+            h.t("dach_2x2", (xv, H, oz)); h.t("dach_2x2", (xv + 2, H, oz - 4), (0, 180, 0))
+            h.t("dach_first", (xv, H + 2, oz - 2))
         for gx, l_r in ((0, ("l", "r")), (W, ("r", "l"))):
+            if anschluss and gx == (W if anschluss == "rechts" else 0):
+                continue
             h.t("wand_dreieck", (gx, H, oz), (0, 90, 0)); h.t("wand_dreieck", (gx, H, oz - 4), (0, 270, 0))
             h.t("strebe_2m", (gx, H, oz), (0, 90, 0)); h.t("strebe_2m", (gx, H, oz - 4), (0, 270, 0))
             h.t("balken_2m", (gx, H, oz - 2), (0, 0, 90))
@@ -227,15 +256,6 @@ def marktplatz():
     return h
 
 
-def auktionshaus():
-    h = neu("Auktionshaus", "auktionshaus")
-    gebaeude(h, 6, 4, [{"vorne": "FTF", "rechts": "FF", "hinten": "WFW", "links": "FF"}])
-    st(h, "tisch", (3.0, BODEN, -2.3), 0, "auktionshaus"); st(h, "stuhl", (3.0, BODEN, -3.1))
-    st(h, "regal", (1.2, BODEN, -3.55)); st(h, "regal", (4.8, BODEN, -3.55))
-    st(h, "kiste", (5.3, BODEN, -1.0), 10); st(h, "banner", (-0.8, 0, 0.8))
-    return h
-
-
 def fraktionshaus():
     h = neu("Fraktionshaus", "fraktion")
     W, D = 8, 8
@@ -257,15 +277,6 @@ def tafel(name, modell, station, funktion):
     return h
 
 
-def stadtlager():
-    h = neu("Stadtlager", "lager")
-    gebaeude(h, 4, 4, [{"vorne": "TF", "rechts": "WW", "hinten": "WW", "links": "WW"}])
-    st(h, "regal", (2.0, BODEN, -3.55), 0, "lager"); st(h, "regal", (0.45, BODEN, -1.55), 90)
-    st(h, "kiste", (3.3, BODEN, -1.2), 10); st(h, "fass", (3.4, BODEN, -2.1))
-    st(h, "kiste", (4.6, 0, 0.6), 30); st(h, "fass", (-0.5, 0, 0.5))
-    return h
-
-
 def schrein():
     h = neu("Schrein", "schrein")
     for x in (0, 2, 4):
@@ -278,30 +289,96 @@ def schrein():
     return h
 
 
+def auktionshaus():
+    h = neu("Auktionshaus", "auktionshaus")
+    W, D = 8, 8
+    gebaeude(h, W, D, [{"vorne": "FTTF", "rechts": "FWWF", "hinten": "WFFW", "links": "FWWF"},
+                       {"vorne": "FFFF", "rechts": "FFFF", "hinten": "FWWF", "links": "FFFF"}])
+    st(h, "tisch", (3.0, BODEN, -2.6), 0, "auktionshaus"); st(h, "tisch", (5.0, BODEN, -2.6))
+    st(h, "stuhl", (3.0, BODEN, -3.4)); st(h, "stuhl", (5.0, BODEN, -3.4))
+    st(h, "regal", (7.55, BODEN, -1.8), 270); st(h, "regal", (0.45, BODEN, -1.8), 90)
+    st(h, "kiste", (7.2, BODEN, -5.6), 10); st(h, "kiste", (6.6, BODEN, -6.2), 40)
+    st(h, "banner", (-0.8, 0, 0.8))
+    return h
+
+
+def stadtlager():
+    h = neu("Stadtlager", "lager")
+    W, D = 8, 8
+    gebaeude(h, W, D, [{"vorne": "WTFW", "rechts": "WWWW", "hinten": "WWWW", "links": "WWWW"}])
+    st(h, "regal", (2.0, BODEN, -7.55), 0, "lager"); st(h, "regal", (6.0, BODEN, -7.55))
+    st(h, "regal", (0.45, BODEN, -2.5), 90); st(h, "regal", (0.45, BODEN, -5.5), 90)
+    for x, z, mo in ((6.8, -1.2, "kiste"), (6.2, -2.0, "fass"), (7.0, -5.4, "kiste"), (5.6, -4.8, "fass"), (2.6, -5.0, "kiste")):
+        st(h, mo, (x, BODEN, z), 15)
+    st(h, "kiste", (8.6, 0, 0.6), 30); st(h, "fass", (-0.5, 0, 0.5))
+    return h
+
+
 def wache():
     h = neu("Wache", "wache")
-    gebaeude(h, 4, 4, [{"vorne": "TF", "rechts": "FW", "hinten": "WF", "links": "FW"},
-                       {"vorne": "FF", "rechts": "FF", "hinten": "FF", "links": "FF"},
-                       {"vorne": "FF", "rechts": "FF", "hinten": "FF", "links": "FF"}], hs=2, dach="walm", stein_eg=True)
-    st(h, "banner", (4.8, 0, 0.6), 0, "wache"); st(h, "fass", (-0.5, 0, 0.5)); st(h, "bank", (-0.8, 0, -2.0), 90)
+    W, D = 8, 8
+    gebaeude(h, W, D, [{"vorne": "WTFW", "rechts": "FWWF", "hinten": "WFFW", "links": "FWWF"},
+                       {"vorne": "FFFF", "rechts": "FFFF", "hinten": "FFFF", "links": "FFFF"}], stein_eg=True)
+    st(h, "banner", (8.8, 0, 0.6), 0, "wache"); st(h, "fass", (-0.5, 0, 0.5)); st(h, "bank", (-0.8, 0, -2.0), 90)
     st(h, "laternenpfahl", (-0.6, 0, 1.2))
+    st(h, "tisch", (5.5, BODEN, -2.6)); st(h, "stuhl", (5.5, BODEN, -1.9), 180); st(h, "kiste", (7.2, BODEN, -5.4), 20)
     return h
 
 
 def wohnhaeuser():
+    """8 kaufbare Stadthäuser: 8 x 8 bis 12 x 8 m, 2 Stockwerke à 3 m, drei davon als L (Hauptflügel 4 m tief hinten,
+    Seitenflügel 4 x 4 m vorne, First quer, Dach läuft 2 m ins Hauptdach)."""
     haeuser = []
-    for nr, (W, n, reihen, stein) in enumerate((
-            (8, 2, ["FTFS", "SF", "FSFF", "FS"], False),
-            (8, 2, ["SFTF", "FW", "FFSF", "WF"], True),
-            (10, 2, ["FFTSF", "FS", "SFFSF", "SF"], False),
-            (6, 1, ["FTF", "SF", "FSF", "FS"], False)), start=1):
-        h = neu("Wohnhaus %d (kaufbar)" % nr, "wohnhaus")
+    rechteck = (
+        (8, ["FTFS", "SFFS", "FSFF", "SFFS"], False, False),
+        (8, ["SFTF", "FWWF", "FFSF", "FWWF"], True, False),
+        (10, ["FFTSF", "FSSF", "SFFSF", "FSSF"], False, True),
+        (12, ["FSTFSF", "FWWF", "FSFFSF", "FWWF"], True, False),
+        (10, ["SFTFS", "FWWF", "FWFWF", "FWWF"], False, False))
+    for nr, (W, reihen, stein, terr) in enumerate(rechteck, start=1):
+        h = neu("Wohnhaus %d (kaufbar, %d x 8 m)" % (nr, W), "wohnhaus")
         erd = dict(zip(("vorne", "rechts", "hinten", "links"), reihen))
         ober = {k: v.replace("T", "F") for k, v in erd.items()}
-        gebaeude(h, W, 4, [erd] + [ober] * (n - 1), stein_eg=stein)
-        st(h, "bank", (1.0, 0, 0.7)); st(h, "fass", (W + 0.5, 0, -0.6))
+        gebaeude(h, W, 8, [erd, ober], stein_eg=stein)
+        if terr:
+            from dorf import terrasse
+            terrasse(h, W, 0, 0, reihen[0].index("T"))
+        einrichten(h, W, 8)
+        haeuser.append(h)
+    # L-Formen: Hauptflügel W x 4 (z -4..-8), Seitenflügel 4 x 4 vorne links oder rechts (z 0..-4)
+    for nr, (W, seite, stein) in enumerate(((12, "links", False), (12, "rechts", True), (10, "links", True)), start=6):
+        h = neu("Wohnhaus %d (kaufbar, L %d x 8 m)" % (nr, W), "wohnhaus")
+        haupt = Versatz(h, 0, -4, 0)
+        n = W // 2
+        if seite == "links":    # Felder 0 und 1 der Vorderseite liegen im Seitenflügel: Durchgang innen
+            v0 = "FT" + "F" * (n - 4) + "TF"
+            v1 = "FT" + "F" * (n - 2)
+        else:
+            v0 = "FT" + "F" * (n - 4) + "TF"
+            v1 = "F" * (n - 2) + "TF"
+        gebaeude(haupt, W, 4, [{"vorne": v0, "rechts": "FW", "hinten": "F" * n, "links": "WF"},
+                               {"vorne": v1, "rechts": "FF", "hinten": "F" * n, "links": "FF"}], stein_eg=stein)
+        # Seitenflügel: lokal x läuft von vorne (z = 0) nach hinten zum Hauptflügel, Tür zur Hofseite
+        if seite == "links":
+            fl = Versatz(h, 4, 4 - 4, 90)       # lokal x 0..4 -> z 0..-4, lokal z 0..-4 -> x 4..0
+            reihen = [{"vorne": "TF", "rechts": "", "hinten": "FW", "links": "FF"},
+                      {"vorne": "FF", "rechts": "", "hinten": "FF", "links": "FF"}]
+        else:
+            fl = Versatz(h, W, 4 - 4, 90)       # x W-4..W
+            reihen = [{"vorne": "FF", "rechts": "", "hinten": "TF", "links": "FF"},
+                      {"vorne": "FF", "rechts": "", "hinten": "FF", "links": "FF"}]
+        gebaeude(fl, 4, 4, reihen, stein_eg=stein, ohne_treppe=True, anschluss="rechts", dach_verlaengern=2)
+        st(h, "bank", (6.0 if seite == "links" else 2.0, 0, -3.3), 180)
+        st(h, "fass", (W - 4.5 if seite == "links" else 4.5, 0, -0.6)); st(h, "laterne", (5.0 if seite == "links" else W - 5.0, 0, -0.4))
         haeuser.append(h)
     return haeuser
+
+
+def einrichten(h, W, D):
+    """Ein wenig Hausrat drinnen und draußen (ohne den Treppenbereich x 0..6 an der Rückwand)."""
+    st(h, "tisch", (W - 2.5, BODEN, -2.8)); st(h, "stuhl", (W - 2.5, BODEN, -2.0), 180); st(h, "stuhl", (W - 3.4, BODEN, -2.8), 90)
+    st(h, "regal", (W - 0.45, BODEN, -5.0), 270); st(h, "kiste", (W - 1.0, 3 + BODEN, -1.0), 10)
+    st(h, "bank", (1.0, 0, 0.7)); st(h, "fass", (W + 0.5, 0, -0.6))
 
 
 # ======================================================================== Werkhöfe
@@ -312,65 +389,80 @@ def werkhof(name, funktion):
 
 def schmiedehof():
     h = werkhof("Schmiedehof", "werkhof_schmiede")     # Schmelze, Waffenschmiede, Rüstungsschmiede
-    gebaeude(h, 8, 4, [{"vorne": "OOOO", "rechts": "OW", "hinten": "WWWW", "links": "WO"}])
-    st(h, "schmelzofen", (1.3, BODEN, -2.3), 0, "smelter")
-    st(h, "esse", (4.0, BODEN, -3.2), 0, "weaponsmith"); st(h, "amboss", (4.1, BODEN, -1.6), 90)
-    st(h, "werkbank", (6.6, BODEN, -3.45), 0, "armorer"); st(h, "amboss", (6.4, BODEN, -1.8), 20)
-    st(h, "bottich", (2.8, BODEN, -0.8)); st(h, "kiste", (8.6, 0, -0.6), 15); st(h, "fass", (-0.5, 0, -0.5))
+    gebaeude(h, 10, 8, [{"vorne": "OOOOO", "rechts": "OOWW", "hinten": "WWWWW", "links": "WWOO"}])
+    st(h, "schmelzofen", (1.4, BODEN, -6.6), 0, "smelter")
+    st(h, "esse", (5.0, BODEN, -7.0), 0, "weaponsmith"); st(h, "amboss", (5.1, BODEN, -5.4), 90)
+    st(h, "werkbank", (8.4, BODEN, -7.45), 0, "armorer"); st(h, "amboss", (8.2, BODEN, -5.6), 20)
+    st(h, "bottich", (2.6, BODEN, -4.6)); st(h, "kiste", (9.2, BODEN, -2.0), 15); st(h, "fass", (0.8, BODEN, -2.0))
+    st(h, "kiste", (10.6, 0, -0.6), 15); st(h, "fass", (-0.5, 0, -0.5))
     return h
 
 
 def holzwerkstatt():
     h = werkhof("Holzwerkstatt", "werkhof_holz")       # Tischlerei, Ingenieurswerkstatt
-    gebaeude(h, 6, 4, [{"vorne": "OOO", "rechts": "FW", "hinten": "WFW", "links": "WF"}])
-    st(h, "werkbank", (1.6, BODEN, -3.45), 0, "woodshop"); st(h, "werkbank", (4.4, BODEN, -3.45), 0, "engineer")
-    for k in range(3):                                  # Holzstapel vor der Werkstatt
-        h.t("balken_2m", (6.6 + 0.22 * k, 0.1, -0.5), (0, 90, 0), kaputt=False)
-    h.t("balken_2m", (6.7, 0.3, -0.5), (0, 90, 0), kaputt=False)
-    st(h, "kiste", (2.8, BODEN, -1.2), 25)
+    gebaeude(h, 8, 8, [{"vorne": "OOOO", "rechts": "FWWF", "hinten": "WFFW", "links": "FWWF"}])
+    st(h, "werkbank", (2.0, BODEN, -7.45), 0, "woodshop"); st(h, "werkbank", (6.0, BODEN, -7.45), 0, "engineer")
+    for k in range(3):                                  # Holzstapel neben der Werkstatt
+        h.t("balken_2m", (8.6 + 0.22 * k, 0.1, -1.5), (0, 90, 0), kaputt=False)
+    h.t("balken_2m", (8.7, 0.3, -1.5), (0, 90, 0), kaputt=False)
+    st(h, "kiste", (2.8, BODEN, -2.6), 25); st(h, "kiste", (6.6, BODEN, -2.4), 5)
     return h
 
 
 def gerberei():
     h = werkhof("Gerberei", "werkhof_gerberei")
-    gebaeude(h, 6, 4, [{"vorne": "OOO", "rechts": "WW", "hinten": "WFW", "links": "WW"}])
-    st(h, "gerbrahmen", (1.5, BODEN, -2.6), 0, "tannery"); st(h, "gerbrahmen", (4.4, BODEN, -2.6))
-    st(h, "bottich", (1.2, 0, 1.0)); st(h, "bottich", (2.5, 0, 1.2)); st(h, "fass", (5.4, 0, 0.6))
+    gebaeude(h, 8, 8, [{"vorne": "OOOO", "rechts": "WWWW", "hinten": "WFFW", "links": "WWWW"}])
+    st(h, "gerbrahmen", (2.0, BODEN, -6.4), 0, "tannery"); st(h, "gerbrahmen", (6.0, BODEN, -6.4))
+    st(h, "bottich", (2.0, BODEN, -2.4)); st(h, "bottich", (3.4, BODEN, -2.6)); st(h, "fass", (7.0, BODEN, -1.6))
+    st(h, "bottich", (1.2, 0, 1.0)); st(h, "fass", (7.4, 0, 0.6))
     return h
 
 
 def weberei():
     h = werkhof("Weberei", "werkhof_weberei")          # Weberei, Färber
-    gebaeude(h, 6, 4, [{"vorne": "FTF", "rechts": "FF", "hinten": "FWF", "links": "FF"}])
-    st(h, "webstuhl", (1.5, BODEN, -2.5), 0, "loom"); st(h, "regal", (4.6, BODEN, -3.55))
-    for x in (4.2, 5.4):
-        st(h, "bottich", (x, 0, 1.0), 0, "dyer" if x < 5 else None)
-    st(h, "kiste", (0.6, 0, 0.8), 20)
+    gebaeude(h, 8, 8, [{"vorne": "FTTF", "rechts": "FFFF", "hinten": "FWWF", "links": "FFFF"}])
+    st(h, "webstuhl", (2.0, BODEN, -6.0), 0, "loom"); st(h, "webstuhl", (5.6, BODEN, -6.0)); st(h, "regal", (7.55, BODEN, -3.0), 270)
+    for x in (5.6, 6.8):
+        st(h, "bottich", (x, 0, 1.0), 0, "dyer" if x < 6 else None)
+    st(h, "kiste", (0.6, 0, 0.8), 20); st(h, "kiste", (1.0, BODEN, -2.0), 10)
     return h
 
 
 def steinmetz():
     h = werkhof("Steinmetz", "werkhof_steinmetz")
-    gebaeude(h, 6, 4, [{"vorne": "OOO", "rechts": "OO", "hinten": "WWW", "links": "OO"}])
-    st(h, "steinblock", (1.6, BODEN, -2.2), 0, "stonecutter"); st(h, "steinblock", (4.3, BODEN, -2.4), 15)
-    st(h, "werkbank", (3.0, BODEN, -3.45))
-    h.t("saeule", (7.2, 0, -1.6), (0, 0, 0), kaputt=True)
+    gebaeude(h, 8, 8, [{"vorne": "OOOO", "rechts": "OOOO", "hinten": "WWWW", "links": "OOWW"}])
+    st(h, "steinblock", (2.0, BODEN, -4.4), 0, "stonecutter"); st(h, "steinblock", (6.0, BODEN, -5.0), 15)
+    st(h, "werkbank", (4.0, BODEN, -7.45)); st(h, "steinblock", (6.4, BODEN, -1.8), 40)
+    h.t("saeule", (9.4, 0, -2.6), (0, 0, 0), kaputt=True)
     return h
 
 
 def juwelier():
     h = werkhof("Juwelier", "werkhof_juwelier")
-    gebaeude(h, 4, 4, [{"vorne": "TF", "rechts": "FW", "hinten": "WW", "links": "WF"}])
-    st(h, "werkbank", (2.0, BODEN, -3.45), 0, "jeweler"); st(h, "kiste", (3.4, BODEN, -1.2)); st(h, "laterne", (4.4, 0, 0.4))
+    gebaeude(h, 8, 8, [{"vorne": "FTFF", "rechts": "FWWF", "hinten": "WWWW", "links": "FWWF"}])
+    st(h, "werkbank", (4.0, BODEN, -7.45), 0, "jeweler"); st(h, "tisch", (5.2, BODEN, -2.6))
+    st(h, "regal", (7.55, BODEN, -5.0), 270); st(h, "kiste", (1.2, BODEN, -6.6)); st(h, "laterne", (8.4, 0, 0.4))
     return h
 
 
 def sanktum():
     h = werkhof("Arkanes Sanktum", "werkhof_sanktum")
-    gebaeude(h, 4, 4, [{"vorne": "TF", "rechts": "FW", "hinten": "WF", "links": "FW"},
-                       {"vorne": "FF", "rechts": "FF", "hinten": "FF", "links": "FF"}], hs=2, dach="walm", stein_eg=True)
-    st(h, "kristall_sockel", (1.0, BODEN, -2.6), 0, "arcana")
+    gebaeude(h, 8, 8, [{"vorne": "WTFW", "rechts": "FWWF", "hinten": "WFFW", "links": "FWWF"},
+                       {"vorne": "FFFF", "rechts": "FFFF", "hinten": "FFFF", "links": "FFFF"}], stein_eg=True)
+    st(h, "kristall_sockel", (6.0, BODEN, -2.6), 0, "arcana")
+    st(h, "regal", (7.55, BODEN, -5.0), 270)
     st(h, "kristall_sockel", (-1.0, 0, 1.0))
+    return h
+
+
+def tor_holz():
+    """Holz-Torhaus mit je 4 m Holzmauer links und rechts (Mauerreihe z 0..-1, außen = +z)."""
+    h = neu("Stadttor Holz", "tor")
+    h.t("torhaus_holz", (0, 0, 0), kaputt=False)
+    for x in (-4, -2, 8, 10):
+        h.t("festung_holz_2m", (x, 0, 0), kaputt=False)
+        h.t("bruestung_holz_15_2m", (x, 3, 0), kaputt=False)
+    st(h, "laternenpfahl", (-0.6, 0, 1.4)); st(h, "laternenpfahl", (8.6, 0, 1.4))
     return h
 
 
@@ -384,7 +476,7 @@ def main():
     alle += [("stadt_werkhof_schmiede", schmiedehof()), ("stadt_werkhof_holz", holzwerkstatt()),
              ("stadt_werkhof_gerberei", gerberei()), ("stadt_werkhof_weberei", weberei()),
              ("stadt_werkhof_steinmetz", steinmetz()), ("stadt_werkhof_juwelier", juwelier()),
-             ("stadt_werkhof_sanktum", sanktum())]
+             ("stadt_werkhof_sanktum", sanktum()), ("stadt_tor_holz", tor_holz())]
     for datei, h in alle:
         h.speichern(datei + ".json")
 
