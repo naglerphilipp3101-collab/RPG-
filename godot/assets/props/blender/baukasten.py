@@ -1381,7 +1381,82 @@ def bruestung_holz_15_1m(m, kaputt):
     bruestung_holz(m, kaputt, 1.0, 1.5)
 
 
-BEFESTIGUNG = {"podest_stein": podest_stein, "podest_holz": podest_holz, "festung_stein_2m": festung_stein_2m, "festung_stein_1m": festung_stein_1m, "festung_holz_2m": festung_holz_2m, "festung_holz_1m": festung_holz_1m, "bruestung_stein_05_2m": bruestung_stein_05_2m, "bruestung_stein_05_1m": bruestung_stein_05_1m, "bruestung_stein_10_2m": bruestung_stein_10_2m, "bruestung_stein_10_1m": bruestung_stein_10_1m, "bruestung_stein_15_2m": bruestung_stein_15_2m, "bruestung_stein_15_1m": bruestung_stein_15_1m, "bruestung_holz_05_2m": bruestung_holz_05_2m, "bruestung_holz_05_1m": bruestung_holz_05_1m, "bruestung_holz_10_2m": bruestung_holz_10_2m, "bruestung_holz_10_1m": bruestung_holz_10_1m, "bruestung_holz_15_2m": bruestung_holz_15_2m, "bruestung_holz_15_1m": bruestung_holz_15_1m}
+
+def torfluegel(m, matrix, kaputt, B=2.0, H=2.7):
+    """Torflügel aus senkrechten Bohlen (lokal x 0..B, Dicke y 0..0,07, Höhe z 0..H), zwei Riegel und eine Strebe innen."""
+    n = round(B / 0.2)
+    for i in range(n):
+        h = H if not kaputt else H * m.rnd.uniform(0.75, 1.0)
+        if kaputt and m.rnd.random() < 0.15:
+            continue
+        m.teil(quader(0.19, 0.07, h, 1, 1, max(1, int(h / 0.4)), fase=0.006),
+               "holz_verkohlt" if kaputt and m.rnd.random() < 0.3 else "holz_alt",
+               matrix @ M((0.1 + i * 0.2, 0.035, h / 2)), uv="boxz")
+    for z in (0.45, H - 0.45):
+        m.teil(quader(B - 0.1, 0.06, 0.18, 4, 1, 1, fase=0.006), "holz", matrix @ M((B / 2, 0.1, z)))
+    l = math.hypot(B - 0.3, H - 1.1)
+    m.teil(quader(l, 0.06, 0.16, 4, 1, 1, fase=0.006), "holz",
+           matrix @ M((B / 2, 0.1, H / 2), (0, -math.degrees(math.atan2(H - 1.1, B - 0.3)), 0)))
+    for z in (0.5, H - 0.5):     # Bänder
+        m.teil(quader(0.6, 0.02, 0.07), "eisen", matrix @ M((0.3, -0.01, z)))
+
+
+def torhaus_holz(m, kaputt):
+    """Holz-Torhaus für Stadtmauern aus festung_holz (30.11./3.12., Philipp): 8 m entlang der Mauer (x 0..8),
+    die Mauerreihe ist y 0..1 (außen y = 0). Zwei Türme 2 x 3 m (ragen je 1 m vor und hinter die Mauer, 4,5 m hoch,
+    oben Palisade), dazwischen 4 m Durchfahrt mit Wehrgang auf 3 m (wie die Mauer) und zwei offenen Torflügeln (nach innen).
+    Kaputt: Türme abgebrannt/kürzer, Wehrgang durchgebrochen, ein Flügel liegt am Boden."""
+    r = 0.125
+    HT = 4.5
+    def mat():
+        return "holz_verkohlt" if kaputt and m.rnd.random() < 0.3 else "holz_alt"
+    for x0 in (0.0, 6.0):
+        punkte = [(x0 + r + i * 2 * r, y) for i in range(8) for y in (-1 + r, 2 - r)]
+        punkte += [(x, -1 + 3 * r + j * 2 * r) for j in range(10) for x in (x0 + r, x0 + 2 - r)]
+        for x, y in punkte:
+            stamm(m, x, y, HT - 0.06, r * m.rnd.uniform(0.94, 1.0), mat(), kaputt=kaputt and m.rnd.random() < 0.45)
+        m.teil(quader(2 - 4 * r, 3 - 4 * r, (HT - 0.3) if not kaputt else 2.0), "stein",
+               M((x0 + 1, 0.5, ((HT - 0.3) if not kaputt else 2.0) / 2)))
+        if not kaputt:   # Plattform und Palisade oben (außen und an den Stirnseiten)
+            for i in range(10):
+                m.brett(3.0, 0.196, 0.05, M((x0 + 0.1 + i * 0.2, 0.5, HT - 0.025), (0, 0, 90)), "holz", biegen=0, fase=0.004)
+            for i in range(10):
+                stamm(m, x0 + 0.1 + i * 0.2, -0.9, HT + 1.4, 0.1 * m.rnd.uniform(0.92, 1.0), "holz_alt", spitz=True)
+                stamm(m, x0 + 0.1 + i * 0.2, 1.9, HT + 1.0, 0.1 * m.rnd.uniform(0.92, 1.0), "holz_alt", spitz=True)
+            for j in range(13):
+                xs = x0 + 0.1 if x0 == 0 else x0 + 1.9
+                stamm(m, xs, -0.7 + j * 0.2, HT + 1.4, 0.1 * m.rnd.uniform(0.92, 1.0), "holz_alt", spitz=True)
+    # Wehrgang über der Durchfahrt: zwei Träger, Bohlen quer, Brüstung außen
+    for y in (0.15, 0.85):
+        if kaputt and y > 0.5:
+            m.brett(2.6, 0.28, 0.28, M((3.3, y, 1.4), (0, 35, 0)), "holz_verkohlt", biegen=0, bruch=1)
+            continue
+        m.brett(4.4, 0.28, 0.28, M((4.0, y, 2.81)), "holz", biegen=0.003)
+    for i in range(20):
+        if kaputt and (i > 8 or m.rnd.random() < 0.3):
+            continue
+        m.brett(1.0, 0.196, 0.05, M((2.1 + i * 0.2, 0.5, 2.975), (0, 0, 90)), "holz" if not kaputt else mat(),
+                biegen=0, fase=0.004)
+    for i in range(20):
+        if kaputt and m.rnd.random() < 0.5:
+            continue
+        stamm_fuss = 3.0
+        h = 1.4
+        bm_x = 2.1 + i * 0.2
+        prof = [(0.1, 0.0), (0.1, h * 0.5), (0.097, h - 0.35), (0.045, h - 0.15), (0.012, h)]
+        m.teil(drehkoerper(prof, 10, True, True), mat(), M((bm_x, 0.1, stamm_fuss), (0, 0, m.rnd.uniform(0, 360))),
+               uv="zylz", r=0.1)
+    # Torflügel: angeschlagen an den Türmen (x 2 und 6) bei y = 1, offen nach innen (+y)
+    links = M((2.02, 1.0, 0), (0, 0, 90))            # lokal x -> +y
+    rechts = M((5.98, 3.0, 0), (0, 0, -90))          # gespiegelt: lokal x -> -y, beginnt bei y = 3
+    if not kaputt:
+        torfluegel(m, links, False); torfluegel(m, rechts, False)
+    else:
+        torfluegel(m, M((2.02, 1.0, 0.03), (0, 0, 70)), True)
+        torfluegel(m, M((3.4, 1.1, 0.07), (90, 0, 8)), True)   # umgestürzt, liegt flach im Durchgang
+
+
+BEFESTIGUNG = {"torhaus_holz": torhaus_holz, "podest_stein": podest_stein, "podest_holz": podest_holz, "festung_stein_2m": festung_stein_2m, "festung_stein_1m": festung_stein_1m, "festung_holz_2m": festung_holz_2m, "festung_holz_1m": festung_holz_1m, "bruestung_stein_05_2m": bruestung_stein_05_2m, "bruestung_stein_05_1m": bruestung_stein_05_1m, "bruestung_stein_10_2m": bruestung_stein_10_2m, "bruestung_stein_10_1m": bruestung_stein_10_1m, "bruestung_stein_15_2m": bruestung_stein_15_2m, "bruestung_stein_15_1m": bruestung_stein_15_1m, "bruestung_holz_05_2m": bruestung_holz_05_2m, "bruestung_holz_05_1m": bruestung_holz_05_1m, "bruestung_holz_10_2m": bruestung_holz_10_2m, "bruestung_holz_10_1m": bruestung_holz_10_1m, "bruestung_holz_15_2m": bruestung_holz_15_2m, "bruestung_holz_15_1m": bruestung_holz_15_1m}
 
 
 # ================================================================ Holzgeländer (Philipp 26.11.)

@@ -49,6 +49,7 @@ const KATALOG = [
   ["Befestigung", [
     ["festung_stein_2m", "Wehrmauer Stein", "2 × 1, 3 m hoch"],
     ["festung_stein_1m", "Wehrmauer Stein", "1 × 1 (Ecke), 3 m"],
+    ["torhaus_holz", "Torhaus Holz", "8 m: 2 Türme + 4 m Durchfahrt, Mauerreihe wie festung_holz"],
     ["festung_holz_2m", "Wehrmauer Holz", "2 × 1, 3 m hoch"],
     ["festung_holz_1m", "Wehrmauer Holz", "1 × 1 (Ecke), 3 m"],
     ["bruestung_stein_05_2m", "Steinbrüstung", "2 m lang, 0,5 m"],

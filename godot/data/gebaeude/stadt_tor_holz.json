@@ -1,0 +1,164 @@
+{
+ "format": "rpg_gebaeude",
+ "version": 1,
+ "name": "Stadttor Holz",
+ "gruppe": "Stadt",
+ "raster": 1.0,
+ "funktion": "tor",
+ "teile": [
+  {
+   "modell": "torhaus_holz",
+   "kaputt": false,
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "festung_holz_2m",
+   "kaputt": false,
+   "pos": [
+    -4,
+    0,
+    0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "bruestung_holz_15_2m",
+   "kaputt": false,
+   "pos": [
+    -4,
+    3,
+    0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "festung_holz_2m",
+   "kaputt": false,
+   "pos": [
+    -2,
+    0,
+    0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "bruestung_holz_15_2m",
+   "kaputt": false,
+   "pos": [
+    -2,
+    3,
+    0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "festung_holz_2m",
+   "kaputt": false,
+   "pos": [
+    8,
+    0,
+    0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "bruestung_holz_15_2m",
+   "kaputt": false,
+   "pos": [
+    8,
+    3,
+    0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "festung_holz_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    0,
+    0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "bruestung_holz_15_2m",
+   "kaputt": false,
+   "pos": [
+    10,
+    3,
+    0
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "laternenpfahl",
+   "kaputt": false,
+   "pos": [
+    -0.6,
+    0,
+    1.4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modell": "laternenpfahl",
+   "kaputt": false,
+   "pos": [
+    8.6,
+    0,
+    1.4
+   ],
+   "dreh": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}
