@@ -1989,14 +1989,22 @@ function stadtPlanen(m, welt) {
   const reihen = front.map((f) => [f.d + rnd() * 30, f]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
   for (const f of reihen) {
     const t = f.d / R;
-    if (rnd() > (t < 0.6 ? 1 : t < 0.8 ? 0.92 : 0.75)) continue;
+    if (t > 0.8 && rnd() > 0.9) continue;
     const liste = t < 0.5 ? STADT_FUELLER_INNEN : (rnd() < 0.35 ? STADT_FUELLER_INNEN : STADT_FUELLER_AUSSEN);
-    const v = liste[Math.floor(rnd() * liste.length)], rueck = t < 0.5 ? zw(0.3, 0.8) : zw(0.6, 2), abstand = t < 0.5 ? zw(0.3, 0.8) : zw(1, 2.4);
+    const v = liste[Math.floor(rnd() * liste.length)], rueck = t < 0.6 ? zw(0.2, 0.6) : zw(0.4, 1.2), abstand = t < 0.6 ? zw(0.2, 0.5) : zw(0.5, 1.2);
     // passt das gewählte Haus nicht (Kurve, Hang), das kleinste versuchen
     if (!setzen(v, f, rueck, abstand) && v !== "stadt_wohnhaus_1") setzen(rnd() < 0.5 ? "stadt_wohnhaus_1" : "stadt_wohnhaus_2", f, rueck, abstand);
   }
+  // Hinterhäuser: in den Blöcken zwischen den Gassen eine zweite Reihe hinter der ersten, mit schmalem Durchgang
+  for (const f of reihen) {
+    if (f.art === "platz" || f.d / R > 0.9) continue;
+    const v = STADT_FUELLER_INNEN[Math.floor(rnd() * STADT_FUELLER_INNEN.length)];
+    const r1 = 8.5 + 0.5 + zw(1.2, 2.5);
+    setzen(v, f, r1, zw(0.2, 0.6));
+    if (f.d / R < 0.7) setzen(STADT_FUELLER_INNEN[Math.floor(rnd() * STADT_FUELLER_INNEN.length)], f, r1 + 9 + zw(1.2, 2.5), zw(0.2, 0.6));
+  }
 
-  // 5. Holzmauer: ein Ring 5 m außerhalb der äußersten Häuser und Gassen (die Landstraßen zählen nicht), geglättet.
+  // 5. Holzmauer: ein Ring 3,5 m außerhalb der äußersten Häuser und Gassen (die Landstraßen zählen nicht), geglättet.
   // Tore, wo Straßen den Ring kreuzen; über Wasser bleibt sie offen. Ergebnis: offene Abschnitte (Linienzüge, 2 m Schritt).
   const mauer = { abschnitte: [], tore: [] };
   {
@@ -2005,7 +2013,7 @@ function stadtPlanen(m, welt) {
     for (const g of gebaeude) for (let k = 0; k < g.ecken.length; k++) { const a = g.ecken[k], b = g.ecken[(k + 1) % g.ecken.length]; eintragen(a[0], a[1]); eintragen((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
     for (const st of strassen) if (!st.vonWeg) for (const q of st.punkte) eintragen(q[0], q[1]);
     for (const q of platz) eintragen(q[0], q[1]);
-    let r = Array.from({ length: NB }, (_, b) => { let m = 25; for (let d = -3; d <= 3; d++) m = Math.max(m, rb[(b + d + NB) % NB]); return m + 5; });
+    let r = Array.from({ length: NB }, (_, b) => { let m = 25; for (let d = -3; d <= 3; d++) m = Math.max(m, rb[(b + d + NB) % NB]); return m + 3.5; });
     for (let it = 0; it < 6; it++) r = r.map((v, b) => Math.max(v, (r[(b - 2 + NB) % NB] + r[(b - 1 + NB) % NB] + v + r[(b + 1) % NB] + r[(b + 2) % NB]) / 5 - 0.5));
     let ring = r.map((v, b) => { const w = b / NB * 2 * Math.PI; return [cx + Math.cos(w) * v, cz + Math.sin(w) * v]; });
     ring = neuAbtasten(ring.concat([ring[0]]), 2); ring.pop();
@@ -4013,14 +4021,22 @@ function stadtPlanen(m, welt) {
   const reihen = front.map((f) => [f.d + rnd() * 30, f]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
   for (const f of reihen) {
     const t = f.d / R;
-    if (rnd() > (t < 0.6 ? 1 : t < 0.8 ? 0.92 : 0.75)) continue;
+    if (t > 0.8 && rnd() > 0.9) continue;
     const liste = t < 0.5 ? STADT_FUELLER_INNEN : (rnd() < 0.35 ? STADT_FUELLER_INNEN : STADT_FUELLER_AUSSEN);
-    const v = liste[Math.floor(rnd() * liste.length)], rueck = t < 0.5 ? zw(0.3, 0.8) : zw(0.6, 2), abstand = t < 0.5 ? zw(0.3, 0.8) : zw(1, 2.4);
+    const v = liste[Math.floor(rnd() * liste.length)], rueck = t < 0.6 ? zw(0.2, 0.6) : zw(0.4, 1.2), abstand = t < 0.6 ? zw(0.2, 0.5) : zw(0.5, 1.2);
     // passt das gewählte Haus nicht (Kurve, Hang), das kleinste versuchen
     if (!setzen(v, f, rueck, abstand) && v !== "stadt_wohnhaus_1") setzen(rnd() < 0.5 ? "stadt_wohnhaus_1" : "stadt_wohnhaus_2", f, rueck, abstand);
   }
+  // Hinterhäuser: in den Blöcken zwischen den Gassen eine zweite Reihe hinter der ersten, mit schmalem Durchgang
+  for (const f of reihen) {
+    if (f.art === "platz" || f.d / R > 0.9) continue;
+    const v = STADT_FUELLER_INNEN[Math.floor(rnd() * STADT_FUELLER_INNEN.length)];
+    const r1 = 8.5 + 0.5 + zw(1.2, 2.5);
+    setzen(v, f, r1, zw(0.2, 0.6));
+    if (f.d / R < 0.7) setzen(STADT_FUELLER_INNEN[Math.floor(rnd() * STADT_FUELLER_INNEN.length)], f, r1 + 9 + zw(1.2, 2.5), zw(0.2, 0.6));
+  }
 
-  // 5. Holzmauer: ein Ring 5 m außerhalb der äußersten Häuser und Gassen (die Landstraßen zählen nicht), geglättet.
+  // 5. Holzmauer: ein Ring 3,5 m außerhalb der äußersten Häuser und Gassen (die Landstraßen zählen nicht), geglättet.
   // Tore, wo Straßen den Ring kreuzen; über Wasser bleibt sie offen. Ergebnis: offene Abschnitte (Linienzüge, 2 m Schritt).
   const mauer = { abschnitte: [], tore: [] };
   {
@@ -4029,7 +4045,7 @@ function stadtPlanen(m, welt) {
     for (const g of gebaeude) for (let k = 0; k < g.ecken.length; k++) { const a = g.ecken[k], b = g.ecken[(k + 1) % g.ecken.length]; eintragen(a[0], a[1]); eintragen((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
     for (const st of strassen) if (!st.vonWeg) for (const q of st.punkte) eintragen(q[0], q[1]);
     for (const q of platz) eintragen(q[0], q[1]);
-    let r = Array.from({ length: NB }, (_, b) => { let m = 25; for (let d = -3; d <= 3; d++) m = Math.max(m, rb[(b + d + NB) % NB]); return m + 5; });
+    let r = Array.from({ length: NB }, (_, b) => { let m = 25; for (let d = -3; d <= 3; d++) m = Math.max(m, rb[(b + d + NB) % NB]); return m + 3.5; });
     for (let it = 0; it < 6; it++) r = r.map((v, b) => Math.max(v, (r[(b - 2 + NB) % NB] + r[(b - 1 + NB) % NB] + v + r[(b + 1) % NB] + r[(b + 2) % NB]) / 5 - 0.5));
     let ring = r.map((v, b) => { const w = b / NB * 2 * Math.PI; return [cx + Math.cos(w) * v, cz + Math.sin(w) * v]; });
     ring = neuAbtasten(ring.concat([ring[0]]), 2); ring.pop();
