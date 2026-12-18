@@ -1,0 +1,3291 @@
+{
+	"regeln": {
+		"effekte_je_slot": 2,
+		"reaktionen_je_slot": 2,
+		"zaehler_max": 10,
+		"zaehler_verfall": 8.0,
+		"folge_ausdauer": 12,
+		"folge_ausdauer_plus": 6,
+		"serie_zeit": 4.0,
+		"serie_schwelle_plus": 2,
+		"folge_zaehler_faktor": 0.5,
+		"max_generation": 3,
+		"sperre_standard": 0.25,
+		"tasten": [
+			"Linksklick",
+			"Rechtsklick",
+			"Q"
+		]
+	},
+	"zustaende": {
+		"schock": {
+			"name": "Schock",
+			"farbe": [
+				0.6,
+				0.8,
+				1.0
+			],
+			"text": "Der nächste Treffer macht +25 % Schaden und verbraucht den Schock (4 s)."
+		},
+		"frost": {
+			"name": "Frost",
+			"farbe": [
+				0.6,
+				0.85,
+				1.0
+			],
+			"text": "Je Stapel 10 % langsamer, bei 5 Stapeln eingefroren (1,5 s betäubt)."
+		},
+		"brennend": {
+			"name": "Brennend",
+			"farbe": [
+				1.0,
+				0.5,
+				0.15
+			],
+			"text": "Feuerschaden jede Sekunde (25 % des Waffenschadens)."
+		},
+		"geschwaecht": {
+			"name": "Geschwächt",
+			"farbe": [
+				0.7,
+				0.5,
+				0.9
+			],
+			"text": "Macht 30 % weniger Schaden (5 s)."
+		},
+		"blutung": {
+			"name": "Blutung",
+			"farbe": [
+				0.85,
+				0.1,
+				0.15
+			],
+			"text": "Schaden jede Sekunde (20 % des Waffenschadens)."
+		},
+		"ruestung_reduziert": {
+			"name": "Rüstung reduziert",
+			"farbe": [
+				0.8,
+				0.7,
+				0.5
+			],
+			"text": "Je Stapel +3 % erlittener Schaden, bis 10 Stapel (8 s)."
+		},
+		"verlangsamt": {
+			"name": "Verlangsamt",
+			"farbe": [
+				0.5,
+				0.75,
+				1.0
+			],
+			"text": "Bewegt sich langsamer."
+		},
+		"betaeubt": {
+			"name": "Betäubt",
+			"farbe": [
+				1.0,
+				0.9,
+				0.3
+			],
+			"text": "Kann sich nicht bewegen und nicht angreifen."
+		},
+		"gift": {
+			"name": "Gift",
+			"farbe": [
+				0.45,
+				0.9,
+				0.3
+			],
+			"text": "Stapelt bis 10, jeder Stapel macht Schaden je Sekunde (6 s)."
+		},
+		"verwundbar": {
+			"name": "Verwundbar",
+			"farbe": [
+				1.0,
+				0.6,
+				0.2
+			],
+			"text": "Nimmt mehr Schaden von allem."
+		},
+		"verspottet": {
+			"name": "Verspottet",
+			"farbe": [
+				1.0,
+				0.5,
+				0.3
+			],
+			"text": "Greift nur noch dich an."
+		},
+		"festgesetzt": {
+			"name": "Festgesetzt",
+			"farbe": [
+				0.4,
+				0.7,
+				0.3
+			],
+			"text": "Kann sich nicht von der Stelle bewegen, aber angreifen."
+		}
+	},
+	"elementreaktionen": [
+		{
+			"id": "ueberladung",
+			"name": "Überladung",
+			"a": "brennend",
+			"b": "schock",
+			"text": "Explosion 3 m, 150 % Schaden. Verbraucht beide.",
+			"aktion": [
+				{
+					"explosion": {
+						"radius": 3.0,
+						"mult": 1.5
+					}
+				}
+			],
+			"verbraucht": [
+				"brennend",
+				"schock"
+			]
+		},
+		{
+			"id": "dampf",
+			"name": "Dampf",
+			"a": "brennend",
+			"b": "frost",
+			"text": "Dampfwolke 3 m: alle darin sind 4 s geschwächt. Verbraucht beide.",
+			"aktion": [
+				{
+					"explosion": {
+						"radius": 3.0,
+						"mult": 0.3,
+						"zustand": "geschwaecht",
+						"dauer": 4
+					}
+				}
+			],
+			"verbraucht": [
+				"brennend",
+				"frost"
+			]
+		},
+		{
+			"id": "leitung",
+			"name": "Leitung",
+			"a": "schock",
+			"b": "frost",
+			"text": "Schock springt auf bis zu 4 Gegner mit Frost in 10 m, je 60 %. Verbraucht den Schock.",
+			"aktion": [
+				{
+					"kette": {
+						"spruenge": 4,
+						"mult": 0.6,
+						"radius": 10.0,
+						"nur": "frost"
+					}
+				}
+			],
+			"verbraucht": [
+				"schock"
+			]
+		},
+		{
+			"id": "zerschmettern",
+			"name": "Zerschmettern",
+			"a": "eingefroren",
+			"b": "schwerer_treffer",
+			"text": "Schwerer Treffer auf Eingefrorene: 200 % Schaden, Eissplitter (3 × 40 %) auf Gegner in 5 m. Löst das Eis.",
+			"aktion": [
+				{
+					"schaden": 2.0
+				},
+				{
+					"splitter": {
+						"anzahl": 3,
+						"mult": 0.4,
+						"radius": 5.0,
+						"zustand": "frost"
+					}
+				}
+			],
+			"verbraucht": [
+				"frost"
+			]
+		},
+		{
+			"id": "aufreissen",
+			"name": "Aufreißen",
+			"a": "blutung",
+			"b": "ruestung_reduziert",
+			"text": "Die Blutung wird doppelt so stark. Verbraucht die Rüstungs-Stapel.",
+			"aktion": [
+				{
+					"blutung_verstaerken": 2.0
+				}
+			],
+			"verbraucht": [
+				"ruestung_reduziert"
+			]
+		},
+		{
+			"id": "seuche",
+			"name": "Seuche",
+			"a": "gift",
+			"b": "brennend",
+			"text": "Giftwolke: das Gift springt auf alle Gegner in 4 m über. Verbraucht das Brennen.",
+			"aktion": [
+				{
+					"ausbreiten": 4.0,
+					"nur": "gift"
+				}
+			],
+			"verbraucht": [
+				"brennend"
+			]
+		},
+		{
+			"id": "bruch",
+			"name": "Bruch",
+			"a": "geschwaecht",
+			"b": "reaktion",
+			"text": "Jede Reaktion auf einem geschwächten Gegner macht +50 % Schaden. Geschwächt bleibt bestehen.",
+			"aktion": [],
+			"verbraucht": []
+		}
+	],
+	"waffen": {
+		"sword_shield": {
+			"zaehler": {
+				"name": "Entschlossenheit",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "sws_hieb",
+					"name": "Schwerthieb",
+					"rang": 0,
+					"art": "schlag",
+					"text": "Schnelle Schlagfolge mit dem Schwert."
+				},
+				{
+					"id": "sws_block",
+					"name": "Schildblock",
+					"rang": 2,
+					"art": "block",
+					"text": "Halten: mit dem Schild blocken. Blockt man in den ersten 0,25 s, pariert man (Gegner 1 s betäubt)."
+				},
+				{
+					"id": "sws_schildstoss",
+					"name": "Schildstoß",
+					"rang": 5,
+					"art": "stoss",
+					"text": "Kurzer Stoß mit dem Schild, wirft zurück.",
+					"mult": 0.8,
+					"reichweite": 2.2,
+					"bogen": 90,
+					"kb": 7,
+					"stag": 0.8,
+					"abklingzeit": 5
+				},
+				{
+					"id": "sws_ansturm",
+					"name": "Schildansturm",
+					"rang": 9,
+					"art": "ansturm",
+					"text": "Stürmt 7 m nach vorn und rammt alles auf dem Weg.",
+					"mult": 0.9,
+					"distanz": 7,
+					"zeit": 0.4,
+					"kb": 6,
+					"stag": 1.0,
+					"abklingzeit": 9
+				}
+			],
+			"effekte": [
+				{
+					"id": "sws_entschlossen",
+					"name": "Entschlossen",
+					"rang": 1,
+					"text": "Jeder Treffer: Entschlossenheit +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "sws_erschuettern",
+					"name": "Erschüttern",
+					"rang": 3,
+					"text": "25 %: Ziel 1 s betäubt.",
+					"aktion": [
+						{
+							"zustand": "betaeubt",
+							"dauer": 1.0
+						}
+					],
+					"chance": 0.25
+				},
+				{
+					"id": "sws_kerbe",
+					"name": "Kerbe",
+					"rang": 6,
+					"text": "Treffer: Rüstung reduziert (1 Stapel).",
+					"aktion": [
+						{
+							"zustand": "ruestung_reduziert",
+							"stapel": 1
+						}
+					]
+				},
+				{
+					"id": "sws_herausfordern",
+					"name": "Herausfordern",
+					"rang": 10,
+					"text": "Treffer: Ziel 4 s verspottet.",
+					"aktion": [
+						{
+							"zustand": "verspottet",
+							"dauer": 4.0
+						}
+					]
+				},
+				{
+					"id": "sws_zermuerben",
+					"name": "Zermürben",
+					"rang": 14,
+					"text": "30 %: Ziel 4 s geschwächt.",
+					"aktion": [
+						{
+							"zustand": "geschwaecht",
+							"dauer": 4.0
+						}
+					],
+					"chance": 0.3
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "sws_bollwerk",
+					"name": "Bollwerk",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 6 Entschlossenheit: Schild über 15 % deiner LP.",
+					"aktion": [
+						{
+							"schild": 0.15
+						}
+					],
+					"wert": 6
+				},
+				{
+					"id": "sws_gegenwehr",
+					"name": "Gegenwehr",
+					"rang": 7,
+					"bei": "block",
+					"text": "Geblockter Treffer: Entschlossenheit +2.",
+					"aktion": [
+						{
+							"zaehler": 2
+						}
+					]
+				},
+				{
+					"id": "sws_konter",
+					"name": "Konter",
+					"rang": 11,
+					"bei": "parade",
+					"text": "Parade: sofortiger Gegenstoß mit 200 % Schaden.",
+					"aktion": [
+						{
+							"folge": "konter"
+						}
+					]
+				},
+				{
+					"id": "sws_ordnung",
+					"name": "Ordnungsruf",
+					"rang": 15,
+					"bei": "treffer_auf",
+					"text": "Treffer auf betäubte Gegner: +60 % Schaden.",
+					"aktion": [
+						{
+							"schaden": 0.6
+						}
+					],
+					"zustand": "betaeubt"
+				},
+				{
+					"id": "sws_vergeltung",
+					"name": "Vergeltung",
+					"rang": 18,
+					"bei": "getroffen",
+					"text": "Wirst du getroffen, ist dein nächster Treffer kritisch (alle 3 s).",
+					"aktion": [
+						{
+							"krit_naechster": true
+						}
+					],
+					"sperre": 3.0
+				}
+			],
+			"folgen": {
+				"konter": {
+					"name": "Konter",
+					"art": "einzel",
+					"mult": 2.0,
+					"reichweite": 3.5,
+					"stag": 1.0
+				}
+			}
+		},
+		"axe": {
+			"zaehler": {
+				"name": "Raserei",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "axe_hieb",
+					"name": "Axthieb",
+					"rang": 0,
+					"art": "schlag",
+					"text": "Schwere Schlagfolge mit der Axt."
+				},
+				{
+					"id": "axe_dreh",
+					"name": "Drehhieb",
+					"rang": 2,
+					"art": "dreh",
+					"text": "Dreht sich einmal um sich selbst, 3 Treffer rundum.",
+					"mult": 0.6,
+					"treffer": 3,
+					"intervall": 0.15,
+					"reichweite": 2.8,
+					"abklingzeit": 3
+				},
+				{
+					"id": "axe_wucht",
+					"name": "Wuchtschlag",
+					"rang": 5,
+					"art": "schwer",
+					"text": "Langsamer Überkopfschlag, kostet Ausdauer.",
+					"mult_faktor": 1.0
+				},
+				{
+					"id": "axe_wurf",
+					"name": "Axtwurf",
+					"rang": 9,
+					"art": "wurf",
+					"text": "Wirft eine Axt auf das Ziel in der Bildmitte.",
+					"mult": 1.2,
+					"abklingzeit": 6,
+					"geschoss": "bolt"
+				}
+			],
+			"effekte": [
+				{
+					"id": "axe_rasend",
+					"name": "Rasender Hieb",
+					"rang": 1,
+					"text": "Jeder Treffer: Raserei +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "axe_wunden",
+					"name": "Tiefe Wunden",
+					"rang": 3,
+					"text": "40 %: Blutung (5 s).",
+					"aktion": [
+						{
+							"zustand": "blutung",
+							"dauer": 5.0
+						}
+					],
+					"chance": 0.4
+				},
+				{
+					"id": "axe_spalten",
+					"name": "Spalten",
+					"rang": 6,
+					"text": "Treffer: Rüstung reduziert (1 Stapel).",
+					"aktion": [
+						{
+							"zustand": "ruestung_reduziert",
+							"stapel": 1
+						}
+					]
+				},
+				{
+					"id": "axe_kerbe",
+					"name": "Hemmende Kerbe",
+					"rang": 10,
+					"text": "30 %: 3 s um 30 % verlangsamt.",
+					"aktion": [
+						{
+							"zustand": "verlangsamt",
+							"dauer": 3.0,
+							"staerke": 0.3
+						}
+					],
+					"chance": 0.3
+				},
+				{
+					"id": "axe_blutgier",
+					"name": "Blutgier",
+					"rang": 14,
+					"text": "Jeder Treffer heilt 1 % deiner LP.",
+					"aktion": [
+						{
+							"heilen": 0.01
+						}
+					]
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "axe_wirbelwind",
+					"name": "Wirbelwind",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 5 Raserei: Wirbelwind (2 s, trifft alles in 3,5 m).",
+					"aktion": [
+						{
+							"folge": "wirbelwind"
+						}
+					],
+					"wert": 5
+				},
+				{
+					"id": "axe_blutdurst",
+					"name": "Blutdurst",
+					"rang": 7,
+					"bei": "zustand_tick",
+					"text": "Jeder Blutungs-Schaden an einem Gegner: Raserei +1 (höchstens 2× je Sekunde).",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					],
+					"zustand": "blutung",
+					"sperre": 0.5
+				},
+				{
+					"id": "axe_schlachtrausch",
+					"name": "Schlachtrausch",
+					"rang": 11,
+					"bei": "toetung",
+					"text": "Tötung: Raserei +3 und 5 % LP geheilt.",
+					"aktion": [
+						{
+							"zaehler": 3
+						},
+						{
+							"heilen": 0.05
+						}
+					]
+				},
+				{
+					"id": "axe_aderlass",
+					"name": "Aderlass",
+					"rang": 15,
+					"bei": "treffer_auf",
+					"text": "Treffer auf blutende Gegner: die restliche Blutung trifft sofort.",
+					"aktion": [
+						{
+							"verbrauche": "blutung",
+							"faktor": 1.0
+						}
+					],
+					"zustand": "blutung",
+					"sperre": 1.0
+				},
+				{
+					"id": "axe_berserker",
+					"name": "Berserker",
+					"rang": 18,
+					"bei": "getroffen",
+					"text": "Wirst du getroffen: Raserei +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					],
+					"sperre": 0.5
+				}
+			],
+			"folgen": {
+				"wirbelwind": {
+					"name": "Wirbelwind",
+					"art": "kreis",
+					"radius": 3.5,
+					"treffer": 6,
+					"intervall": 0.33,
+					"mult": 0.45,
+					"drehen": true
+				}
+			},
+			"vorschlag": [
+				{
+					"basic": "axe_hieb",
+					"effekte": [
+						"axe_rasend",
+						"axe_spalten"
+					],
+					"reaktionen": [
+						"axe_schlachtrausch",
+						"axe_aderlass"
+					]
+				},
+				{
+					"basic": "axe_dreh",
+					"effekte": [
+						"axe_rasend",
+						"axe_wunden"
+					],
+					"reaktionen": [
+						"axe_wirbelwind",
+						"axe_blutdurst"
+					]
+				},
+				{
+					"basic": "axe_wurf",
+					"effekte": [
+						"axe_wunden",
+						"axe_kerbe"
+					],
+					"reaktionen": [
+						"axe_berserker",
+						"axe_aderlass"
+					]
+				}
+			]
+		},
+		"hammer": {
+			"zaehler": {
+				"name": "Wucht",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "ham_schlag",
+					"name": "Hammerschlag",
+					"rang": 0,
+					"art": "schlag",
+					"text": "Wuchtige Schlagfolge."
+				},
+				{
+					"id": "ham_stampfer",
+					"name": "Bodenstampfer",
+					"rang": 2,
+					"art": "nova",
+					"text": "Schlägt auf den Boden, trifft alles in 3,5 m.",
+					"mult": 0.9,
+					"radius": 3.5,
+					"kb": 4,
+					"stag": 0.7,
+					"abklingzeit": 6
+				},
+				{
+					"id": "ham_sprung",
+					"name": "Sprungschlag",
+					"rang": 5,
+					"art": "sprung",
+					"text": "Springt 6 m nach vorn und schlägt in 3 m ein.",
+					"mult": 1.3,
+					"distanz": 6,
+					"zeit": 0.6,
+					"radius": 3.0,
+					"abklingzeit": 10
+				},
+				{
+					"id": "ham_schwung",
+					"name": "Schwerer Schwung",
+					"rang": 9,
+					"art": "schwer",
+					"text": "Langsamer, sehr harter Schlag, kostet Ausdauer.",
+					"mult_faktor": 1.2
+				}
+			],
+			"effekte": [
+				{
+					"id": "ham_wucht",
+					"name": "Wucht sammeln",
+					"rang": 1,
+					"text": "Jeder Treffer: Wucht +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "ham_erschuettern",
+					"name": "Erschüttern",
+					"rang": 3,
+					"text": "30 %: Ziel 1,2 s betäubt.",
+					"aktion": [
+						{
+							"zustand": "betaeubt",
+							"dauer": 1.2
+						}
+					],
+					"chance": 0.3
+				},
+				{
+					"id": "ham_panzerbrecher",
+					"name": "Panzerbrecher",
+					"rang": 6,
+					"text": "Treffer: Rüstung reduziert (2 Stapel).",
+					"aktion": [
+						{
+							"zustand": "ruestung_reduziert",
+							"stapel": 2
+						}
+					]
+				},
+				{
+					"id": "ham_droehnen",
+					"name": "Dröhnen",
+					"rang": 10,
+					"text": "Treffer: 3 s um 30 % verlangsamt.",
+					"aktion": [
+						{
+							"zustand": "verlangsamt",
+							"dauer": 3.0,
+							"staerke": 0.3
+						}
+					]
+				},
+				{
+					"id": "ham_benommen",
+					"name": "Benommen",
+					"rang": 14,
+					"text": "30 %: Ziel 5 s geschwächt.",
+					"aktion": [
+						{
+							"zustand": "geschwaecht",
+							"dauer": 5.0
+						}
+					],
+					"chance": 0.3
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "ham_beben",
+					"name": "Beben",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 6 Wucht: Erdbeben (5 m, 100 %, betäubt 1 s).",
+					"aktion": [
+						{
+							"folge": "beben"
+						}
+					],
+					"wert": 6
+				},
+				{
+					"id": "ham_zertruemmern",
+					"name": "Zertrümmern",
+					"rang": 7,
+					"bei": "treffer_auf",
+					"text": "Treffer auf betäubte Gegner: +80 % Schaden.",
+					"aktion": [
+						{
+							"schaden": 0.8
+						}
+					],
+					"zustand": "betaeubt"
+				},
+				{
+					"id": "ham_nachbeben",
+					"name": "Nachbeben",
+					"rang": 11,
+					"bei": "toetung",
+					"text": "Tötung: Druckwelle am Ziel (3 m, 60 %).",
+					"aktion": [
+						{
+							"explosion": {
+								"radius": 3.0,
+								"mult": 0.6
+							}
+						}
+					]
+				},
+				{
+					"id": "ham_rammbock",
+					"name": "Rammbock",
+					"rang": 15,
+					"bei": "mehrfach",
+					"text": "Ein Schlag trifft 3 oder mehr Gegner: Wucht +2.",
+					"aktion": [
+						{
+							"zaehler": 2
+						}
+					],
+					"wert": 3
+				},
+				{
+					"id": "ham_eisenwille",
+					"name": "Eisenwille",
+					"rang": 18,
+					"bei": "getroffen",
+					"text": "Wirst du getroffen: Wucht +1 und 2 s 20 % weniger Schaden.",
+					"aktion": [
+						{
+							"zaehler": 1
+						},
+						{
+							"buff": {
+								"damage_reduction": 0.2
+							},
+							"dauer": 2.0
+						}
+					],
+					"sperre": 1.0
+				}
+			],
+			"folgen": {
+				"beben": {
+					"name": "Beben",
+					"art": "explosion",
+					"am": "spieler",
+					"radius": 5.0,
+					"mult": 1.0,
+					"zustand": "betaeubt",
+					"dauer": 1.0
+				}
+			}
+		},
+		"greatsword": {
+			"zaehler": {
+				"name": "Schwung",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "gs_schwung",
+					"name": "Klingenschwung",
+					"rang": 0,
+					"art": "schlag",
+					"text": "Weite Schlagfolge mit dem Großschwert."
+				},
+				{
+					"id": "gs_rundum",
+					"name": "Rundumschlag",
+					"rang": 2,
+					"art": "dreh",
+					"text": "Ein weiter Schlag rundum.",
+					"mult": 1.1,
+					"treffer": 1,
+					"reichweite": 3.2,
+					"abklingzeit": 4
+				},
+				{
+					"id": "gs_ansturm",
+					"name": "Ansturm",
+					"rang": 5,
+					"art": "ansturm",
+					"text": "Stürmt 8 m vor und trifft alles auf dem Weg.",
+					"mult": 1.0,
+					"distanz": 8,
+					"zeit": 0.4,
+					"abklingzeit": 8
+				},
+				{
+					"id": "gs_himmel",
+					"name": "Himmelsschnitt",
+					"rang": 9,
+					"art": "schwer",
+					"text": "Gewaltiger Schnitt von oben, kostet Ausdauer.",
+					"mult_faktor": 1.3
+				}
+			],
+			"effekte": [
+				{
+					"id": "gs_schwung_e",
+					"name": "Schwungkraft",
+					"rang": 1,
+					"text": "Jeder Treffer: Schwung +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "gs_wunde",
+					"name": "Klaffende Wunde",
+					"rang": 3,
+					"text": "25 %: Blutung (5 s).",
+					"aktion": [
+						{
+							"zustand": "blutung",
+							"dauer": 5.0
+						}
+					],
+					"chance": 0.25
+				},
+				{
+					"id": "gs_wegfegen",
+					"name": "Wegfegen",
+					"rang": 6,
+					"text": "Treffer: Gegner werden zurückgestoßen und 2 s verlangsamt.",
+					"aktion": [
+						{
+							"zurueckstossen": 5.0
+						},
+						{
+							"zustand": "verlangsamt",
+							"dauer": 2.0,
+							"staerke": 0.25
+						}
+					]
+				},
+				{
+					"id": "gs_kraftraub",
+					"name": "Kraftraub",
+					"rang": 10,
+					"text": "20 %: Ziel 4 s geschwächt.",
+					"aktion": [
+						{
+							"zustand": "geschwaecht",
+							"dauer": 4.0
+						}
+					],
+					"chance": 0.2
+				},
+				{
+					"id": "gs_atem",
+					"name": "Zweiter Atem",
+					"rang": 14,
+					"text": "Jeder Treffer: 3 Ausdauer zurück.",
+					"aktion": [
+						{
+							"ausdauer": 3
+						}
+					]
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "gs_klingensturm",
+					"name": "Klingensturm",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 8 Schwung: drei Klingenwellen nach vorn (je 70 %).",
+					"aktion": [
+						{
+							"folge": "klingensturm"
+						}
+					],
+					"wert": 8
+				},
+				{
+					"id": "gs_fluss",
+					"name": "Fluss",
+					"rang": 7,
+					"bei": "krit",
+					"text": "Kritischer Treffer: alle Abklingzeiten −1 s.",
+					"aktion": [
+						{
+							"abklingzeit": 1.0
+						}
+					],
+					"sperre": 0.5
+				},
+				{
+					"id": "gs_ernte",
+					"name": "Ernte",
+					"rang": 11,
+					"bei": "toetung",
+					"text": "Tötung: Schwung +2.",
+					"aktion": [
+						{
+							"zaehler": 2
+						}
+					]
+				},
+				{
+					"id": "gs_durchziehen",
+					"name": "Durchziehen",
+					"rang": 15,
+					"bei": "mehrfach",
+					"text": "Ein Schlag trifft 3 oder mehr Gegner: Sichelwelle nach vorn (90 %).",
+					"aktion": [
+						{
+							"folge": "sichelwelle"
+						}
+					],
+					"wert": 3,
+					"sperre": 2.0
+				},
+				{
+					"id": "gs_unaufhaltsam",
+					"name": "Unaufhaltsam",
+					"rang": 18,
+					"bei": "getroffen",
+					"text": "Wirst du getroffen: Schwung +1 und 3 s 20 % weniger Schaden (alle 4 s).",
+					"aktion": [
+						{
+							"zaehler": 1
+						},
+						{
+							"buff": {
+								"damage_reduction": 0.2,
+								"stagger_immune": 1.0
+							},
+							"dauer": 3.0
+						}
+					],
+					"sperre": 4.0
+				}
+			],
+			"folgen": {
+				"klingensturm": {
+					"name": "Klingensturm",
+					"art": "welle",
+					"wellen": 3,
+					"intervall": 0.25,
+					"reichweite": 7.0,
+					"bogen": 70,
+					"mult": 0.7
+				},
+				"sichelwelle": {
+					"name": "Sichelwelle",
+					"art": "welle",
+					"wellen": 1,
+					"reichweite": 8.0,
+					"bogen": 60,
+					"mult": 0.9
+				}
+			}
+		},
+		"rapier": {
+			"zaehler": {
+				"name": "Finesse",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "rap_stich",
+					"name": "Stich",
+					"rang": 0,
+					"art": "schlag",
+					"text": "Schnelle, genaue Stiche."
+				},
+				{
+					"id": "rap_parade",
+					"name": "Parade",
+					"rang": 2,
+					"art": "block",
+					"text": "Halten: mit der Klinge abwehren. In den ersten 0,25 s pariert man.",
+					"parade_fenster": 0.3
+				},
+				{
+					"id": "rap_ausfall",
+					"name": "Ausfall",
+					"rang": 5,
+					"art": "ansturm",
+					"text": "Kurzer Sprung nach vorn mit Stich.",
+					"mult": 1.1,
+					"distanz": 4.5,
+					"zeit": 0.25,
+					"abklingzeit": 4
+				},
+				{
+					"id": "rap_salve",
+					"name": "Stichsalve",
+					"rang": 9,
+					"art": "stoss",
+					"text": "Vier schnelle Stiche geradeaus.",
+					"mult": 0.45,
+					"treffer": 4,
+					"intervall": 0.1,
+					"reichweite": 3.0,
+					"bogen": 40,
+					"abklingzeit": 6
+				}
+			],
+			"effekte": [
+				{
+					"id": "rap_finesse",
+					"name": "Finesse",
+					"rang": 1,
+					"text": "Jeder Treffer: Finesse +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "rap_schnitt",
+					"name": "Feiner Schnitt",
+					"rang": 3,
+					"text": "30 %: Blutung (4 s).",
+					"aktion": [
+						{
+							"zustand": "blutung",
+							"dauer": 4.0
+						}
+					],
+					"chance": 0.3
+				},
+				{
+					"id": "rap_praezision",
+					"name": "Präzision",
+					"rang": 6,
+					"text": "Treffer: Ziel 4 s verwundbar (+10 % Schaden).",
+					"aktion": [
+						{
+							"zustand": "verwundbar",
+							"dauer": 4.0,
+							"staerke": 0.1
+						}
+					]
+				},
+				{
+					"id": "rap_entwaffnen",
+					"name": "Entwaffnen",
+					"rang": 10,
+					"text": "20 %: Ziel 4 s geschwächt.",
+					"aktion": [
+						{
+							"zustand": "geschwaecht",
+							"dauer": 4.0
+						}
+					],
+					"chance": 0.2
+				},
+				{
+					"id": "rap_fussarbeit",
+					"name": "Fußarbeit",
+					"rang": 14,
+					"text": "Jeder Treffer: 4 Ausdauer zurück.",
+					"aktion": [
+						{
+							"ausdauer": 4
+						}
+					]
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "rap_todesstoss",
+					"name": "Todesstoß",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 6 Finesse: Todesstoß aufs nächste Ziel (300 %).",
+					"aktion": [
+						{
+							"folge": "todesstoss"
+						}
+					],
+					"wert": 6
+				},
+				{
+					"id": "rap_riposte",
+					"name": "Riposte",
+					"rang": 7,
+					"bei": "parade",
+					"text": "Parade: Gegenstich mit 250 %, immer kritisch.",
+					"aktion": [
+						{
+							"folge": "riposte"
+						}
+					]
+				},
+				{
+					"id": "rap_tanz",
+					"name": "Tanz der Klinge",
+					"rang": 11,
+					"bei": "ausweichen",
+					"text": "Nach dem Ausweichen ist der nächste Treffer kritisch (alle 2 s).",
+					"aktion": [
+						{
+							"krit_naechster": true
+						}
+					],
+					"sperre": 2.0
+				},
+				{
+					"id": "rap_aderstich",
+					"name": "Aderstich",
+					"rang": 15,
+					"bei": "krit",
+					"text": "Kritischer Treffer: Blutung und Finesse +1.",
+					"aktion": [
+						{
+							"zustand": "blutung",
+							"dauer": 4.0
+						},
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "rap_elan",
+					"name": "Elan",
+					"rang": 18,
+					"bei": "toetung",
+					"text": "Tötung: alle Abklingzeiten −2 s.",
+					"aktion": [
+						{
+							"abklingzeit": 2.0
+						}
+					]
+				}
+			],
+			"folgen": {
+				"todesstoss": {
+					"name": "Todesstoß",
+					"art": "einzel",
+					"mult": 3.0,
+					"reichweite": 4.0,
+					"stag": 1.0
+				},
+				"riposte": {
+					"name": "Riposte",
+					"art": "einzel",
+					"mult": 2.5,
+					"reichweite": 3.5,
+					"krit": true
+				}
+			}
+		},
+		"spear": {
+			"zaehler": {
+				"name": "Fokus",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "sp_stoss",
+					"name": "Speerstoß",
+					"rang": 0,
+					"art": "schlag",
+					"text": "Stöße mit großer Reichweite."
+				},
+				{
+					"id": "sp_weit",
+					"name": "Weiter Stoß",
+					"rang": 2,
+					"art": "stoss",
+					"text": "Langer Stoß, trifft alles in einer Linie bis 4,5 m.",
+					"mult": 1.1,
+					"reichweite": 4.5,
+					"bogen": 30,
+					"abklingzeit": 3
+				},
+				{
+					"id": "sp_sprung",
+					"name": "Sprungstoß",
+					"rang": 5,
+					"art": "sprung",
+					"text": "Springt 7 m nach vorn und stößt im Aufprall zu.",
+					"mult": 1.2,
+					"distanz": 7,
+					"zeit": 0.55,
+					"radius": 2.5,
+					"abklingzeit": 9
+				},
+				{
+					"id": "sp_wurf",
+					"name": "Speerwurf",
+					"rang": 9,
+					"art": "wurf",
+					"text": "Wirft einen Speer, der durch Gegner hindurchfliegt.",
+					"mult": 1.3,
+					"abklingzeit": 7,
+					"durch": true,
+					"geschoss": "bolt"
+				}
+			],
+			"effekte": [
+				{
+					"id": "sp_fokus",
+					"name": "Fokus",
+					"rang": 1,
+					"text": "Jeder Treffer: Fokus +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "sp_festnageln",
+					"name": "Festnageln",
+					"rang": 3,
+					"text": "20 %: Ziel 2 s festgesetzt.",
+					"aktion": [
+						{
+							"zustand": "festgesetzt",
+							"dauer": 2.0
+						}
+					],
+					"chance": 0.2
+				},
+				{
+					"id": "sp_durchbohren",
+					"name": "Durchbohren",
+					"rang": 6,
+					"text": "Treffer: Rüstung reduziert (1 Stapel).",
+					"aktion": [
+						{
+							"zustand": "ruestung_reduziert",
+							"stapel": 1
+						}
+					]
+				},
+				{
+					"id": "sp_schwachstelle",
+					"name": "Schwachstelle",
+					"rang": 10,
+					"text": "Treffer: Ziel 4 s verwundbar (+15 % Schaden).",
+					"aktion": [
+						{
+							"zustand": "verwundbar",
+							"dauer": 4.0,
+							"staerke": 0.15
+						}
+					]
+				},
+				{
+					"id": "sp_fernhalten",
+					"name": "Fernhalten",
+					"rang": 14,
+					"text": "Treffer: Gegner werden zurückgestoßen.",
+					"aktion": [
+						{
+							"zurueckstossen": 4.0
+						}
+					]
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "sp_wirbel",
+					"name": "Speerwirbel",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 6 Fokus: Speerwirbel (3 Treffer in 4 m).",
+					"aktion": [
+						{
+							"folge": "speerwirbel"
+						}
+					],
+					"wert": 6
+				},
+				{
+					"id": "sp_ausnutzen",
+					"name": "Ausnutzen",
+					"rang": 7,
+					"bei": "treffer_auf",
+					"text": "Treffer auf blutende Gegner: die restliche Blutung trifft sofort, +50 %.",
+					"aktion": [
+						{
+							"verbrauche": "blutung",
+							"faktor": 1.5
+						}
+					],
+					"zustand": "blutung",
+					"sperre": 1.0
+				},
+				{
+					"id": "sp_aufspiessen",
+					"name": "Aufspießen",
+					"rang": 11,
+					"bei": "treffer_auf",
+					"text": "Treffer auf festgesetzte Gegner: +60 % Schaden.",
+					"aktion": [
+						{
+							"schaden": 0.6
+						}
+					],
+					"zustand": "festgesetzt"
+				},
+				{
+					"id": "sp_zurueck",
+					"name": "Zurückweichen",
+					"rang": 15,
+					"bei": "ausweichen",
+					"text": "Ausweichen: Fokus +2 (alle 2 s).",
+					"aktion": [
+						{
+							"zaehler": 2
+						}
+					],
+					"sperre": 2.0
+				},
+				{
+					"id": "sp_jagd",
+					"name": "Jagdinstinkt",
+					"rang": 18,
+					"bei": "toetung",
+					"text": "Tötung: 30 Ausdauer zurück.",
+					"aktion": [
+						{
+							"ausdauer": 30
+						}
+					]
+				}
+			],
+			"folgen": {
+				"speerwirbel": {
+					"name": "Speerwirbel",
+					"art": "kreis",
+					"radius": 4.0,
+					"treffer": 3,
+					"intervall": 0.2,
+					"mult": 0.7,
+					"drehen": true
+				}
+			}
+		},
+		"knife": {
+			"zaehler": {
+				"name": "Tempo",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "kn_doppel",
+					"name": "Doppelschnitt",
+					"rang": 0,
+					"art": "schlag",
+					"text": "Sehr schnelle Schnitte mit beiden Klingen."
+				},
+				{
+					"id": "kn_wirbel",
+					"name": "Klingenwirbel",
+					"rang": 2,
+					"art": "dreh",
+					"text": "Wirbelt mit beiden Klingen, 4 Treffer rundum.",
+					"mult": 0.35,
+					"treffer": 4,
+					"intervall": 0.1,
+					"reichweite": 2.3,
+					"abklingzeit": 4
+				},
+				{
+					"id": "kn_wurf",
+					"name": "Messerfächer",
+					"rang": 5,
+					"art": "wurf",
+					"text": "Wirft drei Messer im Fächer.",
+					"mult": 0.6,
+					"anzahl": 3,
+					"streuung": 20,
+					"abklingzeit": 5,
+					"geschoss": "bolt"
+				},
+				{
+					"id": "kn_schatten",
+					"name": "Schattenschritt",
+					"rang": 9,
+					"art": "ansturm",
+					"text": "Huscht 6 m nach vorn, trifft auf dem Weg.",
+					"mult": 0.8,
+					"distanz": 6,
+					"zeit": 0.25,
+					"abklingzeit": 6
+				}
+			],
+			"effekte": [
+				{
+					"id": "kn_tempo",
+					"name": "Tempo",
+					"rang": 1,
+					"text": "Jeder Treffer: Tempo +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "kn_gift",
+					"name": "Giftklinge",
+					"rang": 3,
+					"text": "Treffer: Gift (1 Stapel).",
+					"aktion": [
+						{
+							"zustand": "gift",
+							"stapel": 1
+						}
+					]
+				},
+				{
+					"id": "kn_schlitzen",
+					"name": "Aufschlitzen",
+					"rang": 6,
+					"text": "25 %: Blutung (4 s).",
+					"aktion": [
+						{
+							"zustand": "blutung",
+							"dauer": 4.0
+						}
+					],
+					"chance": 0.25
+				},
+				{
+					"id": "kn_hinterhalt",
+					"name": "Hinterhalt",
+					"rang": 10,
+					"text": "Treffer: Ziel 3 s verwundbar (+10 % Schaden).",
+					"aktion": [
+						{
+							"zustand": "verwundbar",
+							"dauer": 3.0,
+							"staerke": 0.1
+						}
+					]
+				},
+				{
+					"id": "kn_laehm",
+					"name": "Lähmgift",
+					"rang": 14,
+					"text": "20 %: 3 s um 40 % verlangsamt.",
+					"aktion": [
+						{
+							"zustand": "verlangsamt",
+							"dauer": 3.0,
+							"staerke": 0.4
+						}
+					],
+					"chance": 0.2
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "kn_hagel",
+					"name": "Klingenhagel",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 8 Tempo: 5 Messer fliegen auf Gegner in 12 m (je 60 %).",
+					"aktion": [
+						{
+							"folge": "klingenhagel"
+						}
+					],
+					"wert": 8
+				},
+				{
+					"id": "kn_toxin",
+					"name": "Toxische Explosion",
+					"rang": 7,
+					"bei": "toetung",
+					"text": "Stirbt ein vergifteter Gegner, springt sein Gift auf alle in 4 m über.",
+					"aktion": [
+						{
+							"ausbreiten": 4.0,
+							"nur": "gift"
+						}
+					],
+					"zustand": "gift"
+				},
+				{
+					"id": "kn_schattenhieb",
+					"name": "Schattenhieb",
+					"rang": 11,
+					"bei": "ausweichen",
+					"text": "Nach dem Ausweichen ist der nächste Treffer kritisch (alle 2 s).",
+					"aktion": [
+						{
+							"krit_naechster": true
+						}
+					],
+					"sperre": 2.0
+				},
+				{
+					"id": "kn_meuchler",
+					"name": "Meuchler",
+					"rang": 15,
+					"bei": "krit",
+					"text": "Kritischer Treffer: Tempo +2.",
+					"aktion": [
+						{
+							"zaehler": 2
+						}
+					]
+				},
+				{
+					"id": "kn_giftbrand",
+					"name": "Giftzehrer",
+					"rang": 18,
+					"bei": "zustand_tick",
+					"text": "Jeder Gift-Schaden an einem Gegner: Tempo +1 (einmal je Sekunde).",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					],
+					"zustand": "gift",
+					"sperre": 1.0
+				}
+			],
+			"folgen": {
+				"klingenhagel": {
+					"name": "Klingenhagel",
+					"art": "salve",
+					"anzahl": 5,
+					"radius": 12.0,
+					"mult": 0.6
+				}
+			}
+		},
+		"bow": {
+			"zaehler": {
+				"name": "Konzentration",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "bow_schuss",
+					"name": "Pfeilschuss",
+					"rang": 0,
+					"art": "schuss",
+					"text": "Halten spannt den Bogen, Loslassen schießt."
+				},
+				{
+					"id": "bow_streu",
+					"name": "Streuschuss",
+					"rang": 2,
+					"art": "salve",
+					"text": "Drei Pfeile im Fächer.",
+					"mult": 0.7,
+					"anzahl": 3,
+					"streuung": 14,
+					"abklingzeit": 4
+				},
+				{
+					"id": "bow_regen",
+					"name": "Pfeilregen",
+					"rang": 5,
+					"art": "regen",
+					"text": "Pfeile regnen 2 s lang auf den Zielpunkt (4 m).",
+					"mult": 0.35,
+					"radius": 4.0,
+					"ticks": 6,
+					"intervall": 0.35,
+					"abklingzeit": 12
+				},
+				{
+					"id": "bow_rueckzug",
+					"name": "Rückzugsschuss",
+					"rang": 9,
+					"art": "rueckzug",
+					"text": "Springt 5 m zurück und schießt dabei.",
+					"mult": 1.0,
+					"distanz": 5,
+					"abklingzeit": 7
+				}
+			],
+			"effekte": [
+				{
+					"id": "bow_konz",
+					"name": "Konzentration",
+					"rang": 1,
+					"text": "Jeder Treffer: Konzentration +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "bow_widerhaken",
+					"name": "Widerhaken",
+					"rang": 3,
+					"text": "30 %: Blutung (5 s).",
+					"aktion": [
+						{
+							"zustand": "blutung",
+							"dauer": 5.0
+						}
+					],
+					"chance": 0.3
+				},
+				{
+					"id": "bow_gift",
+					"name": "Giftpfeil",
+					"rang": 6,
+					"text": "Treffer: Gift (1 Stapel).",
+					"aktion": [
+						{
+							"zustand": "gift",
+							"stapel": 1
+						}
+					]
+				},
+				{
+					"id": "bow_markieren",
+					"name": "Markieren",
+					"rang": 10,
+					"text": "Treffer: Ziel 5 s verwundbar (+10 % Schaden).",
+					"aktion": [
+						{
+							"zustand": "verwundbar",
+							"dauer": 5.0,
+							"staerke": 0.1
+						}
+					]
+				},
+				{
+					"id": "bow_fessel",
+					"name": "Fesselpfeil",
+					"rang": 14,
+					"text": "20 %: Ziel 2 s festgesetzt.",
+					"aktion": [
+						{
+							"zustand": "festgesetzt",
+							"dauer": 2.0
+						}
+					],
+					"chance": 0.2
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "bow_salve",
+					"name": "Pfeilsalve",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 6 Konzentration: 5 Pfeile auf Gegner in 25 m (je 60 %).",
+					"aktion": [
+						{
+							"folge": "pfeilsalve"
+						}
+					],
+					"wert": 6
+				},
+				{
+					"id": "bow_kopfjaeger",
+					"name": "Kopfjäger",
+					"rang": 7,
+					"bei": "krit",
+					"text": "Kritischer Treffer: Konzentration +2.",
+					"aktion": [
+						{
+							"zaehler": 2
+						}
+					]
+				},
+				{
+					"id": "bow_durchschlag",
+					"name": "Durchschlag",
+					"rang": 11,
+					"bei": "treffer_auf",
+					"text": "Treffer auf verwundbare Gegner: der Pfeil trifft noch einen Gegner in 8 m (70 %).",
+					"aktion": [
+						{
+							"splitter": {
+								"anzahl": 1,
+								"mult": 0.7,
+								"radius": 8.0
+							}
+						}
+					],
+					"zustand": "verwundbar",
+					"sperre": 0.5
+				},
+				{
+					"id": "bow_ausweichschuss",
+					"name": "Ausweichschuss",
+					"rang": 15,
+					"bei": "ausweichen",
+					"text": "Nach dem Ausweichen ist der nächste Treffer kritisch (alle 2 s).",
+					"aktion": [
+						{
+							"krit_naechster": true
+						}
+					],
+					"sperre": 2.0
+				},
+				{
+					"id": "bow_explosiv",
+					"name": "Sprengpfeil",
+					"rang": 18,
+					"bei": "toetung",
+					"text": "Tötung: Explosion am Ziel (3 m, 70 %).",
+					"aktion": [
+						{
+							"explosion": {
+								"radius": 3.0,
+								"mult": 0.7
+							}
+						}
+					]
+				}
+			],
+			"folgen": {
+				"pfeilsalve": {
+					"name": "Pfeilsalve",
+					"art": "salve",
+					"anzahl": 5,
+					"radius": 25.0,
+					"mult": 0.6
+				}
+			}
+		},
+		"crossbow": {
+			"zaehler": {
+				"name": "Spannung",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "cb_bolzen",
+					"name": "Bolzen",
+					"rang": 0,
+					"art": "schuss",
+					"text": "Schießt einen Bolzen, danach wird nachgeladen."
+				},
+				{
+					"id": "cb_doppel",
+					"name": "Doppelbolzen",
+					"rang": 2,
+					"art": "salve",
+					"text": "Zwei Bolzen kurz nacheinander.",
+					"mult": 0.8,
+					"anzahl": 2,
+					"streuung": 4,
+					"abklingzeit": 5
+				},
+				{
+					"id": "cb_falle",
+					"name": "Splitterfalle",
+					"rang": 5,
+					"art": "falle",
+					"text": "Legt eine Falle vor die Füße, sie zündet bei Berührung (3 m).",
+					"mult": 1.4,
+					"radius": 3.0,
+					"abklingzeit": 12
+				},
+				{
+					"id": "cb_schwer",
+					"name": "Schwerer Bolzen",
+					"rang": 9,
+					"art": "zielschuss",
+					"text": "Halten zielt (bis 1,5 s, bis +100 % Schaden), Loslassen schießt.",
+					"mult": 1.6,
+					"abklingzeit": 6
+				}
+			],
+			"effekte": [
+				{
+					"id": "cb_spannung",
+					"name": "Spannung",
+					"rang": 1,
+					"text": "Jeder Treffer: Spannung +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "cb_panzer",
+					"name": "Panzerbrechend",
+					"rang": 3,
+					"text": "Treffer: Rüstung reduziert (2 Stapel).",
+					"aktion": [
+						{
+							"zustand": "ruestung_reduziert",
+							"stapel": 2
+						}
+					]
+				},
+				{
+					"id": "cb_erschuettern",
+					"name": "Erschütternder Bolzen",
+					"rang": 6,
+					"text": "20 %: Ziel 0,8 s betäubt.",
+					"aktion": [
+						{
+							"zustand": "betaeubt",
+							"dauer": 0.8
+						}
+					],
+					"chance": 0.2
+				},
+				{
+					"id": "cb_widerhaken",
+					"name": "Widerhaken",
+					"rang": 10,
+					"text": "25 %: Blutung (5 s).",
+					"aktion": [
+						{
+							"zustand": "blutung",
+							"dauer": 5.0
+						}
+					],
+					"chance": 0.25
+				},
+				{
+					"id": "cb_fussschuss",
+					"name": "Fußschuss",
+					"rang": 14,
+					"text": "Treffer: 3 s um 35 % verlangsamt.",
+					"aktion": [
+						{
+							"zustand": "verlangsamt",
+							"dauer": 3.0,
+							"staerke": 0.35
+						}
+					]
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "cb_hagel",
+					"name": "Bolzenhagel",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 5 Spannung: 4 Bolzen auf Gegner in 25 m (je 70 %).",
+					"aktion": [
+						{
+							"folge": "bolzenhagel"
+						}
+					],
+					"wert": 5
+				},
+				{
+					"id": "cb_durchbohren",
+					"name": "Durchbohren",
+					"rang": 7,
+					"bei": "krit",
+					"text": "Kritischer Treffer: der Bolzen trifft noch einen Gegner in 8 m (80 %).",
+					"aktion": [
+						{
+							"splitter": {
+								"anzahl": 1,
+								"mult": 0.8,
+								"radius": 8.0
+							}
+						}
+					]
+				},
+				{
+					"id": "cb_spreng",
+					"name": "Sprengbolzen",
+					"rang": 11,
+					"bei": "treffer_auf",
+					"text": "Treffer auf Gegner mit reduzierter Rüstung: Explosion (3 m, 60 %).",
+					"aktion": [
+						{
+							"explosion": {
+								"radius": 3.0,
+								"mult": 0.6
+							}
+						}
+					],
+					"zustand": "ruestung_reduziert",
+					"sperre": 1.5
+				},
+				{
+					"id": "cb_hinterhalt",
+					"name": "Hinterhalt",
+					"rang": 15,
+					"bei": "treffer_auf",
+					"text": "Treffer auf verlangsamte Gegner: +40 % Schaden.",
+					"aktion": [
+						{
+							"schaden": 0.4
+						}
+					],
+					"zustand": "verlangsamt"
+				},
+				{
+					"id": "cb_nachladen",
+					"name": "Schnelles Nachladen",
+					"rang": 18,
+					"bei": "toetung",
+					"text": "Tötung: sofort nachgeladen, Abklingzeiten −2 s.",
+					"aktion": [
+						{
+							"abklingzeit": 2.0
+						},
+						{
+							"nachladen": true
+						}
+					]
+				}
+			],
+			"folgen": {
+				"bolzenhagel": {
+					"name": "Bolzenhagel",
+					"art": "salve",
+					"anzahl": 4,
+					"radius": 25.0,
+					"mult": 0.7,
+					"geschoss": "bolt"
+				}
+			}
+		},
+		"musket": {
+			"zaehler": {
+				"name": "Pulver",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "mu_schuss",
+					"name": "Musketenschuss",
+					"rang": 0,
+					"art": "schuss",
+					"text": "Starker Schuss, danach wird nachgeladen."
+				},
+				{
+					"id": "mu_ziel",
+					"name": "Gezielter Schuss",
+					"rang": 2,
+					"art": "zielschuss",
+					"text": "Halten zielt (bis 1,5 s, bis +100 % Schaden), Loslassen schießt.",
+					"mult": 2.0,
+					"abklingzeit": 7
+				},
+				{
+					"id": "mu_streu",
+					"name": "Streuladung",
+					"rang": 5,
+					"art": "salve",
+					"text": "Fünf Kugeln im breiten Fächer, kurze Reichweite.",
+					"mult": 0.5,
+					"anzahl": 5,
+					"streuung": 30,
+					"lebensdauer": 0.25,
+					"abklingzeit": 6
+				},
+				{
+					"id": "mu_bajonett",
+					"name": "Bajonettstoß",
+					"rang": 9,
+					"art": "stoss",
+					"text": "Stößt mit dem Bajonett und wirft zurück.",
+					"mult": 0.9,
+					"reichweite": 2.6,
+					"bogen": 50,
+					"kb": 6,
+					"stag": 0.7,
+					"abklingzeit": 4
+				}
+			],
+			"effekte": [
+				{
+					"id": "mu_pulver",
+					"name": "Pulver",
+					"rang": 1,
+					"text": "Jeder Treffer: Pulver +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "mu_schrapnell",
+					"name": "Schrapnell",
+					"rang": 3,
+					"text": "30 %: Blutung (5 s).",
+					"aktion": [
+						{
+							"zustand": "blutung",
+							"dauer": 5.0
+						}
+					],
+					"chance": 0.3
+				},
+				{
+					"id": "mu_brand",
+					"name": "Brandladung",
+					"rang": 6,
+					"text": "Treffer: Brennend (3 s).",
+					"aktion": [
+						{
+							"zustand": "brennend",
+							"dauer": 3.0
+						}
+					]
+				},
+				{
+					"id": "mu_wucht",
+					"name": "Wuchtkugel",
+					"rang": 10,
+					"text": "Treffer: zurückgestoßen, 15 %: 1 s betäubt.",
+					"aktion": [
+						{
+							"zurueckstossen": 5.0
+						},
+						{
+							"zustand": "betaeubt",
+							"dauer": 1.0,
+							"chance": 0.15
+						}
+					]
+				},
+				{
+					"id": "mu_schwach",
+					"name": "Schwachstelle",
+					"rang": 14,
+					"text": "Treffer: Ziel 4 s verwundbar (+15 % Schaden).",
+					"aktion": [
+						{
+							"zustand": "verwundbar",
+							"dauer": 4.0,
+							"staerke": 0.15
+						}
+					]
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "mu_pulverfass",
+					"name": "Pulverfass",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 4 Pulver: Explosion am letzten Ziel (4 m, 160 %, Brennend).",
+					"aktion": [
+						{
+							"folge": "pulverfass"
+						}
+					],
+					"wert": 4
+				},
+				{
+					"id": "mu_kopfschuss",
+					"name": "Kopfschuss",
+					"rang": 7,
+					"bei": "krit",
+					"text": "Kritischer Treffer: Pulver +2 und 15 Ausdauer.",
+					"aktion": [
+						{
+							"zaehler": 2
+						},
+						{
+							"ausdauer": 15
+						}
+					]
+				},
+				{
+					"id": "mu_scharf",
+					"name": "Scharfschütze",
+					"rang": 11,
+					"bei": "treffer_auf",
+					"text": "Treffer auf verwundbare Gegner: +50 % Schaden.",
+					"aktion": [
+						{
+							"schaden": 0.5
+						}
+					],
+					"zustand": "verwundbar"
+				},
+				{
+					"id": "mu_splitter",
+					"name": "Splitterkugel",
+					"rang": 15,
+					"bei": "toetung",
+					"text": "Tötung: 3 Splitter treffen Gegner in 6 m (je 50 %).",
+					"aktion": [
+						{
+							"splitter": {
+								"anzahl": 3,
+								"mult": 0.5,
+								"radius": 6.0
+							}
+						}
+					]
+				},
+				{
+					"id": "mu_rauch",
+					"name": "Pulverdampf",
+					"rang": 18,
+					"bei": "ausweichen",
+					"text": "Ausweichen hinterlässt Rauch: Gegner in 3 m sind 4 s geschwächt (alle 6 s).",
+					"aktion": [
+						{
+							"explosion": {
+								"radius": 3.0,
+								"mult": 0.0,
+								"zustand": "geschwaecht",
+								"dauer": 4.0,
+								"am": "spieler"
+							}
+						}
+					],
+					"sperre": 6.0
+				}
+			],
+			"folgen": {
+				"pulverfass": {
+					"name": "Pulverfass",
+					"art": "explosion",
+					"am": "ziel",
+					"radius": 4.0,
+					"mult": 1.6,
+					"zustand": "brennend",
+					"dauer": 3.0
+				}
+			}
+		},
+		"fire_magic": {
+			"zaehler": {
+				"name": "Glut",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "fi_ball",
+					"name": "Feuerball",
+					"rang": 0,
+					"art": "zauber",
+					"text": "Halten zaubert Feuerbälle, jeder setzt in Brand."
+				},
+				{
+					"id": "fi_welle",
+					"name": "Flammenwelle",
+					"rang": 2,
+					"art": "welle",
+					"text": "Flammenkegel nach vorn (6 m).",
+					"mult": 0.9,
+					"reichweite": 6.0,
+					"bogen": 70,
+					"abklingzeit": 5,
+					"aktion": [
+						{
+							"zustand": "brennend",
+							"dauer": 3.0
+						}
+					]
+				},
+				{
+					"id": "fi_meteor",
+					"name": "Meteor",
+					"rang": 5,
+					"art": "regen",
+					"text": "Ein Meteor schlägt nach 0,8 s am Zielpunkt ein (4 m).",
+					"mult": 2.0,
+					"radius": 4.0,
+					"ticks": 1,
+					"verzoegerung": 0.8,
+					"abklingzeit": 12,
+					"aktion": [
+						{
+							"zustand": "brennend",
+							"dauer": 4.0
+						}
+					]
+				},
+				{
+					"id": "fi_strahl",
+					"name": "Feuerstrahl",
+					"rang": 9,
+					"art": "strahl",
+					"text": "Strahl auf das Ziel in der Bildmitte (1,5 s).",
+					"mult": 0.3,
+					"dauer": 1.5,
+					"reichweite": 18.0,
+					"abklingzeit": 9
+				}
+			],
+			"effekte": [
+				{
+					"id": "fi_glut",
+					"name": "Glut",
+					"rang": 1,
+					"text": "Jeder Treffer: Glut +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "fi_anfachen",
+					"name": "Anfachen",
+					"rang": 3,
+					"text": "50 %: Brennend (4 s).",
+					"aktion": [
+						{
+							"zustand": "brennend",
+							"dauer": 4.0
+						}
+					],
+					"chance": 0.5
+				},
+				{
+					"id": "fi_funken",
+					"name": "Funkenflug",
+					"rang": 6,
+					"text": "25 %: das Brennen springt auf einen Gegner in 4 m über.",
+					"aktion": [
+						{
+							"ausbreiten": 4.0,
+							"nur": "brennend",
+							"anzahl": 1
+						}
+					],
+					"chance": 0.25
+				},
+				{
+					"id": "fi_versengen",
+					"name": "Versengen",
+					"rang": 10,
+					"text": "20 %: Ziel 4 s geschwächt.",
+					"aktion": [
+						{
+							"zustand": "geschwaecht",
+							"dauer": 4.0
+						}
+					],
+					"chance": 0.2
+				},
+				{
+					"id": "fi_schmelzen",
+					"name": "Schmelzen",
+					"rang": 14,
+					"text": "Treffer: Rüstung reduziert (1 Stapel).",
+					"aktion": [
+						{
+							"zustand": "ruestung_reduziert",
+							"stapel": 1
+						}
+					]
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "fi_sturm",
+					"name": "Feuersturm",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 8 Glut: Feuersturm um dich (4 m, 2 s, Brennend).",
+					"aktion": [
+						{
+							"folge": "feuersturm"
+						}
+					],
+					"wert": 8
+				},
+				{
+					"id": "fi_zuendung",
+					"name": "Zündung",
+					"rang": 7,
+					"bei": "treffer_auf",
+					"text": "Treffer auf brennende Gegner (30 %): das Brennen explodiert sofort (+20 %).",
+					"aktion": [
+						{
+							"verbrauche": "brennend",
+							"faktor": 1.2,
+							"explosion": 2.5
+						}
+					],
+					"zustand": "brennend",
+					"chance": 0.3
+				},
+				{
+					"id": "fi_flaechenbrand",
+					"name": "Flächenbrand",
+					"rang": 11,
+					"bei": "toetung",
+					"text": "Stirbt ein brennender Gegner, fangen alle in 5 m Feuer.",
+					"aktion": [
+						{
+							"ausbreiten": 5.0,
+							"nur": "brennend"
+						}
+					],
+					"zustand": "brennend"
+				},
+				{
+					"id": "fi_glutherz",
+					"name": "Glutherz",
+					"rang": 15,
+					"bei": "zustand_tick",
+					"text": "Jeder Brandschaden an einem Gegner: Glut +1 (2× je Sekunde).",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					],
+					"zustand": "brennend",
+					"sperre": 0.5
+				},
+				{
+					"id": "fi_lodern",
+					"name": "Lodern",
+					"rang": 18,
+					"bei": "krit",
+					"text": "Kritischer Treffer: Flammenring um das Ziel (3 m, 30 %, Brennend).",
+					"aktion": [
+						{
+							"explosion": {
+								"radius": 3.0,
+								"mult": 0.3,
+								"zustand": "brennend",
+								"dauer": 3.0
+							}
+						}
+					],
+					"sperre": 1.0
+				}
+			],
+			"folgen": {
+				"feuersturm": {
+					"name": "Feuersturm",
+					"art": "kreis",
+					"radius": 4.0,
+					"treffer": 6,
+					"intervall": 0.33,
+					"mult": 0.35,
+					"zustand": "brennend",
+					"dauer": 3.0
+				}
+			}
+		},
+		"ice_magic": {
+			"zaehler": {
+				"name": "Kälte",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "ic_splitter",
+					"name": "Eissplitter",
+					"rang": 0,
+					"art": "zauber",
+					"text": "Halten zaubert Eissplitter, jeder legt Frost."
+				},
+				{
+					"id": "ic_welle",
+					"name": "Frostwelle",
+					"rang": 2,
+					"art": "welle",
+					"text": "Eiskegel nach vorn (6 m), 2 Froststapel.",
+					"mult": 0.7,
+					"reichweite": 6.0,
+					"bogen": 70,
+					"abklingzeit": 6,
+					"aktion": [
+						{
+							"zustand": "frost",
+							"stapel": 2
+						}
+					]
+				},
+				{
+					"id": "ic_regen",
+					"name": "Eisregen",
+					"rang": 5,
+					"art": "regen",
+					"text": "Hagel 2 s lang auf den Zielpunkt (4 m), legt Frost.",
+					"mult": 0.3,
+					"radius": 4.0,
+					"ticks": 6,
+					"intervall": 0.35,
+					"abklingzeit": 12,
+					"aktion": [
+						{
+							"zustand": "frost",
+							"stapel": 1
+						}
+					]
+				},
+				{
+					"id": "ic_schild",
+					"name": "Frostschild",
+					"rang": 9,
+					"art": "block",
+					"text": "Halten: Eisschild blockt. Wer ihn trifft, bekommt Frost.",
+					"frost_angreifer": 1
+				}
+			],
+			"effekte": [
+				{
+					"id": "ic_kaelte",
+					"name": "Kälte",
+					"rang": 1,
+					"text": "Jeder Treffer: Kälte +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "ic_tief",
+					"name": "Tiefer Frost",
+					"rang": 3,
+					"text": "Treffer: 1 Froststapel zusätzlich.",
+					"aktion": [
+						{
+							"zustand": "frost",
+							"stapel": 1
+						}
+					]
+				},
+				{
+					"id": "ic_biss",
+					"name": "Kältebiss",
+					"rang": 6,
+					"text": "Treffer: 3 s um 30 % verlangsamt.",
+					"aktion": [
+						{
+							"zustand": "verlangsamt",
+							"dauer": 3.0,
+							"staerke": 0.3
+						}
+					]
+				},
+				{
+					"id": "ic_sproede",
+					"name": "Sprödes Eis",
+					"rang": 10,
+					"text": "Treffer: Ziel 4 s verwundbar (+10 % Schaden).",
+					"aktion": [
+						{
+							"zustand": "verwundbar",
+							"dauer": 4.0,
+							"staerke": 0.1
+						}
+					]
+				},
+				{
+					"id": "ic_fessel",
+					"name": "Eisfessel",
+					"rang": 14,
+					"text": "15 %: Ziel 2 s festgesetzt.",
+					"aktion": [
+						{
+							"zustand": "festgesetzt",
+							"dauer": 2.0
+						}
+					],
+					"chance": 0.15
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "ic_blizzard",
+					"name": "Blizzard",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 8 Kälte: Blizzard um dich (5 m, 2 s, Frost).",
+					"aktion": [
+						{
+							"folge": "blizzard"
+						}
+					],
+					"wert": 8
+				},
+				{
+					"id": "ic_bruch",
+					"name": "Splitterbruch",
+					"rang": 7,
+					"bei": "treffer_auf",
+					"text": "Treffer auf eingefrorene Gegner: 150 % Schaden, das Eis zerspringt in 3 Splitter.",
+					"aktion": [
+						{
+							"schaden": 1.5
+						},
+						{
+							"splitter": {
+								"anzahl": 3,
+								"mult": 0.4,
+								"radius": 6.0,
+								"zustand": "frost"
+							}
+						}
+					],
+					"zustand": "eingefroren",
+					"sperre": 0.5
+				},
+				{
+					"id": "ic_schock",
+					"name": "Kälteschock",
+					"rang": 11,
+					"bei": "krit",
+					"text": "Kritischer Treffer: 2 Froststapel.",
+					"aktion": [
+						{
+							"zustand": "frost",
+							"stapel": 2
+						}
+					]
+				},
+				{
+					"id": "ic_permafrost",
+					"name": "Permafrost",
+					"rang": 15,
+					"bei": "toetung",
+					"text": "Tötung: Frostexplosion (3 m, 40 %, 2 Frost).",
+					"aktion": [
+						{
+							"explosion": {
+								"radius": 3.0,
+								"mult": 0.4,
+								"zustand": "frost",
+								"stapel": 2
+							}
+						}
+					]
+				},
+				{
+					"id": "ic_kristall",
+					"name": "Kristallpanzer",
+					"rang": 18,
+					"bei": "getroffen",
+					"text": "Wirst du getroffen: Schild über 6 % deiner LP (alle 5 s).",
+					"aktion": [
+						{
+							"schild": 0.06
+						}
+					],
+					"sperre": 5.0
+				}
+			],
+			"folgen": {
+				"blizzard": {
+					"name": "Blizzard",
+					"art": "kreis",
+					"radius": 5.0,
+					"treffer": 6,
+					"intervall": 0.33,
+					"mult": 0.3,
+					"zustand": "frost",
+					"stapel": 1
+				}
+			}
+		},
+		"lightning_magic": {
+			"zaehler": {
+				"name": "Ladung",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "li_blitz",
+					"name": "Blitzschlag",
+					"rang": 0,
+					"art": "zauber",
+					"text": "Halten zaubert schnelle Blitze."
+				},
+				{
+					"id": "li_kette",
+					"name": "Kettenblitz",
+					"rang": 2,
+					"art": "zauber_einzel",
+					"text": "Ein Blitz, der auf 3 weitere Gegner überspringt.",
+					"mult": 1.0,
+					"kette": 3,
+					"abklingzeit": 5,
+					"aktion": [
+						{
+							"zustand": "schock",
+							"dauer": 4.0
+						}
+					]
+				},
+				{
+					"id": "li_gewitter",
+					"name": "Gewitter",
+					"rang": 5,
+					"art": "regen",
+					"text": "Blitze schlagen 2,5 s lang am Zielpunkt ein (4 m).",
+					"mult": 0.4,
+					"radius": 4.0,
+					"ticks": 6,
+					"intervall": 0.4,
+					"abklingzeit": 12,
+					"aktion": [
+						{
+							"zustand": "schock",
+							"dauer": 4.0
+						}
+					]
+				},
+				{
+					"id": "li_sprung",
+					"name": "Blitzsprung",
+					"rang": 9,
+					"art": "ansturm",
+					"text": "Springt als Blitz 8 m vor und trifft alles auf dem Weg.",
+					"mult": 0.8,
+					"distanz": 8,
+					"zeit": 0.18,
+					"abklingzeit": 7,
+					"aktion": [
+						{
+							"zustand": "schock",
+							"dauer": 4.0
+						}
+					]
+				}
+			],
+			"effekte": [
+				{
+					"id": "li_ladung",
+					"name": "Ladung",
+					"rang": 1,
+					"text": "Jeder Treffer: Ladung +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "li_statik",
+					"name": "Statik",
+					"rang": 3,
+					"text": "50 %: Schock (4 s).",
+					"aktion": [
+						{
+							"zustand": "schock",
+							"dauer": 4.0
+						}
+					],
+					"chance": 0.5
+				},
+				{
+					"id": "li_ueberspringen",
+					"name": "Überspringen",
+					"rang": 6,
+					"text": "30 %: springt auf einen Gegner in 6 m über (50 %).",
+					"aktion": [
+						{
+							"kette": {
+								"spruenge": 1,
+								"mult": 0.5,
+								"radius": 6.0
+							}
+						}
+					],
+					"chance": 0.3
+				},
+				{
+					"id": "li_laehmung",
+					"name": "Lähmung",
+					"rang": 10,
+					"text": "10 %: Ziel 0,6 s betäubt.",
+					"aktion": [
+						{
+							"zustand": "betaeubt",
+							"dauer": 0.6
+						}
+					],
+					"chance": 0.1
+				},
+				{
+					"id": "li_entladung",
+					"name": "Entladung",
+					"rang": 14,
+					"text": "Jeder Treffer: 3 Ausdauer zurück.",
+					"aktion": [
+						{
+							"ausdauer": 3
+						}
+					]
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "li_sturm",
+					"name": "Sturmentladung",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 6 Ladung: 6 Blitze auf Gegner in 12 m (je 60 %, Schock).",
+					"aktion": [
+						{
+							"folge": "sturmentladung"
+						}
+					],
+					"wert": 6
+				},
+				{
+					"id": "li_leiter",
+					"name": "Leiter",
+					"rang": 7,
+					"bei": "treffer_auf",
+					"text": "Treffer auf geschockte Gegner: springt auf 2 weitere über (60 %).",
+					"aktion": [
+						{
+							"kette": {
+								"spruenge": 2,
+								"mult": 0.6,
+								"radius": 8.0
+							}
+						}
+					],
+					"zustand": "schock",
+					"sperre": 0.5
+				},
+				{
+					"id": "li_front",
+					"name": "Gewitterfront",
+					"rang": 11,
+					"bei": "toetung",
+					"text": "Tötung: Kettenblitz auf 3 Gegner (70 %).",
+					"aktion": [
+						{
+							"kette": {
+								"spruenge": 3,
+								"mult": 0.7,
+								"radius": 10.0
+							}
+						}
+					]
+				},
+				{
+					"id": "li_ueberspannung",
+					"name": "Überspannung",
+					"rang": 15,
+					"bei": "krit",
+					"text": "Kritischer Treffer: Ladung +2.",
+					"aktion": [
+						{
+							"zaehler": 2
+						}
+					]
+				},
+				{
+					"id": "li_rueckfluss",
+					"name": "Rückfluss",
+					"rang": 18,
+					"bei": "zustand_gesetzt",
+					"text": "Wird ein Gegner geschockt: alle Abklingzeiten −0,3 s (2× je Sekunde).",
+					"aktion": [
+						{
+							"abklingzeit": 0.3
+						}
+					],
+					"zustand": "schock",
+					"sperre": 0.5
+				}
+			],
+			"folgen": {
+				"sturmentladung": {
+					"name": "Sturmentladung",
+					"art": "blitze",
+					"anzahl": 6,
+					"radius": 12.0,
+					"mult": 0.6,
+					"zustand": "schock",
+					"dauer": 4.0
+				}
+			}
+		},
+		"life_magic": {
+			"zaehler": {
+				"name": "Segen",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "le_licht",
+					"name": "Lichtkugel",
+					"rang": 0,
+					"art": "zauber",
+					"text": "Halten zaubert Lichtkugeln, jeder Treffer heilt dich ein wenig."
+				},
+				{
+					"id": "le_kreis",
+					"name": "Heilkreis",
+					"rang": 2,
+					"art": "heilkreis",
+					"text": "Heilender Kreis um dich (4 m, 4 s).",
+					"heilung": 0.03,
+					"radius": 4.0,
+					"ticks": 8,
+					"intervall": 0.5,
+					"abklingzeit": 14
+				},
+				{
+					"id": "le_ranken",
+					"name": "Dornenranken",
+					"rang": 5,
+					"art": "regen",
+					"text": "Ranken am Zielpunkt (4 m) halten Gegner fest.",
+					"mult": 0.25,
+					"radius": 4.0,
+					"ticks": 5,
+					"intervall": 0.5,
+					"abklingzeit": 12,
+					"aktion": [
+						{
+							"zustand": "festgesetzt",
+							"dauer": 1.5
+						}
+					]
+				},
+				{
+					"id": "le_strahl",
+					"name": "Lebensstrahl",
+					"rang": 9,
+					"art": "strahl",
+					"text": "Strahl auf das Ziel (1,5 s), heilt dich um 20 % des Schadens.",
+					"mult": 0.25,
+					"dauer": 1.5,
+					"reichweite": 18.0,
+					"abklingzeit": 9,
+					"aktion": [
+						{
+							"lebensraub": 0.2
+						}
+					]
+				}
+			],
+			"effekte": [
+				{
+					"id": "le_segen",
+					"name": "Segen",
+					"rang": 1,
+					"text": "Jeder Treffer: Segen +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "le_raub",
+					"name": "Lebensraub",
+					"rang": 3,
+					"text": "Jeder Treffer heilt dich um 1,5 % deiner LP.",
+					"aktion": [
+						{
+							"heilen": 0.015
+						}
+					]
+				},
+				{
+					"id": "le_dornen",
+					"name": "Dornen",
+					"rang": 6,
+					"text": "20 %: Blutung (4 s).",
+					"aktion": [
+						{
+							"zustand": "blutung",
+							"dauer": 4.0
+						}
+					],
+					"chance": 0.2
+				},
+				{
+					"id": "le_ranke",
+					"name": "Ranke",
+					"rang": 10,
+					"text": "15 %: Ziel 2 s festgesetzt.",
+					"aktion": [
+						{
+							"zustand": "festgesetzt",
+							"dauer": 2.0
+						}
+					],
+					"chance": 0.15
+				},
+				{
+					"id": "le_laeutern",
+					"name": "Läuterndes Licht",
+					"rang": 14,
+					"text": "25 %: Ziel 4 s geschwächt.",
+					"aktion": [
+						{
+							"zustand": "geschwaecht",
+							"dauer": 4.0
+						}
+					],
+					"chance": 0.25
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "le_bluete",
+					"name": "Lebensblüte",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 6 Segen: Blüte heilt dich um 12 % und trifft Gegner in 4 m (60 %).",
+					"aktion": [
+						{
+							"folge": "bluete"
+						}
+					],
+					"wert": 6
+				},
+				{
+					"id": "le_rettung",
+					"name": "Rettender Segen",
+					"rang": 7,
+					"bei": "getroffen",
+					"text": "Wirst du getroffen: Schild über 8 % deiner LP (alle 6 s).",
+					"aktion": [
+						{
+							"schild": 0.08
+						}
+					],
+					"sperre": 6.0
+				},
+				{
+					"id": "le_wurzel",
+					"name": "Wurzelwerk",
+					"rang": 11,
+					"bei": "treffer_auf",
+					"text": "Treffer auf festgesetzte Gegner: +50 % Schaden.",
+					"aktion": [
+						{
+							"schaden": 0.5
+						}
+					],
+					"zustand": "festgesetzt"
+				},
+				{
+					"id": "le_erbluehen",
+					"name": "Erblühen",
+					"rang": 15,
+					"bei": "toetung",
+					"text": "Tötung: 6 % LP geheilt.",
+					"aktion": [
+						{
+							"heilen": 0.06
+						}
+					]
+				},
+				{
+					"id": "le_kraftquell",
+					"name": "Kraftquell",
+					"rang": 18,
+					"bei": "ausweichen",
+					"text": "Ausweichen: Segen +2 und 20 Ausdauer (alle 3 s).",
+					"aktion": [
+						{
+							"zaehler": 2
+						},
+						{
+							"ausdauer": 20
+						}
+					],
+					"sperre": 3.0
+				}
+			],
+			"folgen": {
+				"bluete": {
+					"name": "Lebensblüte",
+					"art": "explosion",
+					"am": "spieler",
+					"radius": 4.0,
+					"mult": 0.6,
+					"heilen": 0.12
+				}
+			}
+		},
+		"void_magic": {
+			"zaehler": {
+				"name": "Leere",
+				"max": 10
+			},
+			"basics": [
+				{
+					"id": "vo_kugel",
+					"name": "Leerenkugel",
+					"rang": 0,
+					"art": "zauber",
+					"text": "Halten zaubert Leerenkugeln."
+				},
+				{
+					"id": "vo_klinge",
+					"name": "Leerenklinge",
+					"rang": 2,
+					"art": "schlag",
+					"text": "Nahkampf mit der Klinge aus dem Handschuh.",
+					"nahkampf": true
+				},
+				{
+					"id": "vo_sog",
+					"name": "Sog",
+					"rang": 5,
+					"art": "regen",
+					"text": "Leerenwirbel am Zielpunkt (4 m), 2 s.",
+					"mult": 0.3,
+					"radius": 4.0,
+					"ticks": 6,
+					"intervall": 0.35,
+					"abklingzeit": 11,
+					"aktion": [
+						{
+							"zustand": "verlangsamt",
+							"dauer": 1.0,
+							"staerke": 0.5
+						}
+					]
+				},
+				{
+					"id": "vo_fluch",
+					"name": "Fluchwelle",
+					"rang": 9,
+					"art": "welle",
+					"text": "Dunkler Kegel nach vorn (6 m), schwächt.",
+					"mult": 0.7,
+					"reichweite": 6.0,
+					"bogen": 70,
+					"abklingzeit": 7,
+					"aktion": [
+						{
+							"zustand": "geschwaecht",
+							"dauer": 4.0
+						}
+					]
+				}
+			],
+			"effekte": [
+				{
+					"id": "vo_leere",
+					"name": "Leere",
+					"rang": 1,
+					"text": "Jeder Treffer: Leere +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					]
+				},
+				{
+					"id": "vo_verfall",
+					"name": "Verfall",
+					"rang": 3,
+					"text": "30 %: Ziel 4 s geschwächt.",
+					"aktion": [
+						{
+							"zustand": "geschwaecht",
+							"dauer": 4.0
+						}
+					],
+					"chance": 0.3
+				},
+				{
+					"id": "vo_zersetzen",
+					"name": "Zersetzen",
+					"rang": 6,
+					"text": "Treffer: Rüstung reduziert (1 Stapel).",
+					"aktion": [
+						{
+							"zustand": "ruestung_reduziert",
+							"stapel": 1
+						}
+					]
+				},
+				{
+					"id": "vo_seelenraub",
+					"name": "Seelenraub",
+					"rang": 10,
+					"text": "Jeder Treffer heilt dich um 1 % deiner LP.",
+					"aktion": [
+						{
+							"heilen": 0.01
+						}
+					]
+				},
+				{
+					"id": "vo_entkraeften",
+					"name": "Entkräften",
+					"rang": 14,
+					"text": "Treffer: 3 s um 25 % verlangsamt.",
+					"aktion": [
+						{
+							"zustand": "verlangsamt",
+							"dauer": 3.0,
+							"staerke": 0.25
+						}
+					]
+				}
+			],
+			"reaktionen": [
+				{
+					"id": "vo_riss",
+					"name": "Leerenriss",
+					"rang": 4,
+					"bei": "zaehler",
+					"text": "Bei 7 Leere: Riss am letzten Ziel (4 m, 140 %, geschwächt).",
+					"aktion": [
+						{
+							"folge": "riss"
+						}
+					],
+					"wert": 7
+				},
+				{
+					"id": "vo_verderbnis",
+					"name": "Verderbnis",
+					"rang": 7,
+					"bei": "treffer_auf",
+					"text": "Treffer auf geschwächte Gegner: alle ihre Zustände springen auf Gegner in 4 m über (alle 2 s).",
+					"aktion": [
+						{
+							"ausbreiten": 4.0
+						}
+					],
+					"zustand": "geschwaecht",
+					"sperre": 2.0
+				},
+				{
+					"id": "vo_ernte",
+					"name": "Seelenernte",
+					"rang": 11,
+					"bei": "toetung",
+					"text": "Tötung: Leere +3 und 20 Ausdauer.",
+					"aktion": [
+						{
+							"zaehler": 3
+						},
+						{
+							"ausdauer": 20
+						}
+					]
+				},
+				{
+					"id": "vo_hunger",
+					"name": "Hunger der Leere",
+					"rang": 15,
+					"bei": "treffer_auf",
+					"text": "Treffer auf Gegner mit 3 oder mehr Zuständen: +45 % Schaden.",
+					"aktion": [
+						{
+							"schaden": 0.45
+						}
+					],
+					"zustand": "drei_zustaende"
+				},
+				{
+					"id": "vo_pakt",
+					"name": "Dunkler Pakt",
+					"rang": 18,
+					"bei": "getroffen",
+					"text": "Wirst du getroffen: Leere +1.",
+					"aktion": [
+						{
+							"zaehler": 1
+						}
+					],
+					"sperre": 0.5
+				}
+			],
+			"folgen": {
+				"riss": {
+					"name": "Leerenriss",
+					"art": "explosion",
+					"am": "ziel",
+					"radius": 4.0,
+					"mult": 1.4,
+					"zustand": "geschwaecht",
+					"dauer": 4.0
+				}
+			}
+		}
+	}
+}

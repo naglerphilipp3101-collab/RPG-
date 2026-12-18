@@ -171,15 +171,21 @@ func _ready() -> void:
 		var neuester := SaveGame.neuester_platz()
 		if neuester > 0:
 			Game.SAVE_PATH = Game.spielstand_pfad(neuester)
+	if args.has("--sandbox"):
+		aktion = "sandbox"
+	if aktion == "sandbox":
+		_sandbox_einrichten(player)
 	if autotest:
 		Game.saving_enabled = false # Tests dürfen den echten Spielstand nicht anfassen
 		add_child(load("res://tests/autotest.gd").new())
+	elif aktion == "sandbox":
+		hud.show_message("Sandbox: K = Kampfstil, Ausrüstungsschrank neben dir")
 	elif aktion == "neu":
 		Game.spielzeit = 0.0
 	elif SaveGame.load_into(get_tree(), Game.SAVE_PATH):
 		hud.show_message("Spielstand geladen")
 	# Neues Spiel (oder Spielstand von vor der Charaktererstellung): erst den Charakter erstellen
-	if not autotest and not player.aussehen_gespeichert and not args.has("--ohne-erstellung"):
+	if not autotest and not player.aussehen_gespeichert and not args.has("--ohne-erstellung") and aktion != "sandbox":
 		hud.charakter_erstellung_oeffnen.call_deferred(true)
 	if args.has("--fehler"):
 		# Zur Stelle einer Fehlermeldung springen (Taste B, scripts/fehler_melden.gd)
@@ -193,6 +199,62 @@ func _ready() -> void:
 	autosave.autostart = true
 	autosave.timeout.connect(_autosave)
 	add_child(autosave)
+
+
+## Sandbox (Hauptmenü): Kampfsystem mit Bausteinen, alle Waffenränge und Berufe auf Max, Level 100,
+## ein Ausrüstungsschrank direkt neben dem Startpunkt (dort auch Gegner rufen). Nichts wird gespeichert.
+func _sandbox_einrichten(player) -> void:
+	Game.sandbox = true
+	Game.kampf_bausteine = true
+	Game.saving_enabled = false
+	player.char_level = Game.MAX_CHAR_LEVEL
+	player.char_xp = 0
+	for id in Game.professions:
+		player.professions[id] = {"level": Game.MAX_PROFESSION_LEVEL, "xp": 0}
+	for typ in Game.weapons:
+		var m: Dictionary = player._mastery(typ)
+		m["level"] = Game.MAX_MASTERY_LEVEL
+		m["xp"] = 0.0
+	player.kampf_einschalten(true)
+	player.ausruestung_anlegen("axe") # Philipps Beispiel: Drehhieb, Raserei, Wirbelwind, Blutung
+	player._recalc_attributes()
+	player.health = player.max_health
+	var schrank = StationScript.new()
+	schrank.setup("schrank")
+	var stelle := Vector3(3.0, 0, 3.5)
+	schrank.position = area.position + _g(stelle)
+	schrank.rotation.y = atan2(stelle.x, stelle.z) # zum Startpunkt gedreht
+	area.add_child(schrank)
+
+
+## Ruft Gegner für die Sandbox 8 m vor den Spieler (erscheinen nach dem Tod nicht wieder).
+func sandbox_gegner(typ: String, anzahl: int) -> void:
+	var player = get_tree().get_first_node_in_group("player")
+	if player == null:
+		return
+	var vorn: Vector3 = player._cam_forward()
+	var mitte: Vector3 = player.global_position + vorn * 8.0
+	for i in anzahl:
+		var enemy = EnemyScript.new()
+		enemy.setup(typ, mitte)
+		enemy.einmalig = true
+		var winkel := TAU * i / maxf(anzahl, 1)
+		var pos := mitte + Vector3(cos(winkel), 0, sin(winkel)) * (1.5 if anzahl > 1 else 0.0)
+		pos.y = player.global_position.y + 0.5
+		if terrain:
+			var h: float = terrain.get("data").get_height(pos)
+			if not is_nan(h):
+				pos.y = h + 0.5
+		enemy.position = pos
+		enemy.set_meta("sandbox", true)
+		add_child(enemy)
+		enemy.alert()
+
+
+func sandbox_gegner_entfernen() -> void:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.has_meta("sandbox"):
+			e.queue_free()
 
 
 func _autosave() -> void:

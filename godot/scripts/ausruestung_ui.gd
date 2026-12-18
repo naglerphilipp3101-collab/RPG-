@@ -10,6 +10,9 @@ const SCHILD := "wooden_shield"
 var player = null
 var raster: GridContainer
 var hinweis: Label
+var sandbox_zeile: HBoxContainer
+var unsterblich: CheckButton
+const SANDBOX_GEGNER := [["5 Wölfe", "wolf", 5], ["5 Banditen", "bandit", 5], ["1 Koloss", "brute", 1]]
 
 
 func _ready() -> void:
@@ -28,8 +31,8 @@ func _ready() -> void:
 	panel.anchor_bottom = 0.5
 	panel.offset_left = -430
 	panel.offset_right = 430
-	panel.offset_top = -200
-	panel.offset_bottom = 200
+	panel.offset_top = -230
+	panel.offset_bottom = 230
 	panel.add_theme_stylebox_override("panel", UiStil.fenster())
 	add_child(panel)
 
@@ -62,6 +65,31 @@ func _ready() -> void:
 		knopf.pressed.connect(_waehlen.bind(typ))
 		raster.add_child(knopf)
 
+	# Sandbox: Gegner zum Testen rufen, Kampfstil öffnen
+	sandbox_zeile = HBoxContainer.new()
+	sandbox_zeile.add_theme_constant_override("separation", 10)
+	root.add_child(sandbox_zeile)
+	for g in SANDBOX_GEGNER:
+		var knopf := Button.new()
+		knopf.text = g[0]
+		knopf.custom_minimum_size = Vector2(0, 40)
+		knopf.pressed.connect(func() -> void:
+			get_tree().current_scene.sandbox_gegner(g[1], g[2])
+			hinweis.text = "%s gerufen (8 m vor dir)" % g[0])
+		sandbox_zeile.add_child(knopf)
+	var weg := Button.new()
+	weg.text = "Gerufene entfernen"
+	weg.custom_minimum_size = Vector2(0, 40)
+	weg.pressed.connect(func() -> void:
+		get_tree().current_scene.sandbox_gegner_entfernen()
+		hinweis.text = "Gerufene Gegner entfernt")
+	sandbox_zeile.add_child(weg)
+	unsterblich = CheckButton.new()
+	unsterblich.text = "Nicht sterben"
+	unsterblich.toggled.connect(func(an: bool) -> void:
+		if player != null:
+			player.sandbox_unsterblich = an)
+	sandbox_zeile.add_child(unsterblich)
 	hinweis = _label("", 15, Color(0.6, 0.9, 0.6))
 	root.add_child(hinweis)
 
@@ -69,6 +97,10 @@ func _ready() -> void:
 func open(p) -> void:
 	player = p
 	hinweis.text = ""
+	sandbox_zeile.visible = Game.sandbox
+	unsterblich.set_pressed_no_signal(p.sandbox_unsterblich)
+	if Game.sandbox:
+		hinweis.text = "K öffnet den Kampfstil: Basics, Effekte und Reaktionen je Slot."
 	visible = true
 
 

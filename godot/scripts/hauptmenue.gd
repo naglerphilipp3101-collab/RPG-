@@ -1,7 +1,8 @@
 extends Control
 ## Hauptmenü beim Start: Neues Spiel, Spiel fortsetzen, Spiel laden, Einstellungen, Beenden.
 ## Liegt über der (angehaltenen) Welt. Meldet die Wahl über `fertig(aktion)`:
-## "neu" (Game.SAVE_PATH ist der gewählte, geleerte Platz) oder "laden" (Game.SAVE_PATH wird geladen).
+## "neu" (Game.SAVE_PATH ist der gewählte, geleerte Platz), "laden" (Game.SAVE_PATH wird geladen)
+## oder "sandbox" (Testgelände: Kampf-Bausteine, alles auf Max, kein Speichern).
 
 const SaveGame := preload("res://scripts/save_game.gd")
 const SpielstandUI := preload("res://scripts/spielstand_ui.gd")
@@ -59,6 +60,7 @@ func _ready() -> void:
 	_fortsetzen = _knopf("Spiel fortsetzen", _weiterspielen)
 	_knoepfe.add_child(_fortsetzen)
 	_knoepfe.add_child(_knopf("Spiel laden", _laden))
+	_knoepfe.add_child(_knopf("Sandbox", func() -> void: fertig.emit("sandbox")))
 	_knoepfe.add_child(_knopf("Einstellungen", _einstellungen))
 	_knoepfe.add_child(_knopf("Beenden", func() -> void:
 		UiStil.rueckfrage(self, "Spiel beenden?", "Beenden", func() -> void: get_tree().quit())))

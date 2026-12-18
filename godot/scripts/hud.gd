@@ -13,6 +13,7 @@ const CharakterUIScript := preload("res://scripts/charakter_ui.gd")
 const KompassScript := preload("res://scripts/kompass.gd")
 const FaerberUIScript := preload("res://scripts/faerber_ui.gd")
 const AusruestungUIScript := preload("res://scripts/ausruestung_ui.gd")
+const KampfstilUIScript := preload("res://scripts/kampfstil_ui.gd")
 const HauptmenueScript := preload("res://scripts/hauptmenue.gd")
 const MenueLeisteScript := preload("res://scripts/menue_leiste.gd")
 const EinstellungenUIScript := preload("res://scripts/einstellungen_ui.gd")
@@ -51,6 +52,7 @@ var pause_menu: Control
 var charakter_erstellung: Control
 var fehler_melden: Control # B: Fehler mit Ort, Bild und Kommentar festhalten
 var skill_tree_ui: Control
+var kampfstil_ui: Control # Slot-Editor des Kampfsystems mit Bausteinen (statt Skillbaum)
 var charakter_ui: Control
 var dialog_ui: Control # Gespräche mit NPCs, Entscheidungen, Hinweise
 var questlog_ui: Control # J
@@ -260,6 +262,8 @@ func _ready() -> void:
 	root.add_child(ausruestung_ui)
 	skill_tree_ui = SkillTreeUIScript.new()
 	root.add_child(skill_tree_ui)
+	kampfstil_ui = KampfstilUIScript.new()
+	root.add_child(kampfstil_ui)
 	charakter_ui = CharakterUIScript.new()
 	charakter_ui.waffenrang_zeigen.connect(func(typ: String) -> void:
 		menue_oeffnen("waffenrang")
@@ -343,7 +347,7 @@ func _menue_fenster(menue: String) -> Control:
 	match menue:
 		"inventar": return inventory_ui
 		"charakter": return charakter_ui
-		"waffenrang": return skill_tree_ui
+		"waffenrang": return kampfstil_ui if player != null and player.kampf != null else skill_tree_ui
 		"quests": return questlog_ui
 		"karte": return minimap
 		"einstellungen": return einstellungen_ui
@@ -378,7 +382,7 @@ func menue_oeffnen(menue: String, offen := true) -> void:
 
 
 func _alles_zu() -> void:
-	for f in [inventory_ui, crafting_ui, faerber_ui, ausruestung_ui, skill_tree_ui, charakter_ui, questlog_ui, dialog_ui, einstellungen_ui]:
+	for f in [inventory_ui, crafting_ui, faerber_ui, ausruestung_ui, skill_tree_ui, kampfstil_ui, charakter_ui, questlog_ui, dialog_ui, einstellungen_ui]:
 		f.close()
 	minimap.set_big(false)
 
@@ -456,7 +460,7 @@ func close_all_windows() -> void:
 
 
 func _any_window_open() -> bool:
-	return inventory_ui.visible or crafting_ui.visible or faerber_ui.visible or ausruestung_ui.visible or skill_tree_ui.visible or charakter_ui.visible \
+	return inventory_ui.visible or crafting_ui.visible or faerber_ui.visible or ausruestung_ui.visible or skill_tree_ui.visible or kampfstil_ui.visible or charakter_ui.visible \
 		or questlog_ui.visible or dialog_ui.visible or einstellungen_ui.visible or minimap.big
 
 
@@ -566,7 +570,7 @@ func _input(event: InputEvent) -> void:
 		set_inventory_open(not inventory_ui.visible)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("skill_tree") and not pause_menu.visible:
-		set_skill_tree_open(not skill_tree_ui.visible)
+		set_skill_tree_open(offenes_menue() != "waffenrang")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("questlog") and not pause_menu.visible:
 		set_questlog_open(not questlog_ui.visible)
@@ -644,7 +648,12 @@ func _process(delta: float) -> void:
 		skill_slots[i]["name"].text = info["name"] if info["name"] != "" or not info.get("ultimate", false) else "Ultimative\n(K)"
 		skill_slots[i]["key"].text = info["key"]
 		skill_slots[i]["overlay"].anchor_bottom = cd / max_cd if max_cd > 0.0 else 0.0
-		if info.get("ultimate", false):
+		if info.has("zaehler"): # Kampf-Bausteine: Zähler der Waffe statt Ultimativer
+			skill_slots[i]["name"].text = "%s\n%d / %d" % [info["name"], int(info["zaehler"]), roundi(max_cd)]
+			skill_slots[i]["overlay"].anchor_bottom = 0.0
+			skill_slots[i]["cd"].text = ""
+			skill_slots[i]["panel"].modulate = Color(1.3, 1.15, 0.8) if int(info["zaehler"]) >= 5 else Color.WHITE
+		elif info.get("ultimate", false):
 			var charge := 1.0 - cd / max_cd
 			skill_slots[i]["cd"].text = "%d%%" % floori(charge * 100.0) if cd > 0.0 else ""
 			skill_slots[i]["panel"].modulate = Color(1.3, 1.15, 0.8) if cd <= 0.0 and info["name"] != "" else Color.WHITE
@@ -664,7 +673,7 @@ func _update_weapon_display() -> void:
 		else String(player.weapon_def.get("name", ""))
 	var text := "%s   ·   Meisterschaft %d" % [weapon_name, int(m["level"])]
 	var points: int = player.mastery_points_free(type)
-	if points > 0:
+	if points > 0 and player.kampf == null:
 		text += "   ·   %d Skillpunkt%s frei (K)" % [points, "" if points == 1 else "e"]
 	if player.equipment.has("weapon2"):
 		text += "   ·   T: %s" % Game.item_name(player.equipment["weapon2"]["id"])

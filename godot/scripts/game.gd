@@ -106,6 +106,15 @@ var time_of_day := START_HOUR
 var day := 1
 ## Was das Hauptmenü beim nächsten Start der Szene tun soll: "" = Hauptmenü zeigen, "laden" = SAVE_PATH laden, "neu" = neues Spiel
 var start_aktion := ""
+## Kampfsystem mit Baustein-Slots (data/kampf_bausteine.json, scripts/kampf_bausteine.gd).
+## Vorerst nur in der Sandbox an; das normale Spiel nutzt noch die Skillbäume.
+var kampf_daten: Dictionary = {}
+var _kampf_index: Dictionary = {} # Baustein-id -> [Waffenart, Baustein]
+var kampf_bausteine := false
+## Sandbox (Hauptmenü): alles auf Max, kein Speichern
+var sandbox := false
+## Zustände auf Gegnern (Blutung, Brennend, Schock …): art = "gesetzt" oder "tick"
+signal zustand_ereignis(gegner, zustand: String, art: String)
 ## Gespielte Zeit im aktuellen Spielstand in Sekunden (läuft nur, solange das Spiel nicht pausiert ist)
 var spielzeit := 0.0
 
@@ -124,6 +133,7 @@ func _enter_tree() -> void:
 	_load_quests()
 	_generate_weapon_items()
 	_build_weapon_trees()
+	_kampf_laden()
 
 
 func _ready() -> void:
@@ -185,6 +195,35 @@ func _generate_weapon_items() -> void:
 			"description": "Kostenlose Übungswaffe vom Waffenständer im Dorf.",
 		}
 		recipes[training_id] = {"station": "armory", "level": 0, "xp": 0, "output": training_id, "ingredients": {}}
+
+
+# --- Kampf-Bausteine ----------------------------------------------------
+
+func _kampf_laden() -> void:
+	kampf_daten = _load_json("res://data/kampf_bausteine.json")
+	_kampf_index.clear()
+	var waffen: Dictionary = kampf_daten.get("waffen", {})
+	for typ in waffen:
+		for art in ["basics", "effekte", "reaktionen"]:
+			for b in waffen[typ].get(art, []):
+				b["typ"] = art
+				_kampf_index[String(b["id"])] = [typ, b]
+
+
+func kampf_waffe(typ: String) -> Dictionary:
+	return kampf_daten.get("waffen", {}).get(typ, {})
+
+
+func kampf_baustein(id: String) -> Dictionary:
+	return _kampf_index[id][1] if _kampf_index.has(id) else {}
+
+
+func kampf_baustein_waffe(id: String) -> String:
+	return String(_kampf_index[id][0]) if _kampf_index.has(id) else ""
+
+
+func zustand_name(id: String) -> String:
+	return String(kampf_daten.get("zustaende", {}).get(id, {}).get("name", id))
 
 
 # --- Waffen & Skillbäume ------------------------------------------------
