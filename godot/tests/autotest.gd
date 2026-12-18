@@ -136,6 +136,11 @@ func _ready() -> void:
 		phase = "character_ui" # beendet nach 1,5 s; mit --write-movie entsteht ein Bild (Skillbaum oder mit --hud die Leiste)
 		if not OS.get_cmdline_user_args().has("--hud"):
 			get_tree().current_scene.get_node("HUD").set_skill_tree_open.call_deferred(true)
+	# Mit --sandbox --bausteine: Kampfsystem mit Baustein-Slots (tests/bausteine_test.gd)
+	if OS.get_cmdline_user_args().has("--bausteine"):
+		phase = "idle"
+		add_child(load("res://tests/bausteine_test.gd").new())
+		return
 	# Mit --quests: Quest-System (tests/quest_test.gd) mit allen Beispielquests und beiden Enden der Geister-Questreihe
 	if OS.get_cmdline_user_args().has("--quests"):
 		phase = "idle"

@@ -77,6 +77,12 @@ var slow_pct := 0.0 # Verlangsamung durch Fähigkeiten
 var slow_time := 0.0
 var expose_pct := 0.0 # erhöhter erlittener Schaden
 var expose_time := 0.0
+# Kampf-Bausteine (18.12.): weitere Zustände der gemeinsamen Sprache
+const SCHOCK_BONUS := 0.25 # nächster Treffer +25 %, verbraucht den Schock
+const GESCHWAECHT_FAKTOR := 0.7 # geschwächte Gegner machen 30 % weniger Schaden
+var schock_time := 0.0
+var geschwaecht_time := 0.0
+var fest_time := 0.0 # festgesetzt: keine Bewegung, Angriffe gehen weiter
 
 var model: Node3D
 var weapon_pivot: Node3D
@@ -486,7 +492,8 @@ func _resolve_strike() -> void:
 	var arc: float = data.get("attack_arc", 100.0)
 	if to.length() > 0.3 and rad_to_deg(_forward().angle_to(to.normalized())) > arc * 0.5:
 		return
-	player.take_damage(float(data.get("damage", 10.0)), global_position, bool(data.get("unblockable", false)), self)
+	var schaden := float(data.get("damage", 10.0)) * (GESCHWAECHT_FAKTOR if geschwaecht_time > 0.0 else 1.0)
+	player.take_damage(schaden, global_position, bool(data.get("unblockable", false)), self)
 
 
 func _do_return() -> Vector3:
@@ -520,6 +527,8 @@ func _separation() -> Vector3:
 
 ## Blutung: Schaden über Zeit, einmal pro Sekunde.
 func _speed() -> float:
+	if fest_time > 0.0:
+		return 0.0
 	return speed * (1.0 - slow_pct if slow_time > 0.0 else 1.0) * (1.0 - frost_stacks * FROST_SLOW)
 
 
@@ -532,6 +541,7 @@ func get_center() -> Vector3:
 func apply_debuff(kind: String, pct: float, duration: float) -> void:
 	if state == State.DEAD:
 		return
+	_ereignis("verlangsamt" if kind == "slow" else "verwundbar")
 	var head := global_position + Vector3(0, _bar_height() + 0.4, 0)
 	if kind == "slow":
 		slow_pct = maxf(slow_pct if slow_time > 0.0 else 0.0, pct)
@@ -547,8 +557,9 @@ func apply_bleed(dps: float, duration: float, source := "") -> void:
 	bleed_source = source
 	if bleed_time <= 0.0:
 		FX.popup(get_tree(), global_position + Vector3(0, _bar_height() + 0.4, 0), "Blutung", Color(0.85, 0.1, 0.15), 44)
-	bleed_dps = maxf(bleed_dps, dps)
+	bleed_dps = maxf(bleed_dps if bleed_time > 0.0 else 0.0, dps)
 	bleed_time = maxf(bleed_time, duration)
+	_ereignis("blutung")
 
 
 func _update_bleed(delta: float) -> void:
@@ -556,6 +567,9 @@ func _update_bleed(delta: float) -> void:
 	expose_time = maxf(expose_time - delta, 0.0)
 	stun_time = maxf(stun_time - delta, 0.0)
 	taunt_time = maxf(taunt_time - delta, 0.0)
+	schock_time = maxf(schock_time - delta, 0.0)
+	geschwaecht_time = maxf(geschwaecht_time - delta, 0.0)
+	fest_time = maxf(fest_time - delta, 0.0)
 	sunder_time -= delta
 	if sunder_time <= 0.0:
 		sunder_stacks = 0
@@ -575,6 +589,8 @@ func _update_bleed(delta: float) -> void:
 	FX.popup(get_tree(), global_position + Vector3(0, _bar_height(), 0), str(roundi(bleed_dps)), Color(0.85, 0.15, 0.2), 48)
 	if health <= 0.0:
 		_die()
+		return
+	_ereignis("blutung", "tick")
 
 
 # --- Schwächungen durch Waffen -------------------------------------------
@@ -587,6 +603,7 @@ func apply_stun(duration: float) -> void:
 		FX.popup(get_tree(), global_position + Vector3(0, _bar_height() + 0.4, 0), "Betäubt", Color(1.0, 0.9, 0.3), 44)
 	stun_time = maxf(stun_time, duration)
 	stun_meter = 0.0
+	_ereignis("betaeubt")
 	move_velocity = Vector3.ZERO
 	_set_state(State.STAGGER, stun_time)
 	_kill_anim()
@@ -622,6 +639,7 @@ func apply_taunt(duration: float) -> void:
 	if taunt_time <= 0.0:
 		FX.popup(get_tree(), global_position + Vector3(0, _bar_height() + 0.4, 0), "Verspottet", Color(1.0, 0.5, 0.3), 40)
 	taunt_time = maxf(taunt_time, duration)
+	_ereignis("verspottet")
 	if state == State.IDLE or state == State.RETURN:
 		_aggro()
 
@@ -631,8 +649,11 @@ func is_taunted() -> bool:
 
 
 func add_sunder(stacks: int) -> void:
+	if state == State.DEAD:
+		return
 	sunder_stacks = mini(sunder_stacks + stacks, MAX_STACKS)
 	sunder_time = SUNDER_TIME
+	_ereignis("ruestung_reduziert")
 
 
 ## Gift: stapelt bis 10, jeder Stapel macht `dps` Schaden pro Sekunde, 6 s ab dem letzten Treffer.
@@ -643,6 +664,7 @@ func add_poison(stacks: int, dps: float, source := "") -> void:
 	poison_dps = maxf(poison_dps, dps)
 	poison_time = POISON_TIME
 	poison_source = source
+	_ereignis("gift")
 
 
 func _update_poison(delta: float) -> void:
@@ -662,6 +684,8 @@ func _update_poison(delta: float) -> void:
 	FX.popup(get_tree(), global_position + Vector3(0, _bar_height(), 0), str(roundi(amount)), Color(0.45, 0.9, 0.3), 46)
 	if health <= 0.0:
 		_die()
+		return
+	_ereignis("gift", "tick")
 
 
 ## Blutrausch (Axt): beendet die Blutung und gibt ihren restlichen Schaden zurück, der sofort trifft.
@@ -696,6 +720,8 @@ func _update_magic(delta: float) -> void:
 	FX.popup(get_tree(), global_position + Vector3(0, _bar_height(), 0), str(roundi(burn_dps)), Color(1.0, 0.5, 0.15), 46)
 	if health <= 0.0:
 		_die()
+		return
+	_ereignis("brennend", "tick")
 
 
 ## Brennen: Schaden je Sekunde; ein neuer Brand ersetzt einen schwächeren.
@@ -708,6 +734,7 @@ func apply_burn(dps: float, duration: float, source := "") -> void:
 	burn_dps = maxf(burn_dps if burn_time > 0.0 else 0.0, dps)
 	burn_time = maxf(burn_time, duration)
 	burn_source = source
+	_ereignis("brennend")
 
 
 func is_burning() -> bool:
@@ -729,6 +756,7 @@ func add_frost(stacks: int, duration := FROST_TIME) -> bool:
 		return false
 	frost_stacks = mini(frost_stacks + stacks, FROST_MAX)
 	frost_time = duration
+	_ereignis("frost")
 	if frost_stacks >= FROST_MAX and freeze_immune <= 0.0:
 		frozen = true
 		apply_stun(FREEZE_TIME * duration / FROST_TIME)
@@ -771,6 +799,115 @@ func _frost_tint() -> void:
 
 
 ## Kopf für Kopftreffer: Mittelpunkt und Radius in Weltkoordinaten.
+# --- Zustände der Kampf-Bausteine (gemeinsame Sprache aller Waffen) -----
+
+const ZUSTAENDE := ["schock", "frost", "brennend", "geschwaecht", "blutung", "ruestung_reduziert", "verlangsamt",
+	"betaeubt", "gift", "verwundbar", "verspottet", "festgesetzt"]
+
+
+func _ereignis(zustand: String, art := "gesetzt") -> void:
+	if state != State.DEAD:
+		Game.zustand_ereignis.emit(self, zustand, art)
+
+
+func hat_zustand(z: String) -> bool:
+	if state == State.DEAD:
+		return false
+	match z:
+		"schock": return schock_time > 0.0
+		"frost": return frost_stacks > 0 or frozen
+		"eingefroren": return is_frozen()
+		"brennend": return burn_time > 0.0
+		"geschwaecht": return geschwaecht_time > 0.0
+		"blutung": return bleed_time > 0.0
+		"ruestung_reduziert": return sunder_stacks > 0
+		"verlangsamt": return slow_time > 0.0
+		"betaeubt": return stun_time > 0.0
+		"gift": return poison_stacks > 0
+		"verwundbar": return expose_time > 0.0
+		"verspottet": return taunt_time > 0.0
+		"festgesetzt": return fest_time > 0.0
+		"drei_zustaende": return zustaende().size() >= 3
+	return false
+
+
+## Aktive Zustände; "eingefroren" kommt zusätzlich zu "frost" dazu.
+func zustaende() -> Array:
+	var out: Array = []
+	for z in ZUSTAENDE:
+		if hat_zustand(z):
+			out.append(z)
+	if is_frozen():
+		out.append("eingefroren")
+	return out
+
+
+## Legt einen Zustand nach seinem Namen (data/kampf_bausteine.json) auf.
+## `dps` = Schaden je Sekunde für Blutung, Brennend und Gift (je Stapel).
+func zustand_setzen(z: String, dauer := 0.0, stapel := 1, staerke := 0.0, dps := 0.0, quelle := "") -> void:
+	if state == State.DEAD:
+		return
+	var head := global_position + Vector3(0, _bar_height() + 0.4, 0)
+	match z:
+		"schock":
+			if schock_time <= 0.0:
+				FX.popup(get_tree(), head, "Schock", Color(0.6, 0.8, 1.0), 40)
+			schock_time = maxf(schock_time, dauer if dauer > 0.0 else 4.0)
+			_ereignis("schock")
+		"frost":
+			add_frost(maxi(stapel, 1))
+		"brennend":
+			apply_burn(dps, dauer if dauer > 0.0 else 3.0, quelle)
+		"geschwaecht":
+			if geschwaecht_time <= 0.0:
+				FX.popup(get_tree(), head, "Geschwächt", Color(0.7, 0.5, 0.9), 40)
+			geschwaecht_time = maxf(geschwaecht_time, dauer if dauer > 0.0 else 5.0)
+			_ereignis("geschwaecht")
+		"blutung":
+			apply_bleed(dps, dauer if dauer > 0.0 else 4.0, quelle)
+		"ruestung_reduziert":
+			add_sunder(maxi(stapel, 1))
+		"verlangsamt":
+			apply_debuff("slow", staerke if staerke > 0.0 else 0.3, dauer if dauer > 0.0 else 3.0)
+		"betaeubt":
+			apply_stun(dauer if dauer > 0.0 else 1.0)
+		"gift":
+			add_poison(maxi(stapel, 1), dps, quelle)
+		"verwundbar":
+			apply_debuff("expose", staerke if staerke > 0.0 else 0.1, dauer if dauer > 0.0 else 4.0)
+		"verspottet":
+			apply_taunt(dauer if dauer > 0.0 else 4.0)
+		"festgesetzt":
+			if fest_time <= 0.0:
+				FX.popup(get_tree(), head, "Festgesetzt", Color(0.45, 0.75, 0.35), 40)
+			fest_time = maxf(fest_time, dauer if dauer > 0.0 else 2.0)
+			move_velocity = Vector3.ZERO
+			_ereignis("festgesetzt")
+
+
+## Entfernt einen Zustand. Für Blutung, Brennen und Gift kommt der restliche Schaden zurück (trifft dann sofort).
+func zustand_entfernen(z: String) -> float:
+	match z:
+		"blutung": return consume_bleed()
+		"brennend": return consume_burn()
+		"gift":
+			var rest := poison_dps * poison_stacks * ceilf(maxf(poison_time, 0.0))
+			poison_stacks = 0
+			return rest
+		"schock": schock_time = 0.0
+		"frost":
+			if is_frozen():
+				break_ice()
+			frost_stacks = 0
+			_frost_tint()
+		"geschwaecht": geschwaecht_time = 0.0
+		"ruestung_reduziert": sunder_stacks = 0
+		"verlangsamt": slow_time = 0.0
+		"verwundbar": expose_time = 0.0
+		"festgesetzt": fest_time = 0.0
+	return 0.0
+
+
 func get_head() -> Array:
 	if data.get("shape", "humanoid") == "beast":
 		return [model.global_transform * Vector3(0, 0.85, -0.75), 0.3 * base_scale]
@@ -782,6 +919,9 @@ func take_damage(amount: float, from_pos: Vector3, knockback: float, stagger: fl
 		return
 	if expose_time > 0.0:
 		amount *= 1.0 + expose_pct
+	if schock_time > 0.0 and amount > 0.0: # Schock: dieser Treffer macht mehr Schaden und verbraucht ihn
+		amount *= 1.0 + SCHOCK_BONUS
+		schock_time = 0.0
 	amount *= 1.0 + sunder_stacks * SUNDER_PER_STACK
 	health -= amount
 	_track_damage(source, amount)
@@ -899,6 +1039,9 @@ func _respawn() -> void:
 	bleed_time = 0.0
 	slow_time = 0.0
 	expose_time = 0.0
+	schock_time = 0.0
+	geschwaecht_time = 0.0
+	fest_time = 0.0
 	burn_time = 0.0
 	frost_stacks = 0
 	frozen = false

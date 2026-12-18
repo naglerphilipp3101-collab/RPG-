@@ -173,6 +173,12 @@ var quick_slots := 2 # freigeschaltete Schnellplätze für Tränke und Essen (2,
 var ultimate_charge := 0.0 # eine Leiste für alle Waffen, 0 … Game.ULTIMATE_CHARGE
 var stealth_time := 0.0 # Tarnung: Gegner bemerken einen nicht
 var crit_ready := false # nächster Treffer ist kritisch (Riposte)
+# Kampf-Bausteine (scripts/kampf_bausteine.gd): 3 Slots statt Skillbaum, vorerst nur in der Sandbox
+const KampfScript := preload("res://scripts/kampf_bausteine.gd")
+var kampf = null
+var kampf_slots: Dictionary = {} # Waffenart -> [3 × {"basic", "effekte", "reaktionen"}]
+var sandbox_unsterblich := false
+var kampf_ctx: Dictionary = {} # Slot des gerade ausgelösten Angriffs (wandert in Aktionen und Geschosse)
 # Zustand der aktiven Waffen-Passiven
 var passive_node: Dictionary = {}
 var passive_mech := ""
@@ -372,6 +378,30 @@ func _fly(delta: float, captured: bool) -> void:
 	global_position += dir * speed * delta
 	if input_dir.length() > 0.1:
 		_face_angle(cam_yaw, delta, 10.0)
+
+
+## Schaltet das Kampfsystem mit Baustein-Slots ein oder aus.
+func kampf_einschalten(an: bool) -> void:
+	if an and kampf == null:
+		kampf = KampfScript.new(self)
+		add_child(kampf)
+	elif not an and kampf != null:
+		kampf.queue_free()
+		kampf = null
+	_recalc_passives()
+
+
+## Frostschild (Eismagie): Wer in den Block schlägt, bekommt Frost.
+func _block_frost() -> bool:
+	for i in 3:
+		var b: Dictionary = kampf.basic(i)
+		if b.get("art", "") == "block" and float(b.get("frost_angreifer", 0)) > 0.0:
+			return true
+	return false
+
+
+func _kampf_ctx() -> Dictionary:
+	return kampf_ctx.duplicate() if kampf != null else {}
 
 
 func is_ranged() -> bool:
@@ -752,6 +782,8 @@ func _recalc_stats() -> void:
 		anim_figur.waffe_setzen(weapon_type)
 	_mastery(weapon_type)
 	_recalc_passives()
+	if type_changed and kampf != null:
+		kampf.waffe_gewechselt()
 	_recalc_attributes()
 
 	damage_mult = _stat("weapon", "damage", BASE_WEAPON_DAMAGE) / BASE_WEAPON_DAMAGE \
@@ -925,6 +957,9 @@ func _recalc_passives() -> void:
 	passive = {}
 	var m := _mastery(weapon_type)
 	var node := Game.tree_node(weapon_type, String(m.get("passive", ""))) if m.get("passive", "") != "" else {}
+	if kampf != null: # Bausteine ersetzen Passiven und kleine Passiven des Skillbaums
+		node = {}
+		m = {"unlocked": []}
 	if node.get("mechanic", "") != passive_mech:
 		trotz = 0
 		rhythm_stacks = 0
@@ -965,6 +1000,12 @@ func add_mastery_xp(type: String, amount: float) -> void:
 
 ## Info für die Fähigkeitenleiste: Name, Taste, Abklingzeit. Index 3 = Ultimative (Ladung statt Abklingzeit).
 func get_skill_info(index: int) -> Dictionary:
+	if kampf != null:
+		if index >= MAX_EQUIPPED_SKILLS: # vierter Platz: Zähler der Waffe
+			var mx: float = kampf.zaehler_max()
+			return {"name": kampf.zaehler_name(), "key": "", "cooldown": mx, "remaining": mx - kampf.zaehler,
+				"ultimate": true, "zaehler": floori(kampf.zaehler)}
+		return kampf.slot_info(index)
 	var m := _mastery(weapon_type)
 	if index >= MAX_EQUIPPED_SKILLS:
 		var ult := Game.tree_node(weapon_type, String(m["ultimate"])) if m["ultimate"] != "" else {}
@@ -1001,7 +1042,7 @@ func ultimate_ready() -> bool:
 func add_ultimate_charge(amount: float) -> void:
 	var was_ready := ultimate_ready()
 	ultimate_charge = clampf(ultimate_charge + amount, 0.0, Game.ULTIMATE_CHARGE)
-	if not was_ready and ultimate_ready():
+	if not was_ready and ultimate_ready() and kampf == null:
 		notify.emit("Ultimative bereit  [%s]" % Game.ULTIMATE_KEY, Color(1.0, 0.75, 0.3))
 
 
@@ -1195,10 +1236,12 @@ func to_save() -> Dictionary:
 		"ansehen_fraktion": ansehen_fraktion.duplicate(),
 		"blaupausen": blaupausen.duplicate(),
 		"freischaltungen": freischaltungen.duplicate(),
+		"kampf_slots": kampf_slots.duplicate(true),
 	}
 
 
 func from_save(data: Dictionary) -> void:
+	kampf_slots = data.get("kampf_slots", {}).duplicate(true)
 	# Position nur übernehmen, wenn der Spielstand aus derselben Welt stammt (sonst am Startpunkt bleiben)
 	if data.get("world", "testwiese") == Game.world_id:
 		var p: Array = data.get("position", [spawn_point.x, spawn_point.y, spawn_point.z])
@@ -1739,9 +1782,13 @@ func _physics_process(delta: float) -> void:
 
 	aiming = captured and is_ranged() and Input.is_action_pressed("block") \
 		and (state == State.NORMAL or state == State.ACTION)
+	if kampf != null:
+		aiming = captured and kampf.zielt() and (state == State.NORMAL or state == State.ACTION)
 
 	if captured and (state == State.NORMAL or state == State.ACTION):
-		if is_ranged():
+		if kampf != null:
+			kampf.eingabe(delta)
+		elif is_ranged():
 			_handle_ranged_input()
 		else:
 			_handle_attack_input(delta)
@@ -1839,6 +1886,8 @@ func _move_speed_factor() -> float:
 func _state_normal(delta: float, move_dir: Vector3, captured: bool) -> void:
 	var was_blocking := blocking
 	blocking = captured and not is_ranged() and Input.is_action_pressed("block") and stamina > 0.0 and is_on_floor()
+	if kampf != null:
+		blocking = captured and kampf.block_gedrueckt() and stamina > 0.0 and is_on_floor()
 	if blocking and not was_blocking:
 		block_start = _now()
 	_set_block_pose(blocking)
@@ -1880,10 +1929,12 @@ func _state_normal(delta: float, move_dir: Vector3, captured: bool) -> void:
 		_start_dodge(move_dir)
 		return
 	for i in MAX_EQUIPPED_SKILLS:
+		if kampf != null:
+			break # Q gehört dann Slot 3, E/R/X sind frei
 		if Input.is_action_just_pressed("skill_%d" % (i + 1)):
 			_try_skill(i)
 			return
-	if Input.is_action_just_pressed("ultimate"):
+	if kampf == null and Input.is_action_just_pressed("ultimate"):
 		_try_ultimate()
 		return
 	if Input.is_action_just_pressed("swap_weapon"):
@@ -2124,6 +2175,7 @@ func _begin_melee(swing: Dictionary, kind: String) -> void:
 		"stag": float(swing.get("stag", 0.4)),
 		"lunge": float(swing.get("lunge", 2.0)),
 		"heavy": kind == "heavy",
+		"ctx": _kampf_ctx(),
 	})
 	_play_style(String(swing.get("style", "h_right")), hit)
 
@@ -2262,6 +2314,7 @@ func _spawn_projectiles(shot: Dictionary) -> void:
 			"source": weapon_type, "resonance": _skill_resonance, "skill": shot.get("skill", false),
 			"always_crit": shot.get("always_crit", false), "aim_bonus": float(shot.get("aim_bonus", 0.0)),
 			"chain": int(shot.get("chain", 0)), "heal_on_hit": float(shot.get("heal_on_hit", 0.0)),
+			"kampf": shot.get("kampf", _kampf_ctx()),
 		}
 		p.position = muzzle
 		get_tree().current_scene.add_child(p)
@@ -2290,6 +2343,7 @@ func on_projectile_hit(enemy, hit_data: Dictionary, from_pos: Vector3) -> void:
 		"headshot": hit_data.get("headshot", false), "aim_bonus": float(hit_data.get("aim_bonus", 0.0)),
 		"trap": hit_data.get("trap", false), "chain": int(hit_data.get("chain", 0)),
 		"heal_on_hit": float(hit_data.get("heal_on_hit", 0.0))}
+	ctx.merge(hit_data.get("kampf", {}), true)
 	_deal_damage(enemy, mult, float(hit_data.get("kb", 1.0)),
 		float(hit_data.get("stag", 0.3)), hit_data.get("effects", {}), false, from_pos, String(hit_data.get("source", "")), ctx)
 	combat_timer = 6.0
@@ -2353,6 +2407,7 @@ func _cast_skill(node: Dictionary, ultimate := false) -> void:
 	var ctx := {"skill": true, "always_crit": bool(skill.get("always_crit", false)),
 		"execute": float(skill.get("execute", 0.0)), "ks_left": _pp("max"), "chain": int(skill.get("chain", 0)),
 		"heal_per_hit": float(skill.get("heal_per_hit", 0.0))}
+	ctx.merge(_kampf_ctx(), true)
 	var speed := 1.0 + bonus("attack_speed")
 	match String(skill.get("template", "")):
 		"strike":
@@ -2437,7 +2492,7 @@ func _cast_skill(node: Dictionary, ultimate := false) -> void:
 			zone.heal = float(skill.get("heal", 0.0))
 			zone.color = Game.element_color(element()) if is_magic() else Color(1.0, 0.8, 0.35)
 			zone.hit_data = {"mult": float(skill.get("mult", 0.5)) * mult_factor, "kb": 0.5, "stag": 0.2, "effects": effects,
-				"source": weapon_type, "skill": true, "trap": zone.once, "chain": int(skill.get("chain", 0))}
+				"source": weapon_type, "skill": true, "trap": zone.once, "chain": int(skill.get("chain", 0)), "kampf": _kampf_ctx()}
 			# Fallen liegen vor den Füßen, andere Flächen am Zielpunkt (höchstens 30 m entfernt)
 			var target := _aim_point()
 			if zone.once or skill.get("at_self", false):
@@ -2969,6 +3024,8 @@ func _hit_arc(reach: float, arc: float, mult: float, knockback: float, stagger: 
 		ctx["reach_frac"] = dist / (reach + float(enemy.radius)) # Phalanx: Treffer mit der Speerspitze
 		_deal_damage(enemy, mult, knockback, stagger, effects, heavy, global_position, "", ctx)
 		hits += 1
+	if hits > 1 and kampf != null:
+		kampf.mehrfach(ctx, hits)
 	if hits > 0:
 		_on_hit_landed()
 		if float(ctx.get("heal_per_hit", 0.0)) > 0.0:
@@ -3034,6 +3091,10 @@ func _deal_damage(enemy, mult: float, knockback: float, stagger: float, effects:
 	if charged:
 		charge_ready_time = 0.0
 	amount *= _passive_damage_mult(enemy, is_skill, charged, ctx)
+	var kampf_slot: bool = kampf != null and ctx.has("slot")
+	var vorher: Array = enemy.zustaende() if kampf_slot else []
+	if kampf_slot:
+		amount *= kampf.schadens_faktor(enemy, ctx, vorher)
 	if passive_mech == "zertruemmerer" and is_skill: # Prozent der max. LP je Rüstungsbruch-Stapel
 		amount += enemy.max_health * _pp("pct_per_stack") * int(enemy.sunder_stacks)
 	var crit: bool = ctx.get("always_crit", false) or crit_ready or (passive_mech == "schatten" and is_stealthed()) \
@@ -3046,6 +3107,8 @@ func _deal_damage(enemy, mult: float, knockback: float, stagger: float, effects:
 				skill_cooldowns[id] = maxf(float(skill_cooldowns[id]) - float(attr_mechanics["schneller_finger"]), 0.0)
 	enemy.take_damage(amount, from_pos, knockback, stagger, crit, source)
 	damage_dealt_total += amount
+	if kampf_slot:
+		kampf.nach_treffer(enemy, ctx, amount, crit, vorher, not enemy.is_alive(), heavy or stagger >= 0.6)
 	add_ultimate_charge(ULT_PER_HIT)
 	_break_stealth() # Angreifen beendet die Tarnung
 	if bonus("lifesteal") > 0.0:
@@ -3292,6 +3355,8 @@ func _start_dodge(move_dir: Vector3) -> void:
 	if bonus("dodge_free") > 0.0:
 		cost = 0.0
 	_use_stamina(cost, 0.6)
+	if kampf != null:
+		kampf.ereignis("ausweichen")
 	if passive_mech == "plaenkler":
 		dodge_shot_ready = true
 	dodge_speed_mult = _pp("distance", 1.0) if passive_mech == "funkenlaeufer" else 1.0
@@ -3376,6 +3441,8 @@ func take_damage(amount: float, from_pos: Vector3, unblockable := false, attacke
 
 	# Parade: Fähigkeit "Parade" oder (Riposte) ein Block, der gerade erst begonnen hat
 	var early_block := blocking and passive_mech == "riposte" and _now() - block_start <= _pp("early_block", 0.3)
+	if kampf != null: # Block-Basic: in den ersten Sekundenbruchteilen pariert man
+		early_block = blocking and _now() - block_start <= kampf.parade_fenster()
 	if in_front and not unblockable and (bonus("parry") > 0.0 or early_block):
 		for i in range(buffs.size() - 1, -1, -1):
 			if buffs[i]["stats"].has("parry"):
@@ -3385,6 +3452,9 @@ func take_damage(amount: float, from_pos: Vector3, unblockable := false, attacke
 			attacker.apply_stun(1.0)
 		if passive_mech == "riposte":
 			crit_ready = true
+		if kampf != null:
+			kampf.ereignis("parade")
+			kampf.ereignis("block")
 		return
 
 	if blocking and in_front and state == State.NORMAL and unblockable:
@@ -3407,6 +3477,11 @@ func take_damage(amount: float, from_pos: Vector3, unblockable := false, attacke
 		else:
 			FX.popup(get_tree(), head, "Geblockt", Color(0.8, 0.8, 0.8), 44)
 			velocity += away * 2.5
+			if kampf != null:
+				if bonus("frost_angreifer") > 0.0 or _block_frost():
+					if attacker != null and is_instance_valid(attacker):
+						attacker.add_frost(1)
+				kampf.ereignis("block")
 		return
 
 	amount *= 1.0 - clampf(bonus("damage_reduction"), 0.0, 0.75)
@@ -3435,6 +3510,10 @@ func take_damage(amount: float, from_pos: Vector3, unblockable := false, attacke
 		amount -= absorbed
 	health = maxf(health - amount, 0.0)
 	add_ultimate_charge(amount / max_health * ULT_PER_DAMAGE_TAKEN)
+	if kampf != null and amount > 0.0 and health > 0.0:
+		kampf.ereignis("getroffen")
+	if Game.sandbox and sandbox_unsterblich and health <= 0.0: # Sandbox: „Nicht sterben“ im Schrank
+		health = max_health
 	FX.popup(get_tree(), head, str(roundi(amount)), Color(1.0, 0.3, 0.25), 64)
 	shake = 0.25
 	hurt.emit()
