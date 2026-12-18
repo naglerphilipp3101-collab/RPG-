@@ -1,6 +1,7 @@
 extends Node3D
 ## Testbild einer geplanten Stadt ohne Terrain3D: Gelände aus dem Export (Höhen + Steuerkarte), Gebäude aus staedte.json.
-## Godot --path godot --rendering-method gl_compatibility res://tests/staedte_test.tscn -- --ordner <welt_daten> [--stadt 0] [--bild x.png] [--nah]
+## Godot --path godot --rendering-method gl_compatibility res://tests/staedte_test.tscn -- --ordner <welt_daten> [--stadt 0] [--bild x.png] [--nah | --tor]
+## --tor: Blick von außen auf das erste Stadttor mit der Holzmauer
 
 const StaedteScript := preload("res://scripts/staedte.gd")
 
@@ -8,6 +9,7 @@ var ordner := "res://welt_daten"
 var nr := 0
 var bild := ""
 var nah := false
+var tor := false
 
 
 func _ready() -> void:
@@ -18,11 +20,12 @@ func _ready() -> void:
 			"--stadt": nr = int(a[i + 1])
 			"--bild": bild = a[i + 1]
 			"--nah": nah = true
+			"--tor": tor = true
 	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ordner.path_join("welt.json")))
 	var st_liste: Array = JSON.parse_string(FileAccess.get_file_as_string(ordner.path_join("staedte.json")))
 	var st: Dictionary = st_liste[nr]
 	var mitte := Vector3(float(st["x"]), 0, float(st["z"]))
-	_gelaende(meta, mitte, 170.0)
+	_gelaende(meta, mitte, float(st.get("radius", 120)) + 60.0)
 
 	var staedte = StaedteScript.new()
 	add_child(staedte)
@@ -46,7 +49,15 @@ func _ready() -> void:
 	var kam := Camera3D.new()
 	add_child(kam)
 	var h := _hoehe_mitte
-	if nah:
+	var tore: Array = st.get("mauer", {}).get("tore", [])
+	if tor and not tore.is_empty():
+		var t := Vector3(float(tore[0][0]), 0, float(tore[0][1]))
+		var raus := Vector3(t.x - mitte.x, 0, t.z - mitte.z).normalized()
+		var th := _hoehe_bei(t.x, t.z)
+		kam.position = t + raus * 38 + raus.cross(Vector3.UP) * 14 + Vector3(0, th + 9, 0)
+		kam.look_at(t + Vector3(0, th + 2, 0))
+		kam.fov = 60
+	elif nah:
 		kam.position = mitte + Vector3(-28, h + 9, 34)
 		kam.look_at(mitte + Vector3(0, h + 1, 0))
 		kam.fov = 60
@@ -63,6 +74,16 @@ func _ready() -> void:
 
 
 var _hoehe_mitte := 0.0
+var _hs := PackedFloat32Array()
+var _k := 0
+var _ursprung := Vector2.ZERO
+var _mpp := 2.0
+
+
+func _hoehe_bei(x: float, z: float) -> float:
+	var i := clampi(int((x - _ursprung.x) / _mpp), 0, _k - 1)
+	var j := clampi(int((z - _ursprung.y) / _mpp), 0, _k - 1)
+	return _hs[j * _k + i]
 
 
 func _teile(n: Node) -> int:
@@ -83,7 +104,7 @@ func _gelaende(meta: Dictionary, mitte: Vector3, halb: float) -> void:
 	var j0 := int((mitte.z - halb + welt / 2) / mpp)
 	var k := int(2 * halb / mpp)
 	var hs := PackedFloat32Array()
-	var weg := PackedByteArray()
+	var weg := PackedFloat32Array()
 	hs.resize(k * k)
 	weg.resize(k * k)
 	for j in k:
@@ -93,8 +114,13 @@ func _gelaende(meta: Dictionary, mitte: Vector3, halb: float) -> void:
 		var zs := fs.get_buffer(k * 4).to_int32_array()
 		for i in k:
 			hs[j * k + i] = zh[i]
-			weg[j * k + i] = 1 if ((zs[i] >> 27) & 31) == 8 else 0
+			var v: int = zs[i]
+			weg[j * k + i] = 1.0 if ((v >> 27) & 31) == 8 else (float((v >> 14) & 255) / 255.0 if ((v >> 22) & 31) == 8 else 0.0)
 	_hoehe_mitte = hs[(k / 2) * k + k / 2]
+	_hs = hs
+	_k = k
+	_mpp = mpp
+	_ursprung = Vector2(-welt / 2 + i0 * mpp, -welt / 2 + j0 * mpp)
 	var stt := SurfaceTool.new()
 	stt.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var pos := func(i: int, j: int) -> Vector3:
@@ -102,8 +128,8 @@ func _gelaende(meta: Dictionary, mitte: Vector3, halb: float) -> void:
 	for j in k - 1:
 		for i in k - 1:
 			for q in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]:
-				var w: int = weg[q[1] * k + q[0]]
-				stt.set_color(Color(0.62, 0.6, 0.55) if w else Color(0.42, 0.55, 0.3))
+				var w: float = weg[q[1] * k + q[0]]
+				stt.set_color(Color(0.42, 0.55, 0.3).lerp(Color(0.62, 0.6, 0.55), w))
 				stt.add_vertex(pos.call(q[0], q[1]))
 	stt.generate_normals()
 	var mesh := stt.commit()

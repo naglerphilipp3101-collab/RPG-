@@ -1686,52 +1686,39 @@ if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScop
 // Alle Maße in Metern, x/z wie in Godot (Weltmitte = 0, +z = Süden). Gebäude: Ursprung = Ecke der Vorlage,
 // dreh = Grad um y (Godot rotation_degrees.y), Vorderseite der Vorlage = lokales +z zeigt zur Straße.
 
-// Grundriss je Vorlage [x0, x1, z0, z1] einschließlich Vordächern und Terrassen, gemessen an den Vorlagen
+// Grundriss je Vorlage [x0, x1, z0, z1] einschließlich Dachtraufen, Vordächern und Terrassen, gemessen an den Vorlagen
+// (Stand 03.12.: Stadthäuser 8 × 8 bis 12 × 8 m, Stockwerke 3 m; die kleinen Dorfhäuser stehen nicht mehr in Städten)
 const STADT_VORLAGEN = {
-  stadt_marktplatz: { r: [0, 12, -12, 0], name: "Markt" },
-  stadt_auktionshaus: { r: [-1, 6, -4, 1], name: "Auktionshaus", kern: 1 },
-  stadt_lager: { r: [-0.5, 4.6, -4, 0.6], name: "Lager", kern: 1 },
-  stadt_werkhof_schmiede: { r: [-0.5, 8.6, -4, 0], name: "Schmiede", kern: 1 },
-  stadt_werkhof_holz: { r: [0, 7, -4, 0], name: "Holz", kern: 1 },
-  stadt_werkhof_gerberei: { r: [0, 6, -4, 1.2], name: "Gerberei", kern: 1 },
-  stadt_werkhof_weberei: { r: [0, 6, -4, 1], name: "Weberei", kern: 1 },
-  stadt_werkhof_steinmetz: { r: [0, 7.2, -4, 0], name: "Steinmetz", kern: 1 },
-  stadt_werkhof_juwelier: { r: [0, 4.4, -4, 0.4], name: "Juwelier", kern: 1 },
-  stadt_werkhof_sanktum: { r: [-1, 4, -4, 1], name: "Sanktum", kern: 1 },
-  stadt_rathaus: { r: [0, 12, -8, 2.3], name: "Rathaus", amt: 1 },
-  stadt_fraktionshaus: { r: [0, 9.6, -8, 0.9], name: "Fraktionshaus", amt: 1 },
-  stadt_gasthaus: { r: [0, 10, -8, 2], name: "Gasthaus", amt: 1 },
-  stadt_aufgabentafel: { r: [0.8, 2.4, -2.4, -0.2], name: "Aufgaben", amt: 1 },
-  stadt_schrein: { r: [0, 5.6, -5.6, 0], name: "Schrein", amt: 1 },
-  stadt_wache: { r: [-0.8, 4.8, -4, 1.2], name: "Wache", amt: 1 },
-  stadt_wohnhaus_1: { r: [0, 8.5, -4, 0.7], name: "Wohnhaus" },
-  stadt_wohnhaus_2: { r: [0, 8.5, -4, 0.7], name: "Wohnhaus" },
-  stadt_wohnhaus_3: { r: [0, 10.5, -4, 0.7], name: "Wohnhaus" },
-  stadt_wohnhaus_4: { r: [0, 6.5, -4, 0.7], name: "Wohnhaus" },
-  stadthaus: { r: [-0.3, 4.6, -4, 0.6], name: "Haus" },
-  walmdachhaus: { r: [0, 8, -4, 1.6], name: "Haus" },
-  eckhaus: { r: [0, 8, -8, 0], name: "Haus" },
-  bauernhaus: { r: [0, 8, -4, 0.9], name: "Haus" },
-  dorf_heil_01: { r: [-1.9, 8.7, -4.8, 2], name: "Haus" },
-  dorf_heil_02: { r: [-0.7, 4.7, -4.8, 0], name: "Haus" },
-  dorf_heil_03: { r: [0, 8.7, -4.8, 0], name: "Haus" },
-  dorf_heil_04: { r: [0, 8.7, -4.8, 2], name: "Haus" },
-  dorf_heil_05: { r: [0, 10, -4.8, 1.1], name: "Haus" },
-  dorf_heil_06: { r: [-0.7, 10.7, -4.8, 0], name: "Haus" },
-  dorf_heil_07: { r: [0, 8, -4.8, 0], name: "Haus" },
-  dorf_heil_08: { r: [-0.7, 4.7, -4.8, 2], name: "Haus" },
-  dorf_heil_09: { r: [0, 8, -4.8, 0], name: "Haus" },
-  dorf_heil_10: { r: [-0.7, 8, -4.8, 0], name: "Haus" },
-  dorf_heil_11: { r: [0, 8.7, -4.8, 2], name: "Haus" },
-  dorf_heil_12: { r: [0, 8.7, -4.8, 0], name: "Haus" },
-  dorf_heil_13: { r: [0, 9.9, -4.8, 0], name: "Haus" },
-  dorf_heil_14: { r: [-1.9, 6, -4.8, 0], name: "Haus" },
+  stadt_marktplatz: { r: [0, 12.4, -12, 0], name: "Markt" },
+  stadt_auktionshaus: { r: [-1.3, 8.6, -8.5, 1.1], name: "Auktionshaus", kern: 1 },
+  stadt_lager: { r: [-0.8, 9.1, -8.5, 1.1], name: "Lager", kern: 1 },
+  stadt_werkhof_schmiede: { r: [-0.8, 11.1, -8.5, 0.5], name: "Schmiede", kern: 1 },
+  stadt_werkhof_holz: { r: [-0.6, 9.1, -8.5, 0.5], name: "Holz", kern: 1 },
+  stadt_werkhof_gerberei: { r: [-0.6, 8.6, -8.5, 1.5], name: "Gerberei", kern: 1 },
+  stadt_werkhof_weberei: { r: [-0.6, 8.6, -8.5, 1.5], name: "Weberei", kern: 1 },
+  stadt_werkhof_steinmetz: { r: [-0.6, 9.8, -8.5, 0.5], name: "Steinmetz", kern: 1 },
+  stadt_werkhof_juwelier: { r: [-0.6, 8.6, -8.5, 0.5], name: "Juwelier", kern: 1 },
+  stadt_werkhof_sanktum: { r: [-1.6, 8.6, -8.5, 1.6], name: "Sanktum", kern: 1 },
+  stadt_rathaus: { r: [-0.6, 12.6, -8.5, 2.5], name: "Rathaus", amt: 1 },
+  stadt_fraktionshaus: { r: [-0.6, 10.7, -8.5, 1.2], name: "Fraktionshaus", amt: 1 },
+  stadt_gasthaus: { r: [-0.6, 10.6, -8.5, 2], name: "Gasthaus", amt: 1 },
+  stadt_aufgabentafel: { r: [0, 2.4, -2.4, -0.2], name: "Aufgaben", amt: 1 },
+  stadt_schrein: { r: [0, 6.3, -6, 0], name: "Schrein", amt: 1 },
+  stadt_wache: { r: [-1, 9.3, -8.5, 1.3], name: "Wache", amt: 1 },
+  stadt_wohnhaus_1: { r: [-0.6, 8.8, -8.5, 0.9], name: "Wohnhaus" },
+  stadt_wohnhaus_2: { r: [-0.6, 8.8, -8.5, 0.9], name: "Wohnhaus" },
+  stadt_wohnhaus_3: { r: [-0.6, 10.8, -8.5, 2], name: "Wohnhaus" },
+  stadt_wohnhaus_4: { r: [-0.6, 12.8, -8.5, 0.9], name: "Wohnhaus" },
+  stadt_wohnhaus_5: { r: [-0.6, 10.8, -8.5, 0.9], name: "Wohnhaus" },
+  stadt_wohnhaus_6: { r: [-0.6, 12.6, -8.5, 0.6], name: "Wohnhaus" },
+  stadt_wohnhaus_7: { r: [-0.6, 12.6, -8.5, 0.6], name: "Wohnhaus" },
+  stadt_wohnhaus_8: { r: [-0.6, 10.6, -8.5, 0.6], name: "Wohnhaus" },
 };
 // Math.hypot rechnet je nach JIT-Stufe minimal anders, das würde Pläne derselben Variante verändern
 const hyp = (a, b) => Math.sqrt(a * a + b * b);
 const STADT_KERN = ["stadt_werkhof_schmiede", "stadt_werkhof_holz", "stadt_werkhof_gerberei", "stadt_werkhof_weberei", "stadt_werkhof_steinmetz", "stadt_werkhof_juwelier", "stadt_werkhof_sanktum"];
-const STADT_FUELLER_INNEN = ["stadthaus", "stadthaus", "walmdachhaus", "eckhaus", "stadt_wohnhaus_1", "stadt_wohnhaus_2", "stadt_wohnhaus_3", "stadt_wohnhaus_4", "dorf_heil_07", "dorf_heil_09", "dorf_heil_10"];
-const STADT_FUELLER_AUSSEN = ["dorf_heil_01", "dorf_heil_02", "dorf_heil_03", "dorf_heil_04", "dorf_heil_05", "dorf_heil_06", "dorf_heil_08", "dorf_heil_11", "dorf_heil_12", "dorf_heil_13", "dorf_heil_14", "bauernhaus", "walmdachhaus", "stadthaus"];
+const STADT_FUELLER_INNEN = ["stadt_wohnhaus_1", "stadt_wohnhaus_2", "stadt_wohnhaus_4", "stadt_wohnhaus_5", "stadt_wohnhaus_6", "stadt_wohnhaus_7", "stadt_wohnhaus_8"];
+const STADT_FUELLER_AUSSEN = ["stadt_wohnhaus_1", "stadt_wohnhaus_2", "stadt_wohnhaus_3", "stadt_wohnhaus_5", "stadt_wohnhaus_6", "stadt_wohnhaus_7", "stadt_wohnhaus_8"];
 
 // welt = { H, N, zelle, nass (Uint8Array N*N oder null), wege (interne Liste, Zellen), seed }
 function stadtPlanen(m, welt) {
@@ -1774,7 +1761,8 @@ function stadtPlanen(m, welt) {
       if (wert === 2) EIG[k] = strassen.length;
     }
   };
-  const strasseEintragen = (s) => { for (let k = 1; k < s.punkte.length; k++) if (!(s.bruecke && s.bruecke[k])) streifen(s.punkte[k - 1], s.punkte[k], s.breite / 2 + 0.3, 2); strassen.push(s); };
+  const strasseEintragen = (s) => { if (!s.vonWeg && s.punkte.length > 3) s.punkte = neuAbtasten(chaikin(chaikin(s.punkte)), 2);   // Knicke glätten
+    for (let k = 1; k < s.punkte.length; k++) if (!(s.bruecke && s.bruecke[k])) streifen(s.punkte[k - 1], s.punkte[k], s.breite / 2 + 0.3, 2); strassen.push(s); };
   const laenge = (p) => { let l = 0; for (let k = 1; k < p.length; k++) l += hyp(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]); return l; };
   const neuAbtasten = (p, schritt) => {
     const o = [p[0]];
@@ -1893,10 +1881,10 @@ function stadtPlanen(m, welt) {
         const e = fremdeStrasse(nx, nzz, 2.5, l < 10 ? sk : -2);
         if (e >= 0) { p.push([nx, nzz]); verbunden = true; break; }
         if (wert === 3) break;
-        if (l >= 8 && fremdeStrasse(nx, nzz, 15, l < 20 ? sk : -2) >= 0) {
+        if (l >= 8 && fremdeStrasse(nx, nzz, 21, l < 26 ? sk : -2) >= 0) {
           // Straße voraus? dann bis dorthin weiterführen, sonst (parallel) aufhören
           let voraus = false;
-          for (let d = 2; d <= 12; d += 2) { const qx = nx + Math.cos(w) * d, qz = nzz + Math.sin(w) * d; const e2 = fremdeStrasse(qx, qz, 1.5, sk); if (e2 >= 0) { voraus = true; break; } }
+          for (let d = 2; d <= 18; d += 2) { const qx = nx + Math.cos(w) * d, qz = nzz + Math.sin(w) * d; const e2 = fremdeStrasse(qx, qz, 1.5, sk); if (e2 >= 0) { voraus = true; break; } }
           if (!voraus) break;
         }
         x = nx; z = nzz; p.push([x, z]);
@@ -1907,9 +1895,10 @@ function stadtPlanen(m, welt) {
     }
   };
   const flaecheFrei = B.reduce((n, v) => n + (v === 0 ? 1 : 0), 0) / (Math.PI * R * R);
-  wachsen(Math.round(zw(12, 18) * flaecheFrei), zw(3.5, 4.5), "gasse", ["haupt", "ring"], 75);
-  wachsen(Math.round(zw(12, 18) * flaecheFrei), 3, "gasse", ["haupt", "ring", "gasse"], 60);
-  wachsen(Math.round(zw(6, 10) * flaecheFrei), 2.5, "stich", ["gasse", "ring"], 30);
+  // Stadthäuser sind 8–9 m tief: weniger Gassen als früher, damit zwischen zwei Gassen Häuser Rücken an Rücken passen
+  wachsen(Math.round(zw(8, 12) * flaecheFrei), zw(3.5, 4.5), "gasse", ["haupt", "ring"], 75);
+  wachsen(Math.round(zw(6, 9) * flaecheFrei), 3, "gasse", ["haupt", "ring", "gasse"], 60);
+  wachsen(Math.round(zw(2, 4) * flaecheFrei), 2.5, "stich", ["gasse", "ring"], 30);
 
   // 4. Bauplätze an den Straßen: Punkte alle 2 m auf beiden Seiten, Normale zeigt von der Straße weg
   const front = [];
@@ -2000,14 +1989,83 @@ function stadtPlanen(m, welt) {
   const reihen = front.map((f) => [f.d + rnd() * 30, f]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
   for (const f of reihen) {
     const t = f.d / R;
-    if (rnd() > (t < 0.5 ? 1 : t < 0.75 ? 0.85 : 0.6)) continue;
+    if (t > 0.8 && rnd() > 0.9) continue;
     const liste = t < 0.5 ? STADT_FUELLER_INNEN : (rnd() < 0.35 ? STADT_FUELLER_INNEN : STADT_FUELLER_AUSSEN);
-    const v = liste[Math.floor(rnd() * liste.length)];
-    setzen(v, f, t < 0.5 ? zw(0.4, 1) : zw(0.8, 3), t < 0.5 ? zw(0.3, 0.9) : zw(1.2, 3.2));
+    const v = liste[Math.floor(rnd() * liste.length)], rueck = t < 0.6 ? zw(0.2, 0.6) : zw(0.4, 1.2), abstand = t < 0.6 ? zw(0.2, 0.5) : zw(0.5, 1.2);
+    // passt das gewählte Haus nicht (Kurve, Hang), das kleinste versuchen
+    if (!setzen(v, f, rueck, abstand) && v !== "stadt_wohnhaus_1") setzen(rnd() < 0.5 ? "stadt_wohnhaus_1" : "stadt_wohnhaus_2", f, rueck, abstand);
+  }
+  // Hinterhäuser: in den Blöcken zwischen den Gassen eine zweite Reihe hinter der ersten, mit schmalem Durchgang
+  for (const f of reihen) {
+    if (f.art === "platz" || f.d / R > 0.9) continue;
+    const v = STADT_FUELLER_INNEN[Math.floor(rnd() * STADT_FUELLER_INNEN.length)];
+    const r1 = 8.5 + 0.5 + zw(1.2, 2.5);
+    setzen(v, f, r1, zw(0.2, 0.6));
+    if (f.d / R < 0.7) setzen(STADT_FUELLER_INNEN[Math.floor(rnd() * STADT_FUELLER_INNEN.length)], f, r1 + 9 + zw(1.2, 2.5), zw(0.2, 0.6));
+  }
+
+  // 5. Holzmauer: ein Ring 3,5 m außerhalb der äußersten Häuser und Gassen (die Landstraßen zählen nicht), geglättet.
+  // Tore, wo Straßen den Ring kreuzen; über Wasser bleibt sie offen. Ergebnis: offene Abschnitte (Linienzüge, 2 m Schritt).
+  const mauer = { abschnitte: [], tore: [] };
+  {
+    const NB = 120, rb = new Float64Array(NB).fill(0);
+    const eintragen = (x, z) => { const w = Math.atan2(z - cz, x - cx); const b = ((Math.round(w / (2 * Math.PI) * NB) % NB) + NB) % NB; rb[b] = Math.max(rb[b], dMitte(x, z)); };
+    for (const g of gebaeude) for (let k = 0; k < g.ecken.length; k++) { const a = g.ecken[k], b = g.ecken[(k + 1) % g.ecken.length]; eintragen(a[0], a[1]); eintragen((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+    for (const st of strassen) if (!st.vonWeg) for (const q of st.punkte) eintragen(q[0], q[1]);
+    for (const q of platz) eintragen(q[0], q[1]);
+    let r = Array.from({ length: NB }, (_, b) => { let m = 25; for (let d = -3; d <= 3; d++) m = Math.max(m, rb[(b + d + NB) % NB]); return m + 3.5; });
+    for (let it = 0; it < 6; it++) r = r.map((v, b) => Math.max(v, (r[(b - 2 + NB) % NB] + r[(b - 1 + NB) % NB] + v + r[(b + 1) % NB] + r[(b + 2) % NB]) / 5 - 0.5));
+    let ring = r.map((v, b) => { const w = b / NB * 2 * Math.PI; return [cx + Math.cos(w) * v, cz + Math.sin(w) * v]; });
+    ring = neuAbtasten(ring.concat([ring[0]]), 2); ring.pop();
+    // Tore: Schnittpunkte aller Straßen mit dem Ring
+    const schnitt = (a, b, c, d) => {
+      const r1 = [b[0] - a[0], b[1] - a[1]], r2_ = [d[0] - c[0], d[1] - c[1]], den = r1[0] * r2_[1] - r1[1] * r2_[0];
+      if (Math.abs(den) < 1e-9) return null;
+      const t = ((c[0] - a[0]) * r2_[1] - (c[1] - a[1]) * r2_[0]) / den, u = ((c[0] - a[0]) * r1[1] - (c[1] - a[1]) * r1[0]) / den;
+      return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [a[0] + t * r1[0], a[1] + t * r1[1]] : null;
+    };
+    // Hauptstraßen enden am Stadtkreis, laufen aber weiter: Enden am Rand 40 m verlängern
+    const verlaengert = (p) => {
+      const o = p.slice(), lang = (a, b) => { const L = hyp(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + (a[0] - b[0]) / L * 40, a[1] + (a[1] - b[1]) / L * 40]; };
+      if (p.length > 2 && dMitte(...p[0]) > R - 12) o.unshift(lang(p[0], p[2]));
+      if (p.length > 2 && dMitte(...p[p.length - 1]) > R - 12) o.push(lang(p[p.length - 1], p[p.length - 3]));
+      return o;
+    };
+    for (const st of strassen) { const pk = st.art === "haupt" ? verlaengert(st.punkte) : st.punkte; for (let k = 1; k < pk.length; k++) for (let i = 0; i < ring.length; i++) {
+      const q = schnitt(pk[k - 1], pk[k], ring[i], ring[(i + 1) % ring.length]);
+      if (q && !mauer.tore.some((t) => hyp(t[0] - q[0], t[1] - q[1]) < 16)) {
+        const a = ring[i], b = ring[(i + 1) % ring.length], L = hyp(b[0] - a[0], b[1] - a[1]) || 1;
+        mauer.tore.push([q[0], q[1], st.breite, (b[0] - a[0]) / L, (b[1] - a[1]) / L]);
+      }
+    } }
+    // Torhaus aus dem Baukasten: 8 m entlang der Mauer, mittig auf dem Schnittpunkt
+    const TOR_HALB = 4;
+    const offen = (q) => nassBei(q[0], q[1]) || mauer.tore.some((t) => hyp(t[0] - q[0], t[1] - q[1]) < TOR_HALB + 0.5);
+    // beim ersten offenen Punkt anfangen, damit kein Abschnitt über das Ringende läuft
+    let start = ring.findIndex(offen); if (start < 0) start = 0;
+    let lauf = [];
+    for (let k = 0; k <= ring.length; k++) {
+      const q = ring[(start + k) % ring.length];
+      if (offen(q)) { if (lauf.length > 1) mauer.abschnitte.push(lauf); lauf = []; }
+      else lauf.push(q);
+    }
+    if (lauf.length > 1) mauer.abschnitte.push(lauf);
+    // Abschnitte genau an die Tortürme heranführen
+    for (const ab of mauer.abschnitte) for (const ende of [0, 1]) {
+      const q = ende ? ab[ab.length - 1] : ab[0];
+      for (const t of mauer.tore) {
+        if (hyp(t[0] - q[0], t[1] - q[1]) > TOR_HALB + 3) continue;
+        const e1 = [t[0] + t[3] * TOR_HALB, t[1] + t[4] * TOR_HALB], e2 = [t[0] - t[3] * TOR_HALB, t[1] - t[4] * TOR_HALB];
+        const e = hyp(e1[0] - q[0], e1[1] - q[1]) < hyp(e2[0] - q[0], e2[1] - q[1]) ? e1 : e2;
+        if (ende) ab.push(e); else ab.unshift(e);
+        break;
+      }
+    }
   }
 
   const r2 = (v) => Math.round(v * 100) / 100;
   return {
+    mauer: { abschnitte: mauer.abschnitte.map((a) => a.map((q) => [r2(q[0]), r2(q[1])])), tore: mauer.tore.map((t) => [r2(t[0]), r2(t[1]), t[2], r2(t[3] * 1000) / 1000, r2(t[4] * 1000) / 1000]) },
     name: m.name || "", x: r2(cx), z: r2(cz), radius: R, variante: m.variante || 0,
     strassen: strassen.map((s) => ({ art: s.art, breite: s.breite, ...(s.vonWeg ? { vonWeg: 1 } : {}), punkte: s.punkte.map((q) => [r2(q[0]), r2(q[1])]) })),
     platz: platz.map((q) => [r2(q[0]), r2(q[1])]),
@@ -2035,8 +2093,7 @@ function staedteEinarbeiten(out, M, N, staedte, maske, welt) {
       for (let r = 0; r < 3; r++) hs = hs.map((v, k) => (hs[Math.max(0, k - 2)] + hs[Math.max(0, k - 1)] + v + hs[Math.min(hs.length - 1, k + 1)] + hs[Math.min(hs.length - 1, k + 2)]) / 5);
       return { typ: "gasse", breite: s.breite, punkte: s.punkte.map((q, k) => [(q[0] + h) / (welt / N), (q[1] + h) / (welt / N), hs[k]]), bruecke: s.punkte.map(() => 0) };
     });
-    const m2 = gassen.length ? wegeEinarbeiten(out, M, N, gassen, null, welt) : null;
-    if (m2) for (let i = 0; i < m2.length; i++) if (m2[i] > maske[i]) maske[i] = m2[i];
+    if (gassen.length) wegeEinarbeiten(out, M, N, gassen, null, welt);   // nur Gelände, die Maske kommt aus pflasterMaske
     // Platz: eben auf mittlere Höhe, Kopfstein
     const poly = st.platz;
     if (poly && poly.length > 2) {
@@ -2049,7 +2106,7 @@ function staedteEinarbeiten(out, M, N, staedte, maske, welt) {
       for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) {
         if (i < 0 || j < 0 || i >= M || j >= M) continue;
         const x = (i + 0.5) * mpp - h, z = (j + 0.5) * mpp - h, k = j * M + i;
-        if (drin(x, z)) { out[k] = ziel; maske[k] = 255; continue; }
+        if (drin(x, z)) { out[k] = ziel; continue; }
         let dmin = 1e9;
         for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) {
           const [ax, az] = poly[b], [bx, bz] = poly[a], dx = bx - ax, dz = bz - az, LL = dx * dx + dz * dz || 1;
@@ -2081,8 +2138,78 @@ function staedteEinarbeiten(out, M, N, staedte, maske, welt) {
       }
       g.y = +ziel.toFixed(2);
     }
+    pflasterMaske(st, maske, M, mpp, h);
+    // Mauerstücke à 2 m (Ursprung = Anfang der Außenkante, Dicke nach innen = lokales -z), auf die tiefste Stelle gesetzt
+    if (st.mauer) {
+      const stuecke = [];
+      for (const ab of st.mauer.abschnitte) for (let k = 1; k < ab.length; k++) {
+        let a = ab[k - 1], b = ab[k];
+        if (hyp(b[0] - a[0], b[1] - a[1]) < 1) continue;
+        const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+        if (-(b[1] - a[1]) * (mx - st.x) + (b[0] - a[0]) * (mz - st.z) < 0) [a, b] = [b, a];   // lokales +z nach außen
+        const y = Math.min(hBei(a[0], a[1]), hBei(b[0], b[1]), hBei(mx, mz)) - 0.25;
+        stuecke.push([+a[0].toFixed(2), +a[1].toFixed(2), +y.toFixed(2), +(Math.atan2(-(b[1] - a[1]), b[0] - a[0]) * 180 / Math.PI).toFixed(1)]);
+      }
+      st.mauer.stuecke = stuecke;
+      // Torhäuser (Vorlage torhaus_holz, 8 m entlang der Mauer, Außenseite +z): Ursprung 4 m vor dem Schnittpunkt
+      st.mauer.torhaeuser = st.mauer.tore.map((t) => {
+        let ux = t[3] || 1, uz = t[4] || 0;
+        if (-uz * (t[0] - st.x) + ux * (t[1] - st.z) < 0) { ux = -ux; uz = -uz; }
+        const ax = t[0] - ux * 4, az = t[1] - uz * 4;
+        const y = Math.min(hBei(t[0], t[1]), hBei(ax, az), hBei(t[0] + ux * 4, t[1] + uz * 4)) - 0.1;
+        return [+ax.toFixed(2), +az.toFixed(2), +y.toFixed(2), +(Math.atan2(-uz, ux) * 180 / Math.PI).toFixed(1)];
+      });
+    }
   }
   return staedte;
+}
+
+// Weiche Vereinigung zweier Abstände: rundet Innenecken mit Radius ~k ab
+function smin(a, b, k) { const t = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - t * t * k * 0.25; }
+
+// Pflaster einer Stadt als Abstandsfeld: alle Straßen (auch die Landstraßen in der Stadt) und der Platz, weich vereinigt,
+// damit Einmündungen gerundet sind. Der Rand ist leicht unruhig und läuft über ~3 m aus, statt in 2-m-Treppen abzubrechen.
+function pflasterMaske(st, maske, M, mpp, h) {
+  const K = 2.5, RAND0 = -1.0, RAND1 = 1.5;
+  const nz = makeNoise((Math.round(st.x * 13 + st.z * 7) >>> 0) + 5);
+  const segs = [];
+  for (const s of st.strassen) {
+    const hb = s.breite / 2;
+    for (let k = 1; k < s.punkte.length; k++) {
+      const [ax, az] = s.punkte[k - 1], [bx, bz] = s.punkte[k], r = hb + K + RAND1 + 1;
+      segs.push({ ax, az, dx: bx - ax, dz: bz - az, hb, x0: Math.min(ax, bx) - r, x1: Math.max(ax, bx) + r, z0: Math.min(az, bz) - r, z1: Math.max(az, bz) + r });
+    }
+  }
+  for (const s of segs) s.LL = s.dx * s.dx + s.dz * s.dz || 1;
+  const poly = st.platz && st.platz.length > 2 ? st.platz : null;
+  const imPoly = (x, z) => { let d = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) d = !d; } return d; };
+  const R = st.radius + 25, px = (x) => Math.floor((x + h) / mpp);
+  const i0 = Math.max(0, px(st.x - R)), i1 = Math.min(M - 1, px(st.x + R)), j0 = Math.max(0, px(st.z - R)), j1 = Math.min(M - 1, px(st.z + R));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const x = (i + 0.5) * mpp - h, z = (j + 0.5) * mpp - h;
+    let d = 1e9;
+    for (const s of segs) {
+      if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
+      let t = ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.LL; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const e = hyp(x - s.ax - t * s.dx, z - s.az - t * s.dz) - s.hb;
+      d = d > 1e8 ? e : smin(d, e, K);
+    }
+    if (poly) {
+      let e = 1e9;
+      for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) {
+        const [ax, az] = poly[b], [bx, bz] = poly[a], dx = bx - ax, dz = bz - az, LL = dx * dx + dz * dz || 1;
+        let t = ((x - ax) * dx + (z - az) * dz) / LL; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        e = Math.min(e, hyp(x - ax - t * dx, z - az - t * dz));
+      }
+      if (imPoly(x, z)) e = -e;
+      d = d > 1e8 ? e : smin(d, e, K);
+    }
+    if (d > RAND1 + 1.5) continue;
+    d += 0.9 * nz.fbm(x / 7, z / 7, 3);
+    const mk = Math.round(255 * (1 - smoothstep(RAND0, RAND1, d)));
+    const k = j * M + i;
+    if (mk > maske[k]) maske[k] = mk;
+  }
 }
 </script>
 <script>// ===== Weltgenerator: Rechenkern =====
@@ -3591,52 +3718,39 @@ if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScop
 // Alle Maße in Metern, x/z wie in Godot (Weltmitte = 0, +z = Süden). Gebäude: Ursprung = Ecke der Vorlage,
 // dreh = Grad um y (Godot rotation_degrees.y), Vorderseite der Vorlage = lokales +z zeigt zur Straße.
 
-// Grundriss je Vorlage [x0, x1, z0, z1] einschließlich Vordächern und Terrassen, gemessen an den Vorlagen
+// Grundriss je Vorlage [x0, x1, z0, z1] einschließlich Dachtraufen, Vordächern und Terrassen, gemessen an den Vorlagen
+// (Stand 03.12.: Stadthäuser 8 × 8 bis 12 × 8 m, Stockwerke 3 m; die kleinen Dorfhäuser stehen nicht mehr in Städten)
 const STADT_VORLAGEN = {
-  stadt_marktplatz: { r: [0, 12, -12, 0], name: "Markt" },
-  stadt_auktionshaus: { r: [-1, 6, -4, 1], name: "Auktionshaus", kern: 1 },
-  stadt_lager: { r: [-0.5, 4.6, -4, 0.6], name: "Lager", kern: 1 },
-  stadt_werkhof_schmiede: { r: [-0.5, 8.6, -4, 0], name: "Schmiede", kern: 1 },
-  stadt_werkhof_holz: { r: [0, 7, -4, 0], name: "Holz", kern: 1 },
-  stadt_werkhof_gerberei: { r: [0, 6, -4, 1.2], name: "Gerberei", kern: 1 },
-  stadt_werkhof_weberei: { r: [0, 6, -4, 1], name: "Weberei", kern: 1 },
-  stadt_werkhof_steinmetz: { r: [0, 7.2, -4, 0], name: "Steinmetz", kern: 1 },
-  stadt_werkhof_juwelier: { r: [0, 4.4, -4, 0.4], name: "Juwelier", kern: 1 },
-  stadt_werkhof_sanktum: { r: [-1, 4, -4, 1], name: "Sanktum", kern: 1 },
-  stadt_rathaus: { r: [0, 12, -8, 2.3], name: "Rathaus", amt: 1 },
-  stadt_fraktionshaus: { r: [0, 9.6, -8, 0.9], name: "Fraktionshaus", amt: 1 },
-  stadt_gasthaus: { r: [0, 10, -8, 2], name: "Gasthaus", amt: 1 },
-  stadt_aufgabentafel: { r: [0.8, 2.4, -2.4, -0.2], name: "Aufgaben", amt: 1 },
-  stadt_schrein: { r: [0, 5.6, -5.6, 0], name: "Schrein", amt: 1 },
-  stadt_wache: { r: [-0.8, 4.8, -4, 1.2], name: "Wache", amt: 1 },
-  stadt_wohnhaus_1: { r: [0, 8.5, -4, 0.7], name: "Wohnhaus" },
-  stadt_wohnhaus_2: { r: [0, 8.5, -4, 0.7], name: "Wohnhaus" },
-  stadt_wohnhaus_3: { r: [0, 10.5, -4, 0.7], name: "Wohnhaus" },
-  stadt_wohnhaus_4: { r: [0, 6.5, -4, 0.7], name: "Wohnhaus" },
-  stadthaus: { r: [-0.3, 4.6, -4, 0.6], name: "Haus" },
-  walmdachhaus: { r: [0, 8, -4, 1.6], name: "Haus" },
-  eckhaus: { r: [0, 8, -8, 0], name: "Haus" },
-  bauernhaus: { r: [0, 8, -4, 0.9], name: "Haus" },
-  dorf_heil_01: { r: [-1.9, 8.7, -4.8, 2], name: "Haus" },
-  dorf_heil_02: { r: [-0.7, 4.7, -4.8, 0], name: "Haus" },
-  dorf_heil_03: { r: [0, 8.7, -4.8, 0], name: "Haus" },
-  dorf_heil_04: { r: [0, 8.7, -4.8, 2], name: "Haus" },
-  dorf_heil_05: { r: [0, 10, -4.8, 1.1], name: "Haus" },
-  dorf_heil_06: { r: [-0.7, 10.7, -4.8, 0], name: "Haus" },
-  dorf_heil_07: { r: [0, 8, -4.8, 0], name: "Haus" },
-  dorf_heil_08: { r: [-0.7, 4.7, -4.8, 2], name: "Haus" },
-  dorf_heil_09: { r: [0, 8, -4.8, 0], name: "Haus" },
-  dorf_heil_10: { r: [-0.7, 8, -4.8, 0], name: "Haus" },
-  dorf_heil_11: { r: [0, 8.7, -4.8, 2], name: "Haus" },
-  dorf_heil_12: { r: [0, 8.7, -4.8, 0], name: "Haus" },
-  dorf_heil_13: { r: [0, 9.9, -4.8, 0], name: "Haus" },
-  dorf_heil_14: { r: [-1.9, 6, -4.8, 0], name: "Haus" },
+  stadt_marktplatz: { r: [0, 12.4, -12, 0], name: "Markt" },
+  stadt_auktionshaus: { r: [-1.3, 8.6, -8.5, 1.1], name: "Auktionshaus", kern: 1 },
+  stadt_lager: { r: [-0.8, 9.1, -8.5, 1.1], name: "Lager", kern: 1 },
+  stadt_werkhof_schmiede: { r: [-0.8, 11.1, -8.5, 0.5], name: "Schmiede", kern: 1 },
+  stadt_werkhof_holz: { r: [-0.6, 9.1, -8.5, 0.5], name: "Holz", kern: 1 },
+  stadt_werkhof_gerberei: { r: [-0.6, 8.6, -8.5, 1.5], name: "Gerberei", kern: 1 },
+  stadt_werkhof_weberei: { r: [-0.6, 8.6, -8.5, 1.5], name: "Weberei", kern: 1 },
+  stadt_werkhof_steinmetz: { r: [-0.6, 9.8, -8.5, 0.5], name: "Steinmetz", kern: 1 },
+  stadt_werkhof_juwelier: { r: [-0.6, 8.6, -8.5, 0.5], name: "Juwelier", kern: 1 },
+  stadt_werkhof_sanktum: { r: [-1.6, 8.6, -8.5, 1.6], name: "Sanktum", kern: 1 },
+  stadt_rathaus: { r: [-0.6, 12.6, -8.5, 2.5], name: "Rathaus", amt: 1 },
+  stadt_fraktionshaus: { r: [-0.6, 10.7, -8.5, 1.2], name: "Fraktionshaus", amt: 1 },
+  stadt_gasthaus: { r: [-0.6, 10.6, -8.5, 2], name: "Gasthaus", amt: 1 },
+  stadt_aufgabentafel: { r: [0, 2.4, -2.4, -0.2], name: "Aufgaben", amt: 1 },
+  stadt_schrein: { r: [0, 6.3, -6, 0], name: "Schrein", amt: 1 },
+  stadt_wache: { r: [-1, 9.3, -8.5, 1.3], name: "Wache", amt: 1 },
+  stadt_wohnhaus_1: { r: [-0.6, 8.8, -8.5, 0.9], name: "Wohnhaus" },
+  stadt_wohnhaus_2: { r: [-0.6, 8.8, -8.5, 0.9], name: "Wohnhaus" },
+  stadt_wohnhaus_3: { r: [-0.6, 10.8, -8.5, 2], name: "Wohnhaus" },
+  stadt_wohnhaus_4: { r: [-0.6, 12.8, -8.5, 0.9], name: "Wohnhaus" },
+  stadt_wohnhaus_5: { r: [-0.6, 10.8, -8.5, 0.9], name: "Wohnhaus" },
+  stadt_wohnhaus_6: { r: [-0.6, 12.6, -8.5, 0.6], name: "Wohnhaus" },
+  stadt_wohnhaus_7: { r: [-0.6, 12.6, -8.5, 0.6], name: "Wohnhaus" },
+  stadt_wohnhaus_8: { r: [-0.6, 10.6, -8.5, 0.6], name: "Wohnhaus" },
 };
 // Math.hypot rechnet je nach JIT-Stufe minimal anders, das würde Pläne derselben Variante verändern
 const hyp = (a, b) => Math.sqrt(a * a + b * b);
 const STADT_KERN = ["stadt_werkhof_schmiede", "stadt_werkhof_holz", "stadt_werkhof_gerberei", "stadt_werkhof_weberei", "stadt_werkhof_steinmetz", "stadt_werkhof_juwelier", "stadt_werkhof_sanktum"];
-const STADT_FUELLER_INNEN = ["stadthaus", "stadthaus", "walmdachhaus", "eckhaus", "stadt_wohnhaus_1", "stadt_wohnhaus_2", "stadt_wohnhaus_3", "stadt_wohnhaus_4", "dorf_heil_07", "dorf_heil_09", "dorf_heil_10"];
-const STADT_FUELLER_AUSSEN = ["dorf_heil_01", "dorf_heil_02", "dorf_heil_03", "dorf_heil_04", "dorf_heil_05", "dorf_heil_06", "dorf_heil_08", "dorf_heil_11", "dorf_heil_12", "dorf_heil_13", "dorf_heil_14", "bauernhaus", "walmdachhaus", "stadthaus"];
+const STADT_FUELLER_INNEN = ["stadt_wohnhaus_1", "stadt_wohnhaus_2", "stadt_wohnhaus_4", "stadt_wohnhaus_5", "stadt_wohnhaus_6", "stadt_wohnhaus_7", "stadt_wohnhaus_8"];
+const STADT_FUELLER_AUSSEN = ["stadt_wohnhaus_1", "stadt_wohnhaus_2", "stadt_wohnhaus_3", "stadt_wohnhaus_5", "stadt_wohnhaus_6", "stadt_wohnhaus_7", "stadt_wohnhaus_8"];
 
 // welt = { H, N, zelle, nass (Uint8Array N*N oder null), wege (interne Liste, Zellen), seed }
 function stadtPlanen(m, welt) {
@@ -3679,7 +3793,8 @@ function stadtPlanen(m, welt) {
       if (wert === 2) EIG[k] = strassen.length;
     }
   };
-  const strasseEintragen = (s) => { for (let k = 1; k < s.punkte.length; k++) if (!(s.bruecke && s.bruecke[k])) streifen(s.punkte[k - 1], s.punkte[k], s.breite / 2 + 0.3, 2); strassen.push(s); };
+  const strasseEintragen = (s) => { if (!s.vonWeg && s.punkte.length > 3) s.punkte = neuAbtasten(chaikin(chaikin(s.punkte)), 2);   // Knicke glätten
+    for (let k = 1; k < s.punkte.length; k++) if (!(s.bruecke && s.bruecke[k])) streifen(s.punkte[k - 1], s.punkte[k], s.breite / 2 + 0.3, 2); strassen.push(s); };
   const laenge = (p) => { let l = 0; for (let k = 1; k < p.length; k++) l += hyp(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]); return l; };
   const neuAbtasten = (p, schritt) => {
     const o = [p[0]];
@@ -3798,10 +3913,10 @@ function stadtPlanen(m, welt) {
         const e = fremdeStrasse(nx, nzz, 2.5, l < 10 ? sk : -2);
         if (e >= 0) { p.push([nx, nzz]); verbunden = true; break; }
         if (wert === 3) break;
-        if (l >= 8 && fremdeStrasse(nx, nzz, 15, l < 20 ? sk : -2) >= 0) {
+        if (l >= 8 && fremdeStrasse(nx, nzz, 21, l < 26 ? sk : -2) >= 0) {
           // Straße voraus? dann bis dorthin weiterführen, sonst (parallel) aufhören
           let voraus = false;
-          for (let d = 2; d <= 12; d += 2) { const qx = nx + Math.cos(w) * d, qz = nzz + Math.sin(w) * d; const e2 = fremdeStrasse(qx, qz, 1.5, sk); if (e2 >= 0) { voraus = true; break; } }
+          for (let d = 2; d <= 18; d += 2) { const qx = nx + Math.cos(w) * d, qz = nzz + Math.sin(w) * d; const e2 = fremdeStrasse(qx, qz, 1.5, sk); if (e2 >= 0) { voraus = true; break; } }
           if (!voraus) break;
         }
         x = nx; z = nzz; p.push([x, z]);
@@ -3812,9 +3927,10 @@ function stadtPlanen(m, welt) {
     }
   };
   const flaecheFrei = B.reduce((n, v) => n + (v === 0 ? 1 : 0), 0) / (Math.PI * R * R);
-  wachsen(Math.round(zw(12, 18) * flaecheFrei), zw(3.5, 4.5), "gasse", ["haupt", "ring"], 75);
-  wachsen(Math.round(zw(12, 18) * flaecheFrei), 3, "gasse", ["haupt", "ring", "gasse"], 60);
-  wachsen(Math.round(zw(6, 10) * flaecheFrei), 2.5, "stich", ["gasse", "ring"], 30);
+  // Stadthäuser sind 8–9 m tief: weniger Gassen als früher, damit zwischen zwei Gassen Häuser Rücken an Rücken passen
+  wachsen(Math.round(zw(8, 12) * flaecheFrei), zw(3.5, 4.5), "gasse", ["haupt", "ring"], 75);
+  wachsen(Math.round(zw(6, 9) * flaecheFrei), 3, "gasse", ["haupt", "ring", "gasse"], 60);
+  wachsen(Math.round(zw(2, 4) * flaecheFrei), 2.5, "stich", ["gasse", "ring"], 30);
 
   // 4. Bauplätze an den Straßen: Punkte alle 2 m auf beiden Seiten, Normale zeigt von der Straße weg
   const front = [];
@@ -3905,14 +4021,83 @@ function stadtPlanen(m, welt) {
   const reihen = front.map((f) => [f.d + rnd() * 30, f]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
   for (const f of reihen) {
     const t = f.d / R;
-    if (rnd() > (t < 0.5 ? 1 : t < 0.75 ? 0.85 : 0.6)) continue;
+    if (t > 0.8 && rnd() > 0.9) continue;
     const liste = t < 0.5 ? STADT_FUELLER_INNEN : (rnd() < 0.35 ? STADT_FUELLER_INNEN : STADT_FUELLER_AUSSEN);
-    const v = liste[Math.floor(rnd() * liste.length)];
-    setzen(v, f, t < 0.5 ? zw(0.4, 1) : zw(0.8, 3), t < 0.5 ? zw(0.3, 0.9) : zw(1.2, 3.2));
+    const v = liste[Math.floor(rnd() * liste.length)], rueck = t < 0.6 ? zw(0.2, 0.6) : zw(0.4, 1.2), abstand = t < 0.6 ? zw(0.2, 0.5) : zw(0.5, 1.2);
+    // passt das gewählte Haus nicht (Kurve, Hang), das kleinste versuchen
+    if (!setzen(v, f, rueck, abstand) && v !== "stadt_wohnhaus_1") setzen(rnd() < 0.5 ? "stadt_wohnhaus_1" : "stadt_wohnhaus_2", f, rueck, abstand);
+  }
+  // Hinterhäuser: in den Blöcken zwischen den Gassen eine zweite Reihe hinter der ersten, mit schmalem Durchgang
+  for (const f of reihen) {
+    if (f.art === "platz" || f.d / R > 0.9) continue;
+    const v = STADT_FUELLER_INNEN[Math.floor(rnd() * STADT_FUELLER_INNEN.length)];
+    const r1 = 8.5 + 0.5 + zw(1.2, 2.5);
+    setzen(v, f, r1, zw(0.2, 0.6));
+    if (f.d / R < 0.7) setzen(STADT_FUELLER_INNEN[Math.floor(rnd() * STADT_FUELLER_INNEN.length)], f, r1 + 9 + zw(1.2, 2.5), zw(0.2, 0.6));
+  }
+
+  // 5. Holzmauer: ein Ring 3,5 m außerhalb der äußersten Häuser und Gassen (die Landstraßen zählen nicht), geglättet.
+  // Tore, wo Straßen den Ring kreuzen; über Wasser bleibt sie offen. Ergebnis: offene Abschnitte (Linienzüge, 2 m Schritt).
+  const mauer = { abschnitte: [], tore: [] };
+  {
+    const NB = 120, rb = new Float64Array(NB).fill(0);
+    const eintragen = (x, z) => { const w = Math.atan2(z - cz, x - cx); const b = ((Math.round(w / (2 * Math.PI) * NB) % NB) + NB) % NB; rb[b] = Math.max(rb[b], dMitte(x, z)); };
+    for (const g of gebaeude) for (let k = 0; k < g.ecken.length; k++) { const a = g.ecken[k], b = g.ecken[(k + 1) % g.ecken.length]; eintragen(a[0], a[1]); eintragen((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+    for (const st of strassen) if (!st.vonWeg) for (const q of st.punkte) eintragen(q[0], q[1]);
+    for (const q of platz) eintragen(q[0], q[1]);
+    let r = Array.from({ length: NB }, (_, b) => { let m = 25; for (let d = -3; d <= 3; d++) m = Math.max(m, rb[(b + d + NB) % NB]); return m + 3.5; });
+    for (let it = 0; it < 6; it++) r = r.map((v, b) => Math.max(v, (r[(b - 2 + NB) % NB] + r[(b - 1 + NB) % NB] + v + r[(b + 1) % NB] + r[(b + 2) % NB]) / 5 - 0.5));
+    let ring = r.map((v, b) => { const w = b / NB * 2 * Math.PI; return [cx + Math.cos(w) * v, cz + Math.sin(w) * v]; });
+    ring = neuAbtasten(ring.concat([ring[0]]), 2); ring.pop();
+    // Tore: Schnittpunkte aller Straßen mit dem Ring
+    const schnitt = (a, b, c, d) => {
+      const r1 = [b[0] - a[0], b[1] - a[1]], r2_ = [d[0] - c[0], d[1] - c[1]], den = r1[0] * r2_[1] - r1[1] * r2_[0];
+      if (Math.abs(den) < 1e-9) return null;
+      const t = ((c[0] - a[0]) * r2_[1] - (c[1] - a[1]) * r2_[0]) / den, u = ((c[0] - a[0]) * r1[1] - (c[1] - a[1]) * r1[0]) / den;
+      return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [a[0] + t * r1[0], a[1] + t * r1[1]] : null;
+    };
+    // Hauptstraßen enden am Stadtkreis, laufen aber weiter: Enden am Rand 40 m verlängern
+    const verlaengert = (p) => {
+      const o = p.slice(), lang = (a, b) => { const L = hyp(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + (a[0] - b[0]) / L * 40, a[1] + (a[1] - b[1]) / L * 40]; };
+      if (p.length > 2 && dMitte(...p[0]) > R - 12) o.unshift(lang(p[0], p[2]));
+      if (p.length > 2 && dMitte(...p[p.length - 1]) > R - 12) o.push(lang(p[p.length - 1], p[p.length - 3]));
+      return o;
+    };
+    for (const st of strassen) { const pk = st.art === "haupt" ? verlaengert(st.punkte) : st.punkte; for (let k = 1; k < pk.length; k++) for (let i = 0; i < ring.length; i++) {
+      const q = schnitt(pk[k - 1], pk[k], ring[i], ring[(i + 1) % ring.length]);
+      if (q && !mauer.tore.some((t) => hyp(t[0] - q[0], t[1] - q[1]) < 16)) {
+        const a = ring[i], b = ring[(i + 1) % ring.length], L = hyp(b[0] - a[0], b[1] - a[1]) || 1;
+        mauer.tore.push([q[0], q[1], st.breite, (b[0] - a[0]) / L, (b[1] - a[1]) / L]);
+      }
+    } }
+    // Torhaus aus dem Baukasten: 8 m entlang der Mauer, mittig auf dem Schnittpunkt
+    const TOR_HALB = 4;
+    const offen = (q) => nassBei(q[0], q[1]) || mauer.tore.some((t) => hyp(t[0] - q[0], t[1] - q[1]) < TOR_HALB + 0.5);
+    // beim ersten offenen Punkt anfangen, damit kein Abschnitt über das Ringende läuft
+    let start = ring.findIndex(offen); if (start < 0) start = 0;
+    let lauf = [];
+    for (let k = 0; k <= ring.length; k++) {
+      const q = ring[(start + k) % ring.length];
+      if (offen(q)) { if (lauf.length > 1) mauer.abschnitte.push(lauf); lauf = []; }
+      else lauf.push(q);
+    }
+    if (lauf.length > 1) mauer.abschnitte.push(lauf);
+    // Abschnitte genau an die Tortürme heranführen
+    for (const ab of mauer.abschnitte) for (const ende of [0, 1]) {
+      const q = ende ? ab[ab.length - 1] : ab[0];
+      for (const t of mauer.tore) {
+        if (hyp(t[0] - q[0], t[1] - q[1]) > TOR_HALB + 3) continue;
+        const e1 = [t[0] + t[3] * TOR_HALB, t[1] + t[4] * TOR_HALB], e2 = [t[0] - t[3] * TOR_HALB, t[1] - t[4] * TOR_HALB];
+        const e = hyp(e1[0] - q[0], e1[1] - q[1]) < hyp(e2[0] - q[0], e2[1] - q[1]) ? e1 : e2;
+        if (ende) ab.push(e); else ab.unshift(e);
+        break;
+      }
+    }
   }
 
   const r2 = (v) => Math.round(v * 100) / 100;
   return {
+    mauer: { abschnitte: mauer.abschnitte.map((a) => a.map((q) => [r2(q[0]), r2(q[1])])), tore: mauer.tore.map((t) => [r2(t[0]), r2(t[1]), t[2], r2(t[3] * 1000) / 1000, r2(t[4] * 1000) / 1000]) },
     name: m.name || "", x: r2(cx), z: r2(cz), radius: R, variante: m.variante || 0,
     strassen: strassen.map((s) => ({ art: s.art, breite: s.breite, ...(s.vonWeg ? { vonWeg: 1 } : {}), punkte: s.punkte.map((q) => [r2(q[0]), r2(q[1])]) })),
     platz: platz.map((q) => [r2(q[0]), r2(q[1])]),
@@ -3940,8 +4125,7 @@ function staedteEinarbeiten(out, M, N, staedte, maske, welt) {
       for (let r = 0; r < 3; r++) hs = hs.map((v, k) => (hs[Math.max(0, k - 2)] + hs[Math.max(0, k - 1)] + v + hs[Math.min(hs.length - 1, k + 1)] + hs[Math.min(hs.length - 1, k + 2)]) / 5);
       return { typ: "gasse", breite: s.breite, punkte: s.punkte.map((q, k) => [(q[0] + h) / (welt / N), (q[1] + h) / (welt / N), hs[k]]), bruecke: s.punkte.map(() => 0) };
     });
-    const m2 = gassen.length ? wegeEinarbeiten(out, M, N, gassen, null, welt) : null;
-    if (m2) for (let i = 0; i < m2.length; i++) if (m2[i] > maske[i]) maske[i] = m2[i];
+    if (gassen.length) wegeEinarbeiten(out, M, N, gassen, null, welt);   // nur Gelände, die Maske kommt aus pflasterMaske
     // Platz: eben auf mittlere Höhe, Kopfstein
     const poly = st.platz;
     if (poly && poly.length > 2) {
@@ -3954,7 +4138,7 @@ function staedteEinarbeiten(out, M, N, staedte, maske, welt) {
       for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) {
         if (i < 0 || j < 0 || i >= M || j >= M) continue;
         const x = (i + 0.5) * mpp - h, z = (j + 0.5) * mpp - h, k = j * M + i;
-        if (drin(x, z)) { out[k] = ziel; maske[k] = 255; continue; }
+        if (drin(x, z)) { out[k] = ziel; continue; }
         let dmin = 1e9;
         for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) {
           const [ax, az] = poly[b], [bx, bz] = poly[a], dx = bx - ax, dz = bz - az, LL = dx * dx + dz * dz || 1;
@@ -3986,8 +4170,78 @@ function staedteEinarbeiten(out, M, N, staedte, maske, welt) {
       }
       g.y = +ziel.toFixed(2);
     }
+    pflasterMaske(st, maske, M, mpp, h);
+    // Mauerstücke à 2 m (Ursprung = Anfang der Außenkante, Dicke nach innen = lokales -z), auf die tiefste Stelle gesetzt
+    if (st.mauer) {
+      const stuecke = [];
+      for (const ab of st.mauer.abschnitte) for (let k = 1; k < ab.length; k++) {
+        let a = ab[k - 1], b = ab[k];
+        if (hyp(b[0] - a[0], b[1] - a[1]) < 1) continue;
+        const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+        if (-(b[1] - a[1]) * (mx - st.x) + (b[0] - a[0]) * (mz - st.z) < 0) [a, b] = [b, a];   // lokales +z nach außen
+        const y = Math.min(hBei(a[0], a[1]), hBei(b[0], b[1]), hBei(mx, mz)) - 0.25;
+        stuecke.push([+a[0].toFixed(2), +a[1].toFixed(2), +y.toFixed(2), +(Math.atan2(-(b[1] - a[1]), b[0] - a[0]) * 180 / Math.PI).toFixed(1)]);
+      }
+      st.mauer.stuecke = stuecke;
+      // Torhäuser (Vorlage torhaus_holz, 8 m entlang der Mauer, Außenseite +z): Ursprung 4 m vor dem Schnittpunkt
+      st.mauer.torhaeuser = st.mauer.tore.map((t) => {
+        let ux = t[3] || 1, uz = t[4] || 0;
+        if (-uz * (t[0] - st.x) + ux * (t[1] - st.z) < 0) { ux = -ux; uz = -uz; }
+        const ax = t[0] - ux * 4, az = t[1] - uz * 4;
+        const y = Math.min(hBei(t[0], t[1]), hBei(ax, az), hBei(t[0] + ux * 4, t[1] + uz * 4)) - 0.1;
+        return [+ax.toFixed(2), +az.toFixed(2), +y.toFixed(2), +(Math.atan2(-uz, ux) * 180 / Math.PI).toFixed(1)];
+      });
+    }
   }
   return staedte;
+}
+
+// Weiche Vereinigung zweier Abstände: rundet Innenecken mit Radius ~k ab
+function smin(a, b, k) { const t = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - t * t * k * 0.25; }
+
+// Pflaster einer Stadt als Abstandsfeld: alle Straßen (auch die Landstraßen in der Stadt) und der Platz, weich vereinigt,
+// damit Einmündungen gerundet sind. Der Rand ist leicht unruhig und läuft über ~3 m aus, statt in 2-m-Treppen abzubrechen.
+function pflasterMaske(st, maske, M, mpp, h) {
+  const K = 2.5, RAND0 = -1.0, RAND1 = 1.5;
+  const nz = makeNoise((Math.round(st.x * 13 + st.z * 7) >>> 0) + 5);
+  const segs = [];
+  for (const s of st.strassen) {
+    const hb = s.breite / 2;
+    for (let k = 1; k < s.punkte.length; k++) {
+      const [ax, az] = s.punkte[k - 1], [bx, bz] = s.punkte[k], r = hb + K + RAND1 + 1;
+      segs.push({ ax, az, dx: bx - ax, dz: bz - az, hb, x0: Math.min(ax, bx) - r, x1: Math.max(ax, bx) + r, z0: Math.min(az, bz) - r, z1: Math.max(az, bz) + r });
+    }
+  }
+  for (const s of segs) s.LL = s.dx * s.dx + s.dz * s.dz || 1;
+  const poly = st.platz && st.platz.length > 2 ? st.platz : null;
+  const imPoly = (x, z) => { let d = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) d = !d; } return d; };
+  const R = st.radius + 25, px = (x) => Math.floor((x + h) / mpp);
+  const i0 = Math.max(0, px(st.x - R)), i1 = Math.min(M - 1, px(st.x + R)), j0 = Math.max(0, px(st.z - R)), j1 = Math.min(M - 1, px(st.z + R));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const x = (i + 0.5) * mpp - h, z = (j + 0.5) * mpp - h;
+    let d = 1e9;
+    for (const s of segs) {
+      if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
+      let t = ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.LL; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const e = hyp(x - s.ax - t * s.dx, z - s.az - t * s.dz) - s.hb;
+      d = d > 1e8 ? e : smin(d, e, K);
+    }
+    if (poly) {
+      let e = 1e9;
+      for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) {
+        const [ax, az] = poly[b], [bx, bz] = poly[a], dx = bx - ax, dz = bz - az, LL = dx * dx + dz * dz || 1;
+        let t = ((x - ax) * dx + (z - az) * dz) / LL; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        e = Math.min(e, hyp(x - ax - t * dx, z - az - t * dz));
+      }
+      if (imPoly(x, z)) e = -e;
+      d = d > 1e8 ? e : smin(d, e, K);
+    }
+    if (d > RAND1 + 1.5) continue;
+    d += 0.9 * nz.fbm(x / 7, z / 7, 3);
+    const mk = Math.round(255 * (1 - smoothstep(RAND0, RAND1, d)));
+    const k = j * M + i;
+    if (mk > maske[k]) maske[k] = mk;
+  }
 }
 </script>
 <script>// ===== Minimaler ZIP-Schreiber/-Leser (ohne externe Bibliothek) =====
@@ -4855,7 +5109,7 @@ function wegeAufbauen() {
 
 // ---------- Städte planen (Planer in staedte.js) ----------
 const staedteZustand = { liste: null, zeigen: true, alt: false };
-const STADT_FARBEN = { kern: "#d9822b", amt: "#e8c547", kaufbar: "#4f8fd8", haus: "#3a4048", strasse: "#efe6d2", rand: "rgba(40,28,14,.8)" };
+const STADT_FARBEN = { kern: "#d9822b", amt: "#e8c547", kaufbar: "#4f8fd8", haus: "#3a4048", strasse: "#efe6d2", rand: "rgba(40,28,14,.8)", mauer: "#5a3a1c" };
 
 function staedteInfo() {
   const el = $("staedte-info"); if (!el) return;
@@ -4906,6 +5160,10 @@ function staedteZeichnen(ctx, ox, oy, z) {
       ctx.beginPath(); s.punkte.forEach((q, k) => { const [x, y] = P(q); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
     }
     if (st.platz) poly(st.platz, STADT_FARBEN.strasse, null);
+    if (st.mauer) {
+      ctx.strokeStyle = STADT_FARBEN.mauer; ctx.lineWidth = Math.max(1.5, 1.2 / ZELLE * z);
+      for (const ab of st.mauer.abschnitte) { ctx.beginPath(); ab.forEach((q, k) => { const [x, y] = P(q); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); }
+    }
     for (const g of st.gebaeude) {
       if (!g.ecken || g.ecken.length < 4) continue;
       const v = STADT_VORLAGEN[g.vorlage] || {};
